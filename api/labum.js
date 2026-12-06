@@ -15,6 +15,11 @@ const MAX_FILE = 25 * 1024 * 1024;               // 25 MB por arquivo
 const CHUNK = 720 * 1024;                        // caracteres base64 por pedaço
 const REPO_TIPOS = ["imagem", "video", "audio", "texto", "arquivo"];
 const REPO_STATUS = ["novo", "aprovado", "usado", "descartado"];
+const REPO_TOTAL = 150 * 1024 * 1024;            // teto do repositório inteiro: protege o espaço dos votos no banco
+const INV = K("invites");                        // convites pessoais: nome do membro → { tok, t }
+const INVTOK = K("invtok");                      // código do convite (embaralhado) → nome do membro
+const LIVE = K("live");                          // tela da cerimônia ao vivo (só o que já foi revelado)
+const ARCH = "labum-archive", ARCH_HIDDEN = "labum-archive-oculto";
 const clip = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 
 function env(names) {
@@ -39,6 +44,10 @@ const hashPass = (pass, salt) => crypto.pbkdf2Sync(String(pass), salt, 120000, 3
 function randomPass() {
   const A = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
   return [...crypto.randomBytes(10)].map(b => A[b % A.length]).join("");
+}
+function inviteCode() {
+  const A = "abcdefghjkmnpqrstuvwxyz23456789";
+  return [...crypto.randomBytes(12)].map(b => A[b % A.length]).join("");
 }
 const slug = name => norm(name).replace(/[^a-z0-9]+/g, "").slice(0, 14) || "admin";
 const parse = s => { try { return JSON.parse(s); } catch { return null; } };
@@ -74,6 +83,54 @@ function pairClash(v, cfg) {
   return melhorPiorPairs(cfg).some(([x, y, qa, qb]) => typeof v.a[x] === "string" && typeof v.a[y] === "string" && ident(qa, v.a[x]) === ident(qb, v.a[y]));
 }
 
+// opção renomeada no editor: o voto antigo vale para o nome novo
+function aliasOf(q, x) {
+  if (typeof x !== "string" || !q.alias || q.o.some(o => o.l === x)) return x;
+  let y = x, g = 0; while (q.alias[y] && g++ < 20) y = q.alias[y];
+  return y;
+}
+const cfgQuestions = cfg => (cfg && Array.isArray(cfg.secoes) ? cfg.secoes : []).flatMap(s => s.perguntas || [])
+  .map(q => ({ ...q, tipo: q.tipo || "single", o: (q.o || []).map(x => typeof x === "string" ? { l: x } : x) }));
+// confere a cédula contra o formulário salvo: categoria existe, opção existe, quantidade certa, obrigatórias respondidas
+function checkBallot(raw, cfg) {
+  const a = {}, bad = [];
+  for (const q of cfgQuestions(cfg)) {
+    let v = raw[q.id];
+    const empty = v == null || v === "" || (Array.isArray(v) && !v.length) || (typeof v === "string" && !v.trim());
+    if (empty) { if (!q.opcional) bad.push(q.id); continue; }
+    if (q.tipo === "single") {
+      v = aliasOf(q, v);
+      if (typeof v === "string" && q.o.some(o => o.l === v)) a[q.id] = v; else bad.push(q.id);
+    } else if (q.tipo === "pick") {
+      const n = Math.max(1, Math.min(+q.n || 1, q.o.length || 1));
+      const arr = Array.isArray(v) ? [...new Set(v.map(x => aliasOf(q, x)))] : [];
+      if (arr.length === n && arr.every(x => q.o.some(o => o.l === x))) a[q.id] = arr; else bad.push(q.id);
+    } else if (q.tipo === "scale") {
+      if (Number.isInteger(v) && v >= 1 && v <= 10) a[q.id] = v; else bad.push(q.id);
+    } else {
+      if (typeof v === "string") a[q.id] = v.trim().slice(0, q.tipo === "text" ? 300 : 2000); else bad.push(q.id);
+    }
+  }
+  return { a, bad };
+}
+const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+// limite de tentativas por IP (convite errado, login)
+async function tooMany(key, max, sec) {
+  const n = await redis("INCR", key);
+  if (n === 1) await redis("EXPIRE", key, sec);
+  return n > max;
+}
+async function inviteName(code) {
+  const c = String(code || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
+  if (c.length < 8) return null;
+  return await redis("HGET", INVTOK, sha(c)) || null;
+}
+async function voteList() {
+  const all = await redis("HGETALL", K("votes")) || []; const out = [];
+  for (let i = 0; i < all.length; i += 2) { const v = parse(all[i + 1]); if (v) out.push({ key: all[i], ...v }); }
+  return out;
+}
+
 async function session(req) {
   const h = req.headers.authorization || "";
   const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
@@ -83,10 +140,26 @@ async function session(req) {
   if (s.role === "co" && !(await redis("HEXISTS", K("admins"), s.user))) return null; // admin removido
   return s;
 }
-// estado da votação: started (o criador liberou o formulário), closed (encerrada), opensAt (data prevista), hidePrizes
-async function settings() { return { closed: false, started: false, opensAt: null, hidePrizes: false, ...(parse(await redis("GET", K("settings"))) || {}) }; }
-const pubSettings = st => ({ closed: !!st.closed, started: !!st.started, opensAt: st.opensAt || null, hidePrizes: !!st.hidePrizes });
+// configuração da votação: started (o criador liberou), closed (encerrada à mão), opensAt/closesAt (datas),
+// autoOpen (abre sozinha na data de início), hidePrizes. O estado que vale é calculado na hora por stateOf().
+async function settings() { return { closed: false, started: false, opensAt: null, closesAt: null, autoOpen: false, hidePrizes: false, ...(parse(await redis("GET", K("settings"))) || {}) }; }
+function stateOf(st, now = Date.now()) {
+  const opens = st.opensAt ? Date.parse(st.opensAt) : NaN, closes = st.closesAt ? Date.parse(st.closesAt) : NaN;
+  const started = !!st.started || (!!st.autoOpen && opens <= now);
+  const timeUp = closes <= now;                     // passou da data de encerramento
+  const closed = !!st.closed || (started && timeUp);
+  const closedAt = st.closed ? (st.closedAt || null) : closed ? new Date(closes).toISOString() : null;
+  return { started, closed, timeUp, closedAt };
+}
+const pubSettings = st => { const S = stateOf(st); return { closed: S.closed, started: S.started, closedAt: S.closedAt, opensAt: st.opensAt || null, closesAt: st.closesAt || null, autoOpen: !!st.autoOpen, hidePrizes: !!st.hidePrizes, now: Date.now() }; };
 const cleanDate = v => { if (v == null || v === "") return null; const d = new Date(String(v)); return isNaN(d) ? undefined : d.toISOString(); };
+
+// espaço ocupado pelo repositório (todos os anos), pelo tamanho declarado de cada arquivo
+async function repoUsage() {
+  const ys = await redis("HKEYS", RK("years")) || []; let tot = 0;
+  for (const y of ys) { const all = await redis("HGETALL", RK("items:" + y)) || []; for (let i = 1; i < all.length; i += 2) { const m = parse(all[i]); if (m && m.tipo !== "texto") tot += +m.size || 0; } }
+  return tot;
+}
 
 module.exports = async (req, res) => {
   const a = (req.query && req.query.a) || "";
@@ -98,10 +171,11 @@ module.exports = async (req, res) => {
   try {
     // ---------- público ----------
     if (a === "status") {
-      const [st, keys, cfg, pub] = await Promise.all([settings(), redis("HKEYS", K("votes")), redis("GET", K("config")), redis("EXISTS", K("results"))]);
+      const [st, keys, cfg, pub, live] = await Promise.all([settings(), redis("HKEYS", K("votes")), redis("GET", K("config")), redis("EXISTS", K("results")), redis("GET", LIVE)]);
       // quem já votou, como código (o site compara com os nomes dos membros para colorir as fotos)
       const voted = (keys || []).map(k => sha(EDITION + ":" + k).slice(0, 12));
-      return send(200, { ok: true, configured: true, ...pubSettings(st), ownerReady: !!(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD), count: voted.length, voted, published: !!pub, config: parse(cfg) });
+      const lv = parse(live);
+      return send(200, { ok: true, configured: true, ...pubSettings(st), ownerReady: !!(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD), count: voted.length, voted, published: !!pub, live: lv ? lv.t : null, config: parse(cfg) });
     }
     if (a === "img") {
       const id = String(req.query.id || "").replace(/[^a-z0-9]/g, "").slice(0, 40);
@@ -125,36 +199,54 @@ module.exports = async (req, res) => {
     }
     // resultados de todas as edições já publicadas (painel por ano e Hall da Fama)
     if (a === "archives") {
-      const all = await redis("HGETALL", "labum-archive") || [];
+      const all = await redis("HGETALL", ARCH) || [];
       const out = {}; for (let i = 0; i < all.length; i += 2) { const p = parse(all[i + 1]); if (p) out[all[i]] = p; }
       return send(200, { ok: true, archives: out });
+    }
+    // cerimônia ao vivo: o que o telão já revelou (nunca o vencedor antes da revelação)
+    if (a === "live") {
+      const lv = parse(await redis("GET", LIVE));
+      return send(200, { ok: true, live: lv, now: Date.now() });
+    }
+    // convite pessoal: descobre de quem é o link (sem revelar nada além do nome)
+    if (a === "whoami" && req.method === "POST") {
+      const lk = K("invtry:" + sha(ipOf(req)));
+      const name = await inviteName(body.invite);
+      if (!name) { if (await tooMany(lk, 30, 600)) return send(429, { error: "muitas_tentativas" }); return send(404, { error: "convite_invalido" }); }
+      return send(200, { ok: true, name });
     }
     if (a === "results") {
       const r = parse(await redis("GET", K("results")));
       return r ? send(200, { ok: true, results: r }) : send(404, { error: "nao_publicado" });
     }
     if (a === "vote" && req.method === "POST") {
-      const stv = await settings();
-      if (stv.closed) return send(403, { error: "encerrada" });
-      if (!stv.started) return send(403, { error: "nao_iniciada" });
+      const S = stateOf(await settings());
+      if (S.closed) return send(403, { error: "encerrada" });
+      if (!S.started) return send(403, { error: "nao_iniciada" });
       if (JSON.stringify(body).length > 60000) return send(413, { error: "grande_demais" });
-      const devTok = String(body.device || "");
-      if (devTok.length < 20) return send(400, { error: "aparelho_invalido" });
-      const v = cleanVote(body.vote, "site");
+      // quem vota é quem tem o convite: o nome vem do servidor, nunca do aparelho
+      const lk = K("invtry:" + sha(ipOf(req)));
+      const name = await inviteName(body.invite);
+      if (!name) { if (await tooMany(lk, 30, 600)) return send(429, { error: "muitas_tentativas" }); return send(403, { error: "convite_invalido" }); }
+      const v = cleanVote({ ...(body.vote || {}), n: name }, "site");
       if (!v) return send(400, { error: "voto_invalido" });
-      if (pairClash(v, parse(await redis("GET", K("config"))))) return send(400, { error: "melhor_pior_igual" });
-      const key = norm(v.n);
-      const prev = parse(await redis("HGET", K("votes"), key));
-      if (prev && prev.dev !== sha(devTok)) return send(409, { error: "nome_em_uso" });
-      v.t = Date.now(); v.dev = sha(devTok);
-      await redis("HSET", K("votes"), key, JSON.stringify(v));
-      return send(200, { ok: true, t: v.t });
+      const cfg = parse(await redis("GET", K("config")));
+      if (cfg && Array.isArray(cfg.secoes)) {
+        if (Array.isArray(cfg.membros) && !cfg.membros.some(m => norm(m.n) === norm(name))) return send(403, { error: "convite_invalido" });
+        const chk = checkBallot(v.a, cfg);
+        if (chk.bad.length) return send(400, { error: "respostas_invalidas", qids: chk.bad.slice(0, 60) });
+        v.a = chk.a;
+      }
+      if (pairClash(v, cfg)) return send(400, { error: "melhor_pior_igual" });
+      const devTok = String(body.device || "");
+      v.t = Date.now(); if (devTok.length >= 20) v.dev = sha(devTok);
+      await redis("HSET", K("votes"), norm(name), JSON.stringify(v));
+      return send(200, { ok: true, t: v.t, name });
     }
 
     // ---------- login ----------
     if (a === "login" && req.method === "POST") {
-      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
-      const lk = K("try:" + sha(ip));
+      const lk = K("try:" + sha(ipOf(req)));
       const tries = await redis("INCR", lk);
       if (tries === 1) await redis("EXPIRE", lk, 600);
       if (tries > 10) return send(429, { error: "muitas_tentativas" });
@@ -183,39 +275,55 @@ module.exports = async (req, res) => {
 
     // ---------- dados (criador: com nomes; admin: anônimos) ----------
     if (a === "data") {
-      const [all, st] = await Promise.all([redis("HGETALL", K("votes")), settings()]);
-      const votes = [];
-      for (let i = 0; i < (all || []).length; i += 2) { const v = parse(all[i + 1]); if (v) votes.push({ key: all[i], ...v }); }
+      const [votes, st] = await Promise.all([voteList(), settings()]);
       if (s.role === "owner") {
         const adm = await redis("HGETALL", K("admins")); const admins = [];
         for (let i = 0; i < (adm || []).length; i += 2) { const x = parse(adm[i + 1]); if (x) admins.push({ user: adm[i], name: x.name, t: x.t }); }
         return send(200, { role: s.role, name: s.name, ...pubSettings(st), admins, votes: votes.map(({ dev, ...v }) => v) });
       }
+      // admin convidado: a apuração só é liberada depois que a votação encerra (a surpresa fica para a cerimônia)
+      if (!stateOf(st).closed) return send(200, { role: s.role, name: s.name, ...pubSettings(st), locked: true, count: votes.length, votes: [] });
       const anon = votes.map(v => [sha(EDITION + v.key), v.a]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => ({ a: x[1] }));
       return send(200, { role: s.role, name: s.name, ...pubSettings(st), votes: anon });
     }
 
     // desempate pelo "voto dos neutros": recontagem sem os votos dos empatados (só devolve contagens)
+    // O servidor confere que é um empate de verdade no 1º lugar e só tira os votos dos próprios empatados:
+    // não dá para usar isto para "excluir" uma pessoa qualquer e descobrir o voto dela.
     if (a === "neutros" && req.method === "POST") {
+      if (s.role !== "owner" && !stateOf(await settings()).closed) return send(403, { error: "votacao_aberta" });
       const itens = Array.isArray(body.itens) ? body.itens.slice(0, 60) : [];
-      const all = await redis("HGETALL", K("votes")) || []; const votes = [];
-      for (let i = 0; i < all.length; i += 2) { const v = parse(all[i + 1]); if (v) votes.push(v); }
+      const [votes, cfg] = await Promise.all([voteList(), redis("GET", K("config")).then(parse)]);
+      const Q = new Map(cfgQuestions(cfg).map(q => [q.id, q]));
       const res = {};
       itens.forEach(it => {
-        const qid = String(it.qid || "").slice(0, 60), labels = (it.labels || []).map(String).slice(0, 20), mem = new Set((it.members || []).map(x => norm(String(x))));
+        const qid = String(it.qid || "").slice(0, 60), q = Q.get(qid);
+        if (!q || q.tipo !== "single") return;
+        const val = v => { const x = v.a && v.a[qid]; return typeof x === "string" ? aliasOf(q, x) : null; };
+        const all = new Map(); votes.forEach(v => { const x = val(v); if (x != null) all.set(x, (all.get(x) || 0) + 1); });
+        const top = Math.max(0, ...all.values());
+        const tied = [...all.keys()].filter(k => all.get(k) === top);
+        const labels = [...new Set((it.labels || []).map(String))];
+        if (top < 1 || tied.length < 2 || labels.length !== tied.length || !labels.every(l => tied.includes(l))) return;
+        // membros dos empatados (opção ligada ao membro ou com o nome dele)
+        const mem = new Set(labels.map(l => { const o = q.o.find(x => x.l === l); return norm((o && o.ref) || l); }));
         const c = Object.fromEntries(labels.map(l => [l, 0]));
-        votes.forEach(v => { if (mem.has(norm(v.n || ""))) return; const x = v.a && v.a[qid]; if (typeof x === "string" && x in c) c[x]++; });
+        votes.forEach(v => { if (mem.has(norm(v.n || ""))) return; const x = val(v); if (x in c) c[x]++; });
         res[qid] = c;
       });
       return send(200, { ok: true, res });
     }
 
-    // data prevista da votação (criador e admins)
-    if (a === "setdate" && req.method === "POST") {
-      const d = cleanDate(body.opensAt); if (d === undefined) return send(400, { error: "data_invalida" });
-      const st = await settings(); st.opensAt = d;
-      await redis("SET", K("settings"), JSON.stringify(st));
-      return send(200, { ok: true, ...pubSettings(st) });
+    // telão da cerimônia → página ao vivo. Só manda o que já apareceu no telão.
+    if (a === "setlive" && req.method === "POST") {
+      const lv = body.live && typeof body.live === "object" ? body.live : null;
+      if (!lv) { await redis("DEL", LIVE); return send(200, { ok: true }); }
+      // com a votação aberta (ensaio), nada vai para a página ao vivo
+      if (!stateOf(await settings()).closed) return send(403, { error: "votacao_aberta" });
+      const txt = JSON.stringify({ ...lv, t: Date.now() });
+      if (txt.length > 20000) return send(413, { error: "grande_demais" });
+      await redis("SET", LIVE, txt, "EX", 6 * 3600);
+      return send(200, { ok: true });
     }
 
     // ---------- repositório (criador e admins) ----------
@@ -230,12 +338,13 @@ module.exports = async (req, res) => {
         const items = [];
         for (let i = 0; i < (all || []).length; i += 2) { const m = parse(all[i + 1]); if (m) items.push({ id: all[i], ...m, mine: m.by === s.user }); }
         items.sort((x, y) => y.em - x.em);
-        return send(200, { ok: true, items, years: ys || [], user: s.user, role: s.role });
+        return send(200, { ok: true, items, years: ys || [], user: s.user, role: s.role, usado: await repoUsage(), limite: REPO_TOTAL });
       }
       if (a === "repoadd" && req.method === "POST") {
         const tipo = REPO_TIPOS.includes(body.tipo) ? body.tipo : "texto";
         const size = Math.max(0, Number(body.size) || 0);
         if (size > MAX_FILE) return send(413, { error: "arquivo_grande_demais" });
+        if (size && (await repoUsage()) + size > REPO_TOTAL) return send(413, { error: "repositorio_cheio", limite: REPO_TOTAL });
         const chunks = tipo === "texto" ? 0 : Math.max(1, Math.min(60, Number(body.chunks) || 0));
         const m = { tipo, titulo: clip(body.titulo, 140), texto: clip(body.texto, 4000), cat: clip(body.cat, 80), quem: clip(body.quem, 200),
           nome: clip(body.nome, 120), mime: clip(body.mime, 80), size, chunks, recebidos: 0, status: "novo", by: s.user, byName: s.name, em: Date.now() };
@@ -303,10 +412,15 @@ module.exports = async (req, res) => {
     // ---------- só o criador ----------
     if (a === "import" && req.method === "POST") {
       let novos = 0, atual = 0, ign = 0;
+      const cfg = parse(await redis("GET", K("config")));
+      const membros = cfg && Array.isArray(cfg.membros) ? new Set(cfg.membros.map(m => norm(m.n))) : null;
       for (const raw of (Array.isArray(body.votes) ? body.votes : []).slice(0, 300)) {
         const v = cleanVote(raw, "código"); if (!v) { ign++; continue; }
         const key = norm(v.n);
+        if (membros && !membros.has(key)) { ign++; continue; }          // só membros
+        if (v.t > Date.now() + 5 * 60e3) { ign++; continue; }          // data no futuro = código adulterado
         const prev = parse(await redis("HGET", K("votes"), key));
+        if (prev && prev.src === "site") { ign++; continue; }           // nunca passa por cima de um voto feito pelo site
         if (prev && (prev.t || 0) >= v.t) { ign++; continue; }
         if (prev && prev.dev) v.dev = prev.dev;
         await redis("HSET", K("votes"), key, JSON.stringify(v));
@@ -329,24 +443,71 @@ module.exports = async (req, res) => {
     if (a === "delvote" && req.method === "POST") { await redis("HDEL", K("votes"), String(body.key || "")); return send(200, { ok: true }); }
     if (a === "wipe" && req.method === "POST") {
       if (body.confirm !== "APAGAR") return send(400, { error: "confirmacao" });
-      await redis("DEL", K("votes")); await redis("DEL", K("results"));
+      await redis("DEL", K("votes")); await redis("DEL", K("results")); await redis("DEL", K("results-oculto")); await redis("DEL", LIVE);
       return send(200, { ok: true });
     }
     if (a === "settings" && req.method === "POST") {
       const st = await settings();
-      if (body.closed != null) st.closed = !!body.closed;
-      if (body.started != null) { st.started = !!body.started; if (st.started) st.closed = false; }
+      for (const f of ["opensAt", "closesAt"]) if (body[f] !== undefined) { const d = cleanDate(body[f]); if (d === undefined) return send(400, { error: "data_invalida" }); st[f] = d; }
+      if (body.autoOpen != null) st.autoOpen = !!body.autoOpen;
       if (body.hidePrizes != null) st.hidePrizes = !!body.hidePrizes;
-      if (body.opensAt !== undefined) { const d = cleanDate(body.opensAt); if (d === undefined) return send(400, { error: "data_invalida" }); st.opensAt = d; }
+      if (body.started === true) { st.started = true; st.closed = false; st.closedAt = null; }
+      if (body.started === false) { st.started = false; st.autoOpen = false; }          // "voltar a aguardar" desliga a abertura automática
+      if (body.closed === true) { st.closed = true; st.closedAt = new Date().toISOString(); }
+      if (body.closed === false) { st.closed = false; st.closedAt = null; }
+      const opening = body.started === true || body.closed === false || body.autoOpen === true;
+      // abrir exige o formulário salvo no servidor: é com ele que cada voto é conferido
+      if (opening && !(await redis("EXISTS", K("config")))) return send(409, { error: "sem_formulario" });
+      const S = stateOf(st);
+      if ((body.started === true || body.closed === false) && S.timeUp) return send(400, { error: "fim_no_passado" });
+      if (st.autoOpen && st.opensAt && st.closesAt && Date.parse(st.closesAt) <= Date.parse(st.opensAt)) return send(400, { error: "datas_invertidas" });
       await redis("SET", K("settings"), JSON.stringify(st));
       return send(200, { ok: true, ...pubSettings(st) });
     }
+    // convites pessoais (um link por membro)
+    if (a === "invites") {
+      const all = await redis("HGETALL", INV) || []; const items = [];
+      for (let i = 0; i < all.length; i += 2) { const x = parse(all[i + 1]); if (x) items.push({ name: all[i], tok: x.tok, t: x.t }); }
+      return send(200, { ok: true, items });
+    }
+    if (a === "geninvite" && req.method === "POST") {
+      const names = (Array.isArray(body.names) ? body.names : []).map(n => String(n || "").trim().slice(0, 40)).filter(Boolean).slice(0, 60);
+      const out = [];
+      for (const name of names) {
+        const prev = parse(await redis("HGET", INV, name));
+        if (prev && !body.fresh) { out.push({ name, tok: prev.tok, t: prev.t }); continue; }
+        if (prev) await redis("HDEL", INVTOK, sha(prev.tok));
+        const tok = inviteCode(), t = Date.now();
+        await redis("HSET", INV, name, JSON.stringify({ tok, t }));
+        await redis("HSET", INVTOK, sha(tok), name);
+        out.push({ name, tok, t });
+      }
+      return send(200, { ok: true, items: out });
+    }
+    if (a === "delinvite" && req.method === "POST") {
+      const name = String(body.name || "");
+      const prev = parse(await redis("HGET", INV, name));
+      if (prev) await redis("HDEL", INVTOK, sha(prev.tok));
+      await redis("HDEL", INV, name);
+      return send(200, { ok: true });
+    }
     if (a === "saveconfig" && req.method === "POST") {
-      if (body.reset) { await redis("DEL", K("config")); return send(200, { ok: true, reset: true }); }
+      if (body.reset) {
+        const S = stateOf(await settings());
+        if (S.started && !S.closed) return send(409, { error: "votacao_aberta" });   // os votos são conferidos contra o formulário salvo
+        await redis("DEL", K("config")); return send(200, { ok: true, reset: true });
+      }
       const c = body.config;
       if (!c || typeof c !== "object" || !Array.isArray(c.secoes) || !Array.isArray(c.membros)) return send(400, { error: "config_invalida" });
       const txt = JSON.stringify({ ...c, savedAt: Date.now() });
       if (txt.length > MAX_CONFIG) return send(413, { error: "config_grande_demais" });
+      // com votos guardados, ninguém some nem muda de nome (o voto ficaria órfão e a pessoa poderia votar de novo)
+      const old = parse(await redis("GET", K("config")));
+      if (old && Array.isArray(old.membros) && await redis("HKEYS", K("votes")).then(k => (k || []).length)) {
+        const novos = new Set(c.membros.map(m => norm(m && m.n)));
+        const sumiu = old.membros.map(m => m.n).filter(n => !novos.has(norm(n)));
+        if (sumiu.length) return send(409, { error: "membros_travados", nomes: sumiu });
+      }
       await redis("SET", K("config"), txt);
       return send(200, { ok: true });
     }
@@ -359,14 +520,34 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, id });
     }
     if (a === "publish" && req.method === "POST") {
-      if (!body.results) { await redis("DEL", K("results")); return send(200, { ok: true, published: false }); }
-      const txt = JSON.stringify(body.results);
+      const anoOf = r => String((r && r.ano) || "").replace(/[^0-9a-z-]/gi, "").slice(0, 12);
+      // despublicar é temporário: os resultados saem do site e do Hall, mas ficam guardados escondidos
+      if (!body.results) {
+        const cur = await redis("GET", K("results"));
+        if (cur) {
+          await redis("SET", K("results-oculto"), cur);
+          const ano = anoOf(parse(cur));
+          const arch = ano && await redis("HGET", ARCH, ano);
+          if (arch) { await redis("HSET", ARCH_HIDDEN, ano, arch); await redis("HDEL", ARCH, ano); }
+          await redis("DEL", K("results"));
+        }
+        return send(200, { ok: true, published: false });
+      }
+      const st = await settings(), S = stateOf(st);
+      if (!S.closed) return send(409, { error: "votacao_aberta" });
+      const results = { ...body.results };
+      // ata da apuração: número de cédulas, datas e um lacre (impressão digital das cédulas)
+      const votes = (await voteList()).sort((x, y) => x.key < y.key ? -1 : 1);
+      results.ata = { cedulas: votes.length, encerradaEm: S.closedAt, publicadaEm: new Date().toISOString(),
+        lacre: sha(JSON.stringify(votes.map(v => [v.key, v.t, v.a]))).slice(0, 12).toUpperCase() };
+      const txt = JSON.stringify(results);
       if (txt.length > MAX_CONFIG) return send(413, { error: "grande_demais" });
       await redis("SET", K("results"), txt);
+      await redis("DEL", K("results-oculto"));
       // guarda também no arquivo de edições (não some quando os votos forem zerados para o ano seguinte)
-      const ano = String(body.results.ano || "").replace(/[^0-9a-z-]/gi, "").slice(0, 12);
-      if (ano) await redis("HSET", "labum-archive", ano, txt);
-      return send(200, { ok: true, published: true });
+      const ano = anoOf(results);
+      if (ano) { await redis("HSET", ARCH, ano, txt); await redis("HDEL", ARCH_HIDDEN, ano); }
+      return send(200, { ok: true, published: true, ata: results.ata });
     }
     if (a === "addadmin" && req.method === "POST") {
       const name = String(body.name || "").trim().slice(0, 40);

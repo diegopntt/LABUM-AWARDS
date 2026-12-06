@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada · LABUM Awards</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#09080a">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09080a;--panel:#151317;--line:#2d2930;--text:#fbf8f3;--muted:#a59fa9;--gold:#e8b94c;--gold-soft:#f3d27e;--pink:#ff3d8d;--pink-soft:#ff9cc6;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;overflow-x:hidden;
+  background:radial-gradient(ellipse 70% 55% at 50% -10%,rgba(232,185,76,.18),transparent 70%),radial-gradient(ellipse 60% 40% at 50% 110%,rgba(255,61,141,.12),transparent 70%),var(--bg)}
+main{max-width:620px;text-align:center;position:relative}
+.beam{position:fixed;top:-10vh;width:38vw;height:120vh;background:linear-gradient(180deg,rgba(232,185,76,.10),transparent 70%);filter:blur(8px);pointer-events:none}
+.beam.l{left:-6vw;transform:rotate(14deg)}.beam.r{right:-6vw;transform:rotate(-14deg)}
+.logo{display:block;margin:0 auto;width:96px;height:96px;filter:drop-shadow(0 10px 30px rgba(255,61,141,.35))}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.eyebrow i{width:26px;height:1px;background:var(--gold);opacity:.6}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1.02;font-size:clamp(38px,9vw,76px);margin:14px auto 0;max-width:15ch}
+h1 span{color:var(--gold)}
+.big404{font-family:var(--display);font-size:clamp(90px,26vw,190px);line-height:.9;letter-spacing:.04em;margin:6px 0 0;
+  background:linear-gradient(180deg,var(--gold-soft),var(--gold) 55%,#a87a1d);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:#ddd6e0;font-size:16px;line-height:1.55;margin:16px auto 0;max-width:46ch}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--line);color:var(--text);background:transparent}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1306}
+.btn:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.foot{margin-top:34px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="beam l" aria-hidden="true"></div><div class="beam r" aria-hidden="true"></div>
+<main>
+  <img class="logo" src="/img/logo.png" alt="Logo da LABUM">
+  <div class="eyebrow"><i></i>LABUM Awards<i></i></div>
+  <div class="big404" aria-hidden="true">404</div>
+  <h1>Esse indicado <span>não compareceu</span> à cerimônia</h1>
+  <p>A página que você procurou não existe ou mudou de lugar. O tapete vermelho continua lá na entrada.</p>
+  <div class="row"><a class="btn gold" href="/">Voltar ao início</a><a class="btn" href="/#hall">Hall da Fama</a></div>
+  <div class="foot">Erro 404 · página não encontrada</div>
+</main>
+</body>
+</html>

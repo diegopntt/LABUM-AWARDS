@@ -886,6 +886,101 @@ button.ffp:hover .ffig{transform:translateY(-4px)}
 .show-xs{display:none}
 @media (max-width:480px){.show-xs{display:inline}}
 .sp-link{cursor:pointer;text-decoration:none}.sp-link:hover{border-color:var(--gold);background:rgba(232,185,76,.06)}.sp-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---- v5.8: convite, como funciona, selo, ao vivo, tapete vermelho, ata, 404 ---- */
+.inv-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.inv-card .inv-face{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex:none}
+.inv-card span.inv-face{display:inline-grid;place-items:center;font-weight:800;color:#1a1306}
+.inv-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:150px}
+.inv-k{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.inv-name{font-family:var(--display);font-weight:400;font-size:30px;text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
+.inv-form{display:flex;gap:8px;flex-wrap:wrap}.inv-form .field{flex:1;min-width:200px}
+.inv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.inv-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.inv-list li:last-child{border-bottom:0}
+.inv-link{font-size:12.5px;word-break:break-all}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.how-i{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.how-i h3{margin:0 0 4px;font-size:16px}.how-i p{margin:0;color:#ddd6e0;font-size:14.5px;line-height:1.5}
+.how-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1306;font-weight:800}
+.seal-closed{display:flex;align-items:center;gap:14px;width:100%;max-width:620px;margin:0 auto 26px;padding:16px 18px;border-radius:18px;border:1px solid rgba(232,185,76,.55);background:linear-gradient(180deg,rgba(232,185,76,.12),rgba(255,61,154,.05));text-align:left}
+.seal-closed b{display:block;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-soft);line-height:1.1}
+.seal-closed span{color:#ddd6e0;font-size:14px}
+.seal-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(232,185,76,.16);border:1px solid rgba(232,185,76,.5);color:var(--gold)}
+.seal-ic svg{width:26px;height:26px}
+.countdown.cd-end{border-color:rgba(255,61,154,.45);background:linear-gradient(180deg,rgba(255,61,154,.08),rgba(232,185,76,.04))}
+.countdown.cd-end .cd-k{color:var(--pink-soft)}
+.end-note{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#ddd6e0;margin:10px 0 0}.end-note svg{flex:none;margin-top:2px}
+.vp-dates{display:flex;gap:10px;flex-wrap:wrap}.vp-dates label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+.locked-box h3{display:flex;gap:8px;align-items:center}
+.rehearse{text-align:left}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3d5a;box-shadow:0 0 0 0 rgba(255,61,90,.7);animation:livepulse 1.6s infinite;vertical-align:middle}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(255,61,90,.6)}70%{box-shadow:0 0 0 9px rgba(255,61,90,0)}100%{box-shadow:0 0 0 0 rgba(255,61,90,0)}}
+.live-wrap{text-align:center;padding-bottom:40px}
+.live-tag{display:inline-flex;align-items:center;gap:8px;margin:18px auto 6px;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,61,90,.5);background:rgba(255,61,90,.1);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.live-box{min-height:56vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 4px}
+.live-box.lv-in{animation:lvin .45s ease}
+@keyframes lvin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.live-logo{width:84px;height:auto}
+.lv-k{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--pink-soft)}
+.lv-t{font-family:var(--display);font-weight:400;font-size:clamp(34px,9vw,64px);line-height:1.04;text-transform:uppercase;letter-spacing:.02em;max-width:18ch}
+.lv-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.lv-prize{color:var(--gold-soft);font-weight:700}
+.lv-sub{color:#ddd6e0;max-width:46ch;margin:4px auto}
+.lv-noms{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:680px}
+.lv-nom{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:14px;text-align:left}
+.lv-nom img{width:30px;height:30px;border-radius:50%;object-fit:cover}.lv-nom img.shot{border-radius:6px}
+.lv-noms.roll .lv-nom{animation:lvroll 1s ease-in-out infinite alternate}
+.lv-noms.roll .lv-nom:nth-child(2n){animation-delay:.25s}.lv-noms.roll .lv-nom:nth-child(3n){animation-delay:.5s}
+@keyframes lvroll{from{border-color:var(--line)}to{border-color:var(--gold);box-shadow:0 0 14px rgba(232,185,76,.35)}}
+.lv-win{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.lv-wl{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-soft)}
+.lv-faces{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.lv-faces img{width:min(46vw,190px);height:min(46vw,190px);object-fit:cover;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 40px rgba(232,185,76,.35)}
+.lv-faces img.shot{border-radius:14px;width:min(80vw,360px);height:auto;max-height:46vh;object-fit:contain;background:#000}
+.lv-faces.many img{width:min(22vw,96px);height:min(22vw,96px)}
+.lv-wn{font-family:var(--display);font-weight:400;font-size:clamp(30px,9vw,72px);line-height:1.05;color:var(--gold);text-transform:uppercase;max-width:20ch}
+.lv-votes{color:var(--muted);font-weight:600}.lv-votes b{color:var(--text)}
+.lv-pod{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;width:100%;max-width:520px;margin-top:10px}
+.lv-pc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.lv-pc.p1{padding-top:22px;border-color:var(--gold)}.lv-pc b{font-size:15px}.lv-pc span{font-size:12.5px;color:var(--muted)}
+.lv-pf{width:64px;height:64px;border-radius:50%;object-fit:cover}.lv-pc.p1 .lv-pf{width:84px;height:84px}
+.lv-pf.hid{display:grid;place-items:center;background:#141016;border:1px dashed var(--line);color:var(--muted);font-weight:800;font-size:24px}
+.live-foot{font-size:13px}
+.carpet-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 4px}
+.carpet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cp-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
+.cp-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--pink),var(--gold))}
+.cp-card header{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.cp-card h3{margin:0 0 6px;font-size:17px}
+.cp-emoji{font-size:26px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.cp-noms{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.cp-noms li{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;background:#141016;border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.cp-noms li:not(:has(img)){padding-left:11px}
+.cp-noms img.face{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.cp-noms.pics{flex-direction:column}.cp-noms.pics li{border-radius:12px;width:100%}
+.cp-noms img.shot{width:52px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.cp-noms .tag{color:var(--muted);font-size:12px}
+.ata dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0}
+.ata dt{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ata dd{margin:4px 0 0;font-weight:700;font-size:16px}.ata dd.num{font-size:24px}
+.ata code{font-size:15px;letter-spacing:.08em;color:var(--gold-soft)}
+.hc-ficha{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;display:inline-flex}
+.hc-ficha+.hc-ficha,.hc-ficha+.vav,.vav+.hc-ficha{margin-left:-7px}
+.hc-ficha:hover .vav,.hc-ficha:focus-visible .vav{outline:2px solid var(--gold);outline-offset:1px}
+.done > .hero-logo{display:block;margin:0 auto 8px}
+.btn.pink .live-dot{background:#fff;box-shadow:none;animation:none}
+.done.nf .big{font-size:clamp(34px,7.5vw,72px);max-width:16ch;margin-left:auto;margin-right:auto}
+.w-votes{display:inline-flex;align-items:center;gap:10px;justify-content:center}
+.w-votes .wv b{color:var(--text);font-size:1.15em}
+.w-votes .wv-pct{font-size:.8em;padding:2px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--muted);letter-spacing:.02em}
+/* R2: alvos de toque de pelo menos 44 px no celular */
+@media (pointer:coarse){
+  .btn.sm,.chipbtn,.chipbtn.sm{min-height:44px}
+  .footer a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+  .topbar .brand{min-height:44px;display:inline-flex;align-items:center}
+  .icon-btn{min-width:44px;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -998,8 +1093,8 @@ function defaultConfig() {
             "Biel parabenizando Alex por seu ato histórico (feat. Cimento)",
             "Enzo dizendo que a mãe de Diego é a mais vagabunda da história",
             "Enzo com sua estratégia infalível"]) },
-          { id: "pior-msg", t: "Pior mensagem", premio: 0.30, fotos: "shot", alias: { "Diegop falando que as do quarto ano são as mais gatinhas": "Diego falando que as do quarto ano são as mais gatinhas", "Baiano dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio semen" }, o: imgs("pior-msg", [
-            "Ueslei dizendo que Alpha lambe o próprio semen",
+          { id: "pior-msg", t: "Pior mensagem", premio: 0.30, fotos: "shot", alias: { "Diegop falando que as do quarto ano são as mais gatinhas": "Diego falando que as do quarto ano são as mais gatinhas", "Baiano dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio sêmen", "Ueslei dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio sêmen" }, o: imgs("pior-msg", [
+            "Ueslei dizendo que Alpha lambe o próprio sêmen",
             "Biel dizendo que Deus libera o buraco",
             "Biel questionando se membro já PLATINOU um game",
             "Diego falando que as do quarto ano são as mais gatinhas",
@@ -1032,7 +1127,7 @@ function defaultConfig() {
         perguntas: [
           { id: "nota", t: "Avalie a LABUM em 2026 de 1 a 10", tipo: "scale", opcional: true },
           { id: "sugestoes", t: "Sugestões de jogos para 2027", tipo: "text", opcional: true },
-          { id: "parcerias", t: "Diga famosos com quem devemos fazer parcerias em 2027", tipo: "text", opcional: true },
+          { id: "parcerias", t: "Diga famosos com quem a LABUM deveria fazer parceria em 2027", tipo: "text", opcional: true },
           { id: "comentarios", t: "Deixe comentários sobre a LABUM", tipo: "long", opcional: true, anon: true, nota: "Anônimos: aparecem na apuração sem o seu nome." },
           { id: "indicaria", t: "Você indicaria a LABUM para algum amigo?", o: plain(["Sim", "Não"]) }
         ]
@@ -1054,6 +1149,7 @@ const prizeText = q => (typeof API !== "undefined" && API.hidePrizes) ? "" : q.p
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const pl = (n, um, varios) => `${n} ${+n === 1 ? um : varios}`; // "1 voto" / "2 votos"
 const clone = o => JSON.parse(JSON.stringify(o));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function hue(name) { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
@@ -1067,7 +1163,7 @@ const SS = {
   set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { sessionStorage.removeItem(k); } catch {} }
 };
-const K = { draft: EDITION_ID + ":draft", sent: EDITION_ID + ":sent", imported: EDITION_ID + ":imported", session: EDITION_ID + ":session", device: EDITION_ID + ":device", cer: EDITION_ID + ":ceremony", cfg: EDITION_ID + ":cfgcache" };
+const K = { draft: EDITION_ID + ":draft", sent: EDITION_ID + ":sent", imported: EDITION_ID + ":imported", session: EDITION_ID + ":session", device: EDITION_ID + ":device", cer: EDITION_ID + ":ceremony", cfg: EDITION_ID + ":cfgcache", invite: EDITION_ID + ":invite" };
 const ICON = {
   starSm: `<svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l3.6 8.9 9.4.6-7.3 6 2.4 9.3L16 21.6 7.9 26.8l2.4-9.3-7.3-6 9.4-.6z" fill="#e8b94c"/></svg>`,
   check: `<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3L12.5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -1235,22 +1331,37 @@ function decodeCodes(text) {
 /* =====================================================================
    Servidor (Vercel /api/labum). Sem servidor, o site cai no modo código.
    ===================================================================== */
-const API = { on: false, checked: false, closed: false, started: false, opensAt: null, hidePrizes: false, ownerReady: false, count: null, published: false, votedCodes: null, votedMembers: new Set(), base: "/api/labum", listeners: [] };
+const API = { on: false, checked: false, closed: false, started: false, opensAt: null, closesAt: null, closedAt: null, autoOpen: false, hidePrizes: false, ownerReady: false, count: null, published: false, live: null, skew: 0, votedCodes: null, votedMembers: new Set(), base: "/api/labum", listeners: [] };
 // estado da votação vindo do servidor
 function applyVoteState(d) {
   if (!d) return;
   if (typeof d.closed === "boolean") API.closed = d.closed;
   if (typeof d.started === "boolean") API.started = d.started;
   if ("opensAt" in d) API.opensAt = d.opensAt || null;
+  if ("closesAt" in d) API.closesAt = d.closesAt || null;
+  if ("closedAt" in d) API.closedAt = d.closedAt || null;
+  if (typeof d.autoOpen === "boolean") API.autoOpen = d.autoOpen;
   if (typeof d.hidePrizes === "boolean") API.hidePrizes = d.hidePrizes;
+  if (typeof d.now === "number") API.skew = d.now - Date.now();   // relógio do celular adiantado/atrasado não muda o prazo
 }
-// data prevista da votação deste ano (vale até a organização salvar outra no painel)
+// data prevista para abrir a votação deste ano (vale até a organização salvar outra no painel): 19/12 às 00h00 de Brasília
 const VOTE_DATE_DEFAULT = "2026-12-19T00:00:00-03:00";
-const voteState = () => !API.on ? "aberta" : API.closed ? "encerrada" : API.started ? "aberta" : "aguardando";
+const srvNow = () => Date.now() + (API.skew || 0);
+const closesAtD = () => API.closesAt ? new Date(API.closesAt) : null;
+// "fora" = sem servidor: ninguém vota (sem ele não há como conferir o convite nem o prazo)
+function voteState() {
+  if (!API.on) return API.checked ? "fora" : "carregando";
+  if (API.closed) return "encerrada";
+  const end = closesAtD();
+  if (API.started) return end && end <= srvNow() ? "encerrada" : "aberta";
+  return "aguardando";
+}
 const opensAt = () => new Date(API.opensAt || VOTE_DATE_DEFAULT);
 const isOwnerSession = () => { const s = LS.get(K.session); return !!(s && s.role === "owner" && s.token); };
 // contagem regressiva: dias, horas, minutos e segundos até a data
-function cdParts(to) { let s = Math.max(0, Math.floor((to - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); return { d, h, m, s: s - m * 60, done: to - Date.now() <= 0 }; }
+function cdParts(to) { let s = Math.max(0, Math.floor((to - srvNow()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); return { d, h, m, s: s - m * 60, done: to - srvNow() <= 0 }; }
+// "faltam 2 dias e 3 horas"
+function leftText(to) { const p = cdParts(to); if (p.done) return "já passou"; const parts = p.d ? [pl(p.d, "dia", "dias"), pl(p.h, "hora", "horas")] : p.h ? [pl(p.h, "hora", "horas"), pl(p.m, "minuto", "minutos")] : [pl(Math.max(1, p.m), "minuto", "minutos")]; return parts.join(" e "); }
 // "Sábado, 19 de dezembro, às 20h00" (sempre no horário de Brasília)
 const fmtOpens = (d, soData) => {
   const o = k => new Intl.DateTimeFormat("pt-BR", { [k]: k === "weekday" || k === "month" ? "long" : "2-digit", timeZone: "America/Sao_Paulo" }).format(d);
@@ -1259,26 +1370,34 @@ const fmtOpens = (d, soData) => {
   const wd = o("weekday"); return `${wd.charAt(0).toUpperCase() + wd.slice(1)}, ${day} de ${o("month")}${soData ? "" : `, às ${hm}`}`;
 };
 let CD_TIMER = null;
-function countdownHTML() {
-  const to = opensAt(), p = cdParts(to);
+// kind "abre": até a abertura (data de início) · kind "fecha": até o encerramento (data de fim)
+const cdTarget = kind => kind === "fecha" ? closesAtD() : opensAt();
+function countdownHTML(kind = "abre") {
+  const to = cdTarget(kind); if (!to) return "";
+  const p = cdParts(to);
   const box = (v, l, k) => `<div class="cd-b"><b class="num" data-cd="${k}">${String(v).padStart(2, "0")}</b><span>${l}</span></div>`;
-  return `<div class="countdown" role="timer" aria-live="off">
-    <span class="cd-k">${p.done ? "Chegou o dia" : "A votação abre em"}</span>
-    ${p.done ? `<p class="cd-done">A votação abre assim que a organização liberar o formulário. Fica de olho no grupo!</p>`
+  const fecha = kind === "fecha";
+  const label = fecha ? "A votação encerra em" : p.done ? "Chegou o dia" : "A votação abre em";
+  const doneTxt = fecha ? "A votação está encerrando…" : API.autoOpen ? "A votação está abrindo…" : "A votação abre assim que a organização liberar o formulário. Fica de olho no grupo!";
+  return `<div class="countdown ${fecha ? "cd-end" : ""}" role="timer" aria-live="off" data-kind="${kind}">
+    <span class="cd-k">${label}</span>
+    ${p.done ? `<p class="cd-done">${doneTxt}</p>`
       : `<div class="cd-row">${box(p.d, p.d === 1 ? "dia" : "dias", "d")}<i>:</i>${box(p.h, "horas", "h")}<i>:</i>${box(p.m, "min", "m")}<i>:</i>${box(p.s, "seg", "s")}</div>`}
-    <span class="cd-date">${esc(fmtOpens(to, true))}</span></div>`;
+    <span class="cd-date">${esc(fmtOpens(to, !fecha && !API.autoOpen))}</span></div>`;
 }
-function startCountdown(onDone) {
+function startCountdown(onDone, kind = "abre") {
   clearInterval(CD_TIMER);
-  let t = 0; const wasDone = cdParts(opensAt()).done;
+  const to = () => cdTarget(kind); if (!to()) return;
+  let t = 0; const wasDone = cdParts(to()).done;
+  const before = voteState();
   const finish = () => { clearInterval(CD_TIMER); onDone && onDone(); };
   CD_TIMER = setInterval(() => {
     if (!document.querySelector(".countdown")) { clearInterval(CD_TIMER); return; }
-    const p = cdParts(opensAt());
-    if (p.done && !wasDone) return finish();
+    const p = cdParts(to());
+    if (p.done && !wasDone) return API.on ? refreshStatus().finally(finish) : finish();
     $$("[data-cd]").forEach(e => { e.textContent = String(p[e.dataset.cd]).padStart(2, "0"); });
-    // a cada 30 s confere se a organização já liberou a votação (abre sozinho, sem recarregar)
-    if (++t % 30 === 0 && API.on) refreshStatus().then(() => { if (voteState() !== "aguardando") finish(); }).catch(() => {});
+    // a cada 30 s confere se a organização mudou algo (abre ou encerra sozinho, sem recarregar)
+    if (++t % 30 === 0 && API.on) refreshStatus().then(() => { if (voteState() !== before) finish(); }).catch(() => {});
   }, 1000);
 }
 const notify = () => [...API.listeners].forEach(f => { try { f(); } catch (e) { console.error(e); } });
@@ -1298,7 +1417,7 @@ async function api(action, { method = "GET", body, auth = false, query = "" } = 
 async function refreshStatus() {
   const r = await api("status");
   if (!(r.ok && r.data && r.data.configured)) return false;
-  API.on = true; applyVoteState(r.data); API.ownerReady = !!r.data.ownerReady; API.count = r.data.count; API.published = !!r.data.published;
+  API.on = true; applyVoteState(r.data); API.ownerReady = !!r.data.ownerReady; API.count = r.data.count; API.published = !!r.data.published; API.live = r.data.live || null;
   API.votedCodes = new Set(Array.isArray(r.data.voted) ? r.data.voted : []);
   const cfg = r.data.config;
   if (cfg && Array.isArray(cfg.secoes)) { if (JSON.stringify(cfg) !== JSON.stringify(CFG)) { applyConfig(cfg); LS.set(K.cfg, cfg); } }
@@ -1317,9 +1436,32 @@ async function computeVoted() {
 }
 async function initApi() {
   if (location.protocol.startsWith("http")) await refreshStatus();
+  if (API.on && INVITE.tok) await useInvite(INVITE.tok).catch(() => {});   // confere o convite guardado neste aparelho
   API.checked = true; notify();
 }
 const whenApi = () => API.checked ? Promise.resolve() : new Promise(r => API.listeners.push(function f() { if (API.checked) { API.listeners.splice(API.listeners.indexOf(f), 1); r(); } }));
+/* ---- convite pessoal: cada membro vota pelo próprio link (#convite/código) ---- */
+const INVITE = { tok: null, name: null };
+(() => { const s = LS.get(K.invite); if (s && s.tok) { INVITE.tok = s.tok; INVITE.name = s.name || null; } })();
+const inviteLink = tok => `${location.origin}${location.pathname}#convite/${tok}`;
+// aceita o link inteiro ou só o código
+function inviteFrom(text) {
+  const t = String(text || "").trim();
+  const m = /convite\/([a-z0-9]{8,40})/i.exec(t) || /^([a-z0-9]{8,40})$/i.exec(t);
+  return m ? m[1].toLowerCase() : null;
+}
+function forgetInvite() { LS.del(K.invite); INVITE.tok = INVITE.name = null; }
+async function useInvite(tok) {
+  const r = await api("whoami", { method: "POST", body: { invite: tok } });
+  if (!(r.ok && r.data && r.data.name)) { if (r.status === 404 && INVITE.tok === tok) forgetInvite(); return { ok: false, status: r.status }; }
+  const name = r.data.name;
+  // convite de outra pessoa neste aparelho: começa um voto do zero
+  if (V.name && V.name !== name) { V = { name, other: false, a: {}, step: 0 }; const sent = LS.get(K.sent); if (sent && sent.name !== name) LS.del(K.sent); }
+  V.name = name; saveDraft();
+  INVITE.tok = tok; INVITE.name = name; LS.set(K.invite, { tok, name });
+  return { ok: true, name };
+}
+const inviteName = () => INVITE.name && MEMBROS.includes(INVITE.name) ? INVITE.name : "";
 function deviceToken() {
   let t = LS.get(K.device);
   if (!t || String(t).length < 32) { t = hasCrypto() ? randomHex(24) : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); LS.set(K.device, t); }
@@ -1377,6 +1519,7 @@ applyConfig((() => { const c = LS.get(K.cfg); return c && Array.isArray(c.secoes
 let V = Object.assign({ name: "", other: false, a: {}, step: 0 }, LS.get(K.draft) || {});
 if (typeof V.a !== "object" || !V.a) V.a = {};
 if (V.name && !MEMBROS.includes(V.name)) { V.name = ""; V.other = false; }
+if (V.name && V.name !== (typeof INVITE !== "undefined" && INVITE.name)) V.name = "";
 const saveDraft = () => LS.set(K.draft, V);
 
 function isAnswered(q, a = V.a) {
@@ -1398,7 +1541,7 @@ const app = $("#app");
 let view = "";
 function route() {
   const h = location.hash.replace("#", "");
-  stopStage(); stopPoll(); closeLightbox();
+  stopStage(); stopPoll(); closeLightbox(); clearInterval(LIVE_TIMER);
   if (h !== view) window.scrollTo(0, 0);
   clearInterval(CD_TIMER);
   document.body.classList.toggle("ceremony", h === "cerimonia");
@@ -1409,9 +1552,46 @@ function route() {
   if (h === "resultados") return renderResults();
   if (h === "hall") return renderHall();
   if (h === "membros") return renderMembers();
-  if (h === "enviado") { const sent = LS.get(K.sent); if (sent) return renderDone(sent, sent.saved); }
+  if (h === "indicados") return renderNominees();
+  if (h === "ao-vivo") return renderLive();
+  if (h.startsWith("convite/")) return openInvite(h.slice(8));
+  if (h === "enviado") { const sent = LS.get(K.sent); if (sent) return renderDone(sent, sent.saved); view = ""; return renderHome(); }
+  if (h && h !== "inicio") return render404();
   view = "";
   return renderHome();
+}
+// link do convite: confere com o servidor, guarda neste aparelho e leva direto para a votação
+async function openInvite(raw) {
+  app.innerHTML = `${topbar()}<main class="wrap"><p class="muted" style="margin-top:40px">Conferindo seu convite…</p></main>`;
+  await whenApi();
+  if (!view.startsWith("convite/")) return;
+  if (!API.on) return renderOffline();
+  const tok = inviteFrom(raw);
+  const r = tok ? await useInvite(tok) : { ok: false, status: 404 };
+  if (!view.startsWith("convite/")) return;
+  if (r.ok) { toast(`Convite de ${r.name} confirmado`); location.replace("#votar"); return; }
+  app.innerHTML = `${topbar(`<a class="btn sm ghost" href="#">Início</a>`)}<main class="wrap"><section class="done">${logoImg("hero-logo", "")}
+    <div class="big" style="font-size:clamp(36px,8vw,68px)">Convite inválido</div>
+    <p>${r.status === 429 ? "Muitas tentativas seguidas. Espere uns minutos e abra o link de novo." : "Esse link não vale mais (a organização pode ter gerado um novo) ou foi copiado pela metade. Peça o seu link atualizado à organização."}</p>
+    <a class="btn gold" href="#">Voltar ao início</a></section></main>`;
+}
+function renderOffline() {
+  app.innerHTML = `${topbar(`<a class="btn sm ghost" href="#">Início</a>`)}<main class="wrap"><section class="done">${logoImg("hero-logo", "")}
+    <span class="eyebrow">${ICON.starSm} Fora do ar ${ICON.starSm}</span>
+    <div class="big" style="font-size:clamp(36px,8vw,68px)">Já voltamos</div>
+    <p>Não estou conseguindo falar com o servidor agora, então a votação fica pausada por aqui. Nada do que você respondeu se perdeu: tenta de novo em alguns minutos.</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" id="retry">Tentar de novo</button><a class="btn ghost" href="#">Início</a></div></section></main>`;
+  $("#retry").addEventListener("click", async e => { e.target.disabled = true; e.target.textContent = "Conectando…"; await refreshStatus(); route(); });
+}
+function render404() {
+  view = "404";
+  app.innerHTML = `${topbar(`<a class="btn sm ghost" href="#">Início</a>`)}<main class="wrap"><section class="done nf">
+    ${logoImg("hero-logo", "Logo da LABUM")}
+    <span class="eyebrow">${ICON.starSm} Erro 404 ${ICON.starSm}</span>
+    <div class="big">Esse indicado não compareceu à cerimônia</div>
+    <p>A página que você procurou não existe ou mudou de lugar. O tapete vermelho continua lá na entrada.</p>
+    <div class="row" style="justify-content:center"><a class="btn gold" href="#">Voltar ao início</a><a class="btn ghost" href="#hall">${ICON.trophy} Hall da Fama</a></div>
+  </section></main>`;
 }
 window.addEventListener("hashchange", route);
 function go(h) { if (location.hash.replace("#", "") === h) route(); else location.hash = h; window.scrollTo(0, 0); }
@@ -1424,8 +1604,10 @@ function topbar(extra = "", wrapStyle = "") {
    ===================================================================== */
 function renderHome() {
   const sent = LS.get(K.sent);
-  const closed = API.closed, state = voteState();
-  const started = V.name || Object.keys(V.a).length;
+  const state = voteState(), closed = state === "encerrada";
+  const started = Object.keys(V.a).length;
+  const end = closesAtD();
+  const liveOn = API.live && srvNow() - API.live < 6 * 3600e3;
   const nm = MEMBROS.length;
   const done = API.votedMembers || new Set();
   const voted = API.on && API.votedCodes ? MEMBROS.filter(n => done.has(n)).length : null;
@@ -1436,17 +1618,20 @@ function renderHome() {
       <span class="eyebrow">${ICON.starSm} Sejam bem-vindos à ${esc(CFG.edicao)} ${ICON.starSm}</span>
       <h1 class="title"><span>Labum</span><span>Awards</span></h1>
       <div class="year" aria-label="Edição ${esc(CFG.ano)}"><i></i><span>${esc(CFG.ano)}</span><i></i></div>
-      ${state === "aguardando" ? countdownHTML() : ""}
+      ${state === "aguardando" ? countdownHTML("abre") : state === "aberta" && end ? countdownHTML("fecha") : ""}
+      ${closed ? `<div class="seal-closed" role="status"><span class="seal-ic" aria-hidden="true">${ICON.trophy}</span><div><b>Votação encerrada</b><span>${API.published ? "Os resultados já foram revelados." : "Os votos estão guardados até a cerimônia."}${API.closedAt ? ` Encerrada ${esc(fmtWhen(API.closedAt))}.` : ""}</span></div></div>` : ""}
+      ${state === "fora" ? `<div class="closed-banner">Sem conexão com o servidor agora. A votação volta assim que ele responder. <button class="btn sm" id="retry-home">Tentar de novo</button></div>` : ""}
       <div class="hero-actions">
         ${state === "aberta" ? `<button class="btn gold lg" id="start">${ICON.vote} ${sent ? "Alterar meu voto" : started ? "Continuar votação" : "Começar a votar"}</button>` : ""}
+        ${closed && !API.published || liveOn && !API.published ? `<a class="btn pink lg" href="#ao-vivo"><span class="live-dot" aria-hidden="true"></span> Cerimônia ao vivo</a>` : ""}
+        ${API.published ? `<a class="btn gold" href="#resultados">${ICON.trophy} Ver resultados</a>` : ""}
+        <a class="btn ghost" href="#indicados">${ICON.starSm} Indicados</a>
         <a class="btn ghost" href="#hall">${ICON.trophy} Hall da Fama</a>
         <a class="btn ghost" href="#membros">${ICON.people} Conheça os membros</a>
-        ${API.published ? `<a class="btn ghost" href="#resultados">Ver resultados</a>` : ""}
         ${canOfferInstall() ? `<button class="btn ghost" id="install">${ICON.phone} Instalar app</button>` : ""}
       </div>
       ${voted != null && state !== "aguardando" ? `<div class="turnout" aria-label="${voted} de ${nm} membros já votaram"><div class="turnout-faces">${MEMBROS.map(n => `<span class="${done.has(n) ? "on" : ""}" title="${esc(n)}">${avatar(n, "tf")}</span>`).join("")}</div><b class="num">${voted} de ${nm}</b> membros já votaram</div>` : ""}
-      ${closed ? `<div class="closed-banner">A votação está encerrada. Agora é esperar a cerimônia.</div>` : ""}
-      ${sent ? `<div class="voted-banner"><div><b>Você já votou como ${esc(sent.name)}.</b><br><span class="muted">${sent.saved ? "Seu voto está registrado." : "Se ainda não mandou, envie seu código ao organizador."}</span></div><button class="btn sm" id="showcode">${sent.saved ? "Ver detalhes" : "Ver meu código"}</button></div>` : ""}
+      ${sent && sent.saved ? `<div class="voted-banner"><div><b>Você já votou como ${esc(sent.name)}.</b><br><span class="muted">Seu voto está registrado.${state === "aberta" ? " Dá para alterar até o encerramento." : ""}</span></div><button class="btn sm" id="showcode">Ver detalhes</button></div>` : ""}
     </section>
 
     <div class="section-title"><h2>Premiação geral</h2><span class="line"></span></div>
@@ -1454,6 +1639,14 @@ function renderHome() {
       ${CFG.premiacaoGeral.map((p, i) => `<div class="place p${i + 1}"><div class="pos">${esc(p.pos)}</div><div class="cash" ${API.hidePrizes ? 'aria-hidden="true"' : ""}>${API.hidePrizes ? "R$ 0,00" : esc(p.dinheiro)}</div><ul ${API.hidePrizes ? 'aria-hidden="true"' : ""}>${(API.hidePrizes ? ["Prêmio surpresa", "Mais um prêmio"] : p.itens || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
     </div>
     <div class="note-strip">${API.hidePrizes ? "A premiação desta edição ainda será revelada." : "Lembrando que o ranking é feito pelo número de premiações nas categorias individuais!"}</div>
+
+    <div class="section-title" id="como"><h2>Como funciona</h2><span class="line"></span></div>
+    <div class="how">
+      <div class="how-i"><span class="how-n num">1</span><div><h3>Quem vota</h3><p>Os ${nm} membros da LABUM. Cada um recebe da organização um <b>convite pessoal</b>, um link só seu, e vota uma vez. Não repasse o seu: quem tiver o link vota no seu lugar.</p></div></div>
+      <div class="how-i"><span class="how-n num">2</span><div><h3>Até quando</h3><p>${end ? `Até ${esc(fmtOpens(end))}.` : "Até a organização encerrar a votação."} Mudou de ideia? Dá para alterar o voto quantas vezes quiser até lá: vale o último envio.</p></div></div>
+      <div class="how-i"><span class="how-n num">3</span><div><h3>A revelação</h3><p>Os vencedores são revelados na cerimônia, ao vivo na call, e quem estiver no celular acompanha em <a href="#ao-vivo">Ao vivo</a>. Depois, os resultados ficam publicados aqui e no Hall da Fama.</p></div></div>
+      <div class="how-i"><span class="how-n num">4</span><div><h3>Quem vê o quê</h3><p>Todo mundo vê quem já votou e quem falta. A apuração fica fechada até a votação encerrar: antes disso, ninguém do grupo vê parcial.</p></div></div>
+    </div>
 
     <div class="section-title" id="regras"><h2>Regras</h2><span class="line"></span></div>
     <div class="rules">${CFG.regras.map(r => `<div class="rule"><div>${escR(r)}</div></div>`).join("")}</div>
@@ -1472,7 +1665,16 @@ function renderHome() {
   $("#start")?.addEventListener("click", () => { if (V.step >= STEPS.length) V.step = sent ? STEPS.length - 1 : 0; saveDraft(); go("votar"); });
   $("#showcode")?.addEventListener("click", () => go("enviado"));
   $("#install")?.addEventListener("click", installApp);
-  if (state === "aguardando") startCountdown(() => { if (view === "") renderHome(); });
+  $("#retry-home")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); if (view === "") renderHome(); });
+  if (state === "aguardando") startCountdown(() => { if (view === "") renderHome(); }, "abre");
+  else if (state === "aberta" && end) startCountdown(() => { if (view === "") renderHome(); }, "fecha");
+}
+// "sábado, 21/12 às 23h59" (horário de Brasília)
+function fmtWhen(iso) {
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const dt = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }).format(d);
+  const hm = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(d).replace(":", "h");
+  return `${dt.replace(",", "")} às ${hm}`;
 }
 
 /* =====================================================================
@@ -1514,16 +1716,20 @@ function renderLocked() {
     ${logoImg("hero-logo", "Logo da LABUM")}
     <span class="eyebrow">${ICON.starSm} ${esc(CFG.edicao)} ${ICON.starSm}</span>
     <h1 class="title" style="font-size:clamp(44px,9vw,92px)"><span>Calma,</span><span>ainda não</span></h1>
-    <p class="muted" style="max-width:460px;margin:6px auto 0">O formulário fica fechado até a organização liberar a votação. Enquanto isso, dá para ver o Hall da Fama e conhecer os membros.</p>
-    ${countdownHTML()}
-    <div class="hero-actions"><a class="btn ghost" href="#hall">${ICON.trophy} Hall da Fama</a><a class="btn ghost" href="#membros">${ICON.people} Conheça os membros</a></div>
+    <p class="muted" style="max-width:460px;margin:6px auto 0">O formulário fica fechado até a votação abrir. Enquanto isso, dá para ver os indicados, o Hall da Fama e conhecer os membros.</p>
+    ${inviteName() ? `<p style="margin:14px auto 0"><span class="status-pill ok">${ICON.checkDark.replace("#06210f", "#93e3b5")} Convite de ${esc(inviteName())} guardado neste aparelho</span></p>` : ""}
+    ${countdownHTML("abre")}
+    <div class="hero-actions"><a class="btn ghost" href="#indicados">${ICON.starSm} Indicados</a><a class="btn ghost" href="#hall">${ICON.trophy} Hall da Fama</a><a class="btn ghost" href="#membros">${ICON.people} Conheça os membros</a></div>
   </section></main>`;
-  startCountdown(() => { if (view === "votar") renderVote(); });
+  startCountdown(() => { if (view === "votar") renderVote(); }, "abre");
 }
 function renderVote() {
-  if (API.closed) { go(""); return; }
-  if (voteState() === "aguardando" && !isOwnerSession()) return renderLocked();
-  if (V.name && !MEMBROS.includes(V.name)) { V.name = ""; saveDraft(); }
+  const st = voteState();
+  if (st === "carregando") { app.innerHTML = `${topbar()}<main class="wrap"><p class="muted" style="margin-top:40px">Carregando…</p></main>`; return; }
+  if (st === "fora") return renderOffline();
+  if (st === "encerrada") { go(""); return; }
+  if (st === "aguardando" && !isOwnerSession()) return renderLocked();
+  if (V.name !== inviteName()) { V.name = inviteName(); saveDraft(); }
   if (V.step >= STEPS.length || V.step < 0) V.step = 0;
   const s = STEPS[V.step];
   const body = s.id === "id" ? renderIdStep() : s.id === "revisao" ? renderReview() : renderSection(SECOES.find(x => x.id === s.id));
@@ -1532,15 +1738,20 @@ function renderVote() {
   const on = $(".step.on"); if (on) { const st = $(".steps"); st.scrollLeft = on.offsetLeft - st.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2; }
 }
 function renderIdStep() {
-  return `<div class="sec-head"><div class="kicker">Passo 1 de ${STEPS.length}</div><h2>Quem é você?</h2><p>Toque no seu nome. Só a organização vê quem votou, e cada nome só pode votar uma vez.</p></div>
-  <section class="q ${V.name.trim() ? "answered" : ""}" id="q-nome">
-    <div class="q-head"><div class="q-n">1.</div><div><h3 class="q-title" id="t-nome">Seu nome<span class="req" aria-label="obrigatória">*</span></h3></div></div>
-    <div class="opts mem" role="radiogroup" aria-labelledby="t-nome">
-      ${MEMBROS.map(n => `<button type="button" class="opt member" role="radio" aria-checked="${V.name === n}" data-name="${esc(n)}">${avatar(n)}<span class="lbl">${esc(n)}</span><span class="check">${ICON.check}</span></button>`).join("")}
-    </div>
-    <div class="q-err hidden" role="alert">Escolha seu nome para continuar.</div>
-  </section>
-  <div class="navbar"><a class="btn ghost" href="#">Início</a><button class="btn gold" data-next>Próximo</button></div>`;
+  const nm = inviteName();
+  const nav = `<div class="navbar"><a class="btn ghost" href="#">Início</a><button class="btn gold" data-next>Próximo</button></div>`;
+  if (nm) return `<div class="sec-head"><div class="kicker">Passo 1 de ${STEPS.length}</div><h2>Seu convite</h2><p>Este convite é pessoal: o voto feito com ele conta como seu. Se não for você, feche esta página e fale com a organização.</p></div>
+  <section class="q answered" id="q-nome">
+    <div class="inv-card">${avatar(nm, "inv-face")}<div class="inv-txt"><span class="inv-k">Convite de</span><b class="inv-name">${esc(nm)}</b><span class="muted">LABUM Awards ${esc(CFG.ano)} · ${esc(CFG.edicao)}</span></div><span class="status-pill ok">${ICON.checkDark.replace("#06210f", "#93e3b5")} Confirmado</span></div>
+    <button type="button" class="btn sm ghost" id="inv-other" style="margin-top:12px">Não sou ${esc(nm)}: usar outro convite</button>
+  </section>${nav}`;
+  return `<div class="sec-head"><div class="kicker">Passo 1 de ${STEPS.length}</div><h2>Cadê seu convite?</h2><p>Cada membro recebe da organização um link pessoal para votar. Abra o seu link ou cole ele aqui.</p></div>
+  <section class="q" id="q-nome">
+    <div class="q-head"><div class="q-n">1.</div><div><h3 class="q-title" id="t-nome"><label for="inv-in">Seu link ou código do convite</label><span class="req" aria-label="obrigatória">*</span></h3></div></div>
+    <form class="inv-form" id="inv-form" novalidate><input class="field" id="inv-in" placeholder="Cole aqui o link do convite" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn gold" id="inv-go">Confirmar</button></form>
+    <div class="q-err hidden" role="alert">Confirme seu convite para continuar.</div>
+    ${isOwnerSession() ? `<p class="muted" style="font-size:13.5px;margin:10px 0 0">Você é o criador: os convites ficam em Painel → Convites (o seu também). Nesta prévia dá para navegar pelas etapas mesmo sem convite.</p>` : `<p class="muted" style="font-size:13.5px;margin:10px 0 0">Não recebeu? Chama a organização no grupo.</p>`}
+  </section>${nav}`;
 }
 function renderSection(sec) {
   const idx = STEPS.findIndex(x => x.id === sec.id);
@@ -1601,11 +1812,13 @@ function answerText(q, a = V.a) {
 }
 function renderReview() {
   const missing = reqTotal() - requiredDone();
+  const end = closesAtD();
   return `<div class="sec-head"><div class="kicker">Último passo</div><h2>Confira seus votos</h2>
     <p>${missing ? `${missing === 1 ? "Falta <b>1</b> resposta obrigatória" : `Faltam <b>${missing}</b> respostas obrigatórias`}. Toque numa pendente para ir direto até ela.` : "Tudo preenchido. Se estiver de acordo, é só enviar."}</p>
+    ${end && voteState() === "aberta" ? `<p class="end-note">${ICON.rules} A votação encerra ${esc(fmtWhen(end.toISOString()))} (faltam ${esc(leftText(end))}). Até lá, dá para alterar: vale o último envio.</p>` : ""}
     ${missing ? `<button class="btn gold" id="go-miss">Ir para a próxima pendente</button>` : ""}</div>
     <div class="review-sec"><h3>Você <button class="btn sm" data-goto="0">Editar</button></h3>
-      <ul class="review-list"><li ${V.name.trim() ? "" : `class="miss" data-jump="0|nome" role="button" tabindex="0"`}><span class="rq">Nome</span><span class="ra ${V.name.trim() ? "" : "empty"}">${esc(V.name.trim() || "Faltando")}</span></li></ul></div>
+      <ul class="review-list"><li ${V.name.trim() ? "" : `class="miss" data-jump="0|nome" role="button" tabindex="0"`}><span class="rq">Convite</span><span class="ra ${V.name.trim() ? "" : "empty"}">${esc(V.name.trim() || "Faltando")}</span></li></ul></div>
     ${SECOES.map((s, si) => `<div class="review-sec"><h3>${esc(s.nome)} <button class="btn sm" data-goto="${si + 1}">Editar</button></h3>
       <ul class="review-list">${s.perguntas.map(q => {
         const miss = !q.opcional && !isAnswered(q);
@@ -1623,13 +1836,21 @@ function bindVote() {
   $("#go-miss")?.addEventListener("click", () => { const f = $("[data-jump]"); if (f) jump(f.dataset.jump); });
   $("[data-prev]")?.addEventListener("click", () => gotoStep(Math.max(0, V.step - 1)));
   $("[data-next]")?.addEventListener("click", nextStep);
-  // passo 1: nome
-  $$(".opt[data-name]").forEach(b => b.addEventListener("click", () => {
-    V.name = b.dataset.name; V.other = false; saveDraft();
-    $$(".opt[data-name]").forEach(o => o.setAttribute("aria-checked", o === b));
-    nameChanged();
-    setTimeout(() => { if (view === "votar" && STEPS[V.step].id === "id") $(".navbar")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" }); }, 200);
-  }));
+  // passo 1: convite
+  $("#inv-form")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = $("#q-nome"), err = $(".q-err", c), btn = $("#inv-go");
+    const tok = inviteFrom($("#inv-in").value);
+    if (!tok) { err.textContent = "Isso não parece um link de convite. Cole o link inteiro que a organização mandou."; err.classList.remove("hidden"); c.classList.add("err"); return; }
+    btn.disabled = true; btn.textContent = "Conferindo…";
+    const r = await useInvite(tok);
+    if (view !== "votar") return;
+    if (r.ok) { toast(`Convite de ${r.name} confirmado`); renderVote(); return; }
+    btn.disabled = false; btn.textContent = "Confirmar";
+    err.textContent = r.status === 429 ? "Muitas tentativas. Espere uns minutos." : r.status === 404 ? "Esse convite não existe ou foi trocado por um novo. Peça o link atualizado à organização." : "Não consegui conferir agora. Tente de novo.";
+    err.classList.remove("hidden"); c.classList.add("err");
+  });
+  $("#inv-other")?.addEventListener("click", () => { forgetInvite(); V.name = ""; saveDraft(); renderVote(); });
   // perguntas
   $$(".opt[data-q]").forEach(b => b.addEventListener("click", () => choose(b)));
   Object.keys(PAIR).forEach(id => { if ($("#q-" + id)) pairUI(QMAP[id]); });
@@ -1720,51 +1941,45 @@ async function submitVote() {
   if (submitting) return; submitting = true;
   const btn = $("#submit"); btn.disabled = true; btn.textContent = "Enviando…";
   const err = $("#submit-err"); err.classList.add("hidden");
+  const fail = (html, keep = true) => { err.innerHTML = html; err.classList.remove("hidden"); if (keep) { btn.disabled = false; btn.textContent = "Enviar meu voto"; } };
   try {
     await whenApi();
+    if (!API.on) return fail("Não consegui falar com o servidor. Suas respostas continuam salvas neste aparelho: tente enviar de novo em alguns minutos.");
+    if (!INVITE.tok || !inviteName()) return fail("Falta confirmar o seu convite pessoal (passo 1).");
     const a = {};
     PERGUNTAS.forEach(q => { if (isAnswered(q)) a[q.id] = (q.tipo === "text" || q.tipo === "long") ? String(V.a[q.id]).trim() : V.a[q.id]; });
-    const vote = { e: EDITION_ID, n: V.name.trim().slice(0, 40), t: Date.now(), a };
-    const code = encodeVote(vote);
-    let saved = false;
-    if (API.on) {
-      const r = await api("vote", { method: "POST", body: { vote, device: deviceToken() } });
-      if (r.ok) saved = true;
-      else if (r.status === 409) { err.innerHTML = `Já existe um voto com o nome <b>${esc(vote.n)}</b> enviado de outro aparelho. Se foi você em outro celular, vote por lá. Se não foi, fale com o organizador para liberar o nome.`; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "Enviar meu voto"; return; }
-      else if (r.status === 400 && r.data && r.data.error === "melhor_pior_igual") { err.textContent = "Você votou no mesmo membro como melhor e pior player do mesmo jogo. Ajuste antes de enviar."; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "Enviar meu voto"; return; }
-            else if (r.status === 403 && r.data && r.data.error === "nao_iniciada") { err.textContent = isOwnerSession() ? "Isto é só uma prévia: a votação ainda não foi iniciada (Painel → Visão geral → Iniciar votação)." : "A votação ainda não começou."; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "Enviar meu voto"; return; }
-            else if (r.status === 403) { API.closed = true; err.textContent = "A votação foi encerrada pela organização."; err.classList.remove("hidden"); btn.textContent = "Votação encerrada"; return; }
+    const vote = { e: EDITION_ID, n: inviteName(), t: Date.now(), a };
+    const r = await api("vote", { method: "POST", body: { vote, invite: INVITE.tok, device: deviceToken() } });
+    const code = r.data && r.data.error;
+    if (!r.ok) {
+      if (code === "melhor_pior_igual") return fail("Você votou no mesmo membro como melhor e pior player do mesmo jogo. Ajuste antes de enviar.");
+      if (code === "respostas_invalidas") { const ts = (r.data.qids || []).map(id => QMAP[id] ? `"${esc(QMAP[id].t)}"` : null).filter(Boolean); return fail(`O formulário mudou desde que você respondeu. Revise ${ts.length ? ts.join(", ") : "as categorias marcadas"} e envie de novo.`); }
+      if (code === "convite_invalido") { forgetInvite(); V.name = ""; saveDraft(); return fail("Seu convite não vale mais (a organização pode ter gerado um novo). Abra o link atualizado e envie de novo: suas respostas continuam aqui."); }
+      if (code === "nao_iniciada") return fail(isOwnerSession() ? "Isto é só uma prévia: a votação ainda não foi iniciada (Painel → Visão geral → Iniciar votação)." : "A votação ainda não começou.");
+      if (code === "encerrada") { API.closed = true; btn.textContent = "Votação encerrada"; return fail(`A votação foi encerrada. <a class="btn sm gold" href="#" style="margin-left:6px">Voltar ao início</a>`, false); }
+      if (r.status === 429) return fail("Muitas tentativas seguidas. Espere uns minutos e tente de novo.");
+      return fail("Não consegui falar com o servidor. Suas respostas continuam salvas neste aparelho: tente enviar de novo em alguns minutos.");
     }
-    LS.set(K.sent, { name: vote.n, code, saved, t: vote.t });
-    if (saved && MEMB.has(vote.n)) API.votedMembers.add(vote.n);
+    LS.set(K.sent, { name: vote.n, saved: true, t: r.data.t || vote.t });
+    if (MEMB.has(vote.n)) API.votedMembers.add(vote.n);
     V.step = STEPS.length; saveDraft();
     go("enviado");
     confetti(2200);
   } finally { submitting = false; }
 }
 function renderDone(sent, saved) {
-  const msg = `Meu voto no LABUM Awards ${CFG.ano} (${sent.name}):\n${sent.code}`;
-  const wa = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  const codeBox = `<div class="codebox">
-      <div class="muted" style="font-size:13px;font-weight:600;margin-bottom:6px">Seu código de voto</div>
-      <code id="code">${esc(sent.code)}</code>
-      <div class="row">
-        <button class="btn gold sm" id="cp">Copiar código</button>
-        <a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
-      </div></div>`;
+  const open = voteState() === "aberta", end = closesAtD();
   app.innerHTML = `${topbar()}<main class="wrap"><section class="done">
     ${MEMB.has(sent.name) ? `<div class="done-face">${avatar(sent.name, "df")}</div>` : ""}
     <span class="eyebrow">${ICON.starSm} Voto computado na alma</span>
     <div class="big">Obrigado,<br>${esc(sent.name)}</div>
     ${saved
-      ? `<p><span class="status-pill ok">${ICON.checkDark.replace("#06210f", "#93e3b5")} Voto registrado</span></p><p>Pronto, seu voto já caiu na apuração. Pode fechar a página. Quer mudar algo? É só votar de novo neste aparelho: vale o último envio.</p>
-         <details class="reserve"><summary>Mostrar código reserva</summary>${codeBox}</details>`
-      : `<p><span class="status-pill warn">Falta 1 passo</span></p><p>Não consegui falar com o servidor agora. <b>Mande o código abaixo para o organizador</b> (WhatsApp ou direct) que ele lança seu voto. Se votar de novo, mande o código novo: vale o último.</p>${codeBox}`}
+      ? `<p><span class="status-pill ok">${ICON.checkDark.replace("#06210f", "#93e3b5")} Voto registrado</span></p><p>Pronto, seu voto já caiu na apuração. Pode fechar a página.${open ? ` Quer mudar algo? Dá para alterar${end ? ` até ${esc(fmtWhen(end.toISOString()))}` : " até o encerramento"}, por este aparelho ou pelo seu link de convite: vale o último envio.` : ""}</p>`
+      : `<p><span class="status-pill warn">Não enviado</span></p><p>Esse voto não chegou ao servidor. Volte para a revisão e envie de novo: suas respostas continuam salvas neste aparelho.</p>`}
     <div class="row" style="justify-content:center;margin-top:20px">
-      ${API.closed ? "" : `<button class="btn" id="again">Alterar meu voto</button>`}<a class="btn ghost" href="#">Voltar ao início</a>
+      ${open ? `<button class="btn" id="again">${saved ? "Alterar meu voto" : "Enviar de novo"}</button>` : ""}<a class="btn ghost" href="#">Voltar ao início</a>
     </div>
   </section></main>`;
-  $("#cp")?.addEventListener("click", () => copy(sent.code));
   $("#again")?.addEventListener("click", () => { V.step = STEPS.length - 1; saveDraft(); go("votar"); });
 }
 
@@ -1891,7 +2106,7 @@ function bindGate(after) {
 async function logout() {
   if (API.on) await api("logout", { method: "POST", auth: true });
   LS.del(K.session); SS.del(K.session);
-  A.votes = []; A.admins = []; A.loaded = false; A.cred = null; ED.work = null; stopPoll();
+  A.votes = []; A.admins = []; A.loaded = false; A.cred = null; ED.work = null; INV.items = null; stopPoll();
   go("");
 }
 
@@ -1905,7 +2120,8 @@ async function loadData() {
   if (r.status === 401) { stopPoll(); route(); return false; }
   if (!r.ok) { A.err = "Não consegui atualizar agora. Tentando de novo em instantes."; return false; }
   A.err = ""; A.loaded = true;
-  const sig = JSON.stringify([(r.data.votes || []).map(v => [v.key, v.t, v.n]), (r.data.admins || []).map(x => [x.user, x.name]), r.data.closed, r.data.started, r.data.opensAt, r.data.hidePrizes]);
+  A.locked = !!r.data.locked; if (A.locked) API.count = r.data.count;
+  const sig = JSON.stringify([(r.data.votes || []).map(v => [v.key, v.t, v.n]), (r.data.admins || []).map(x => [x.user, x.name]), r.data.closed, r.data.started, r.data.opensAt, r.data.closesAt, r.data.autoOpen, r.data.hidePrizes, r.data.count]);
   A.changed = A.sig !== undefined && sig !== A.sig; A.sig = sig;
   if (r.data.role !== "owner" && (A.changed || !A.neutral)) A.needNeutral = true;
   A.votes = (r.data.votes || []).map(v => ({ e: EDITION_ID, n: v.n || "", t: v.t || 0, a: v.a || {}, key: v.key, _src: v.src || "site" }));
@@ -1945,7 +2161,7 @@ function showPendingPill() {
 }
 ["pointerdown", "keydown", "input", "change"].forEach(ev => document.addEventListener(ev, () => { A.lastAct = Date.now(); }, true));
 function stopPoll() { clearInterval(A.poll); A.poll = null; $("#upd-pill")?.remove(); }
-function onData() { if (view === "admin" && A.tab !== "editor" && A.tab !== "repo") refreshAdmin(); else if (view === "cerimonia" && $("#go")) renderCeremonySetup(); }
+function onData() { if (view === "admin" && A.tab !== "editor" && A.tab !== "repo" && A.tab !== "convites") refreshAdmin(); else if (view === "cerimonia" && $("#go")) renderCeremonySetup(); }
 
 // votos válidos para o formulário atual (respostas de categorias apagadas são ignoradas)
 function allVotes() {
@@ -2137,21 +2353,30 @@ function missingMembers(owner, votes) {
 const COBRA = ["Bora que a cerimônia não espera!", "Quem não votar vira indicado automático a Membro mais bosta.", "Leva 5 minutinhos, sem desculpa.", "O Hall da Fama tá de olho em vocês.", "Votar é grátis, a vergonha não."];
 function cobrancaMsg(falta) {
   const lista = falta.length > 1 ? falta.slice(0, -1).join(", ") + " e " + falta[falta.length - 1] : falta[0];
-  return `🏆 *LABUM Awards ${CFG.ano}*\nAinda falta${falta.length > 1 ? "m" : ""} votar: *${lista}* (${MEMBROS.length - falta.length} de ${MEMBROS.length} já votaram).\n${COBRA[Math.floor(Math.random() * COBRA.length)]} 👇\n${location.origin}/#votar`;
+  const end = closesAtD();
+  return `🏆 *LABUM Awards ${CFG.ano}*\nAinda falta${falta.length > 1 ? "m" : ""} votar: *${lista}* (${MEMBROS.length - falta.length} de ${MEMBROS.length} já votaram).${end ? `\nA votação encerra ${fmtWhen(end.toISOString())}.` : ""}\n${COBRA[Math.floor(Math.random() * COBRA.length)]} Vote pelo seu link de convite 👇\n${location.origin}/#votar`;
 }
 function votePanel(owner, votes) {
   if (!API.on) return "";
-  const st = voteState(), d = opensAt(), falta = missingMembers(owner, votes);
+  const st = voteState(), d = opensAt(), end = closesAtD(), falta = missingMembers(owner, votes);
+  const autoClosed = st === "encerrada" && !API.closed;
+  const info = st === "aguardando" ? (API.autoOpen ? (cdParts(d).done ? "Abrindo agora…" : `Abre sozinha em ${leftText(d)}.`) : cdParts(d).done ? "A data de início já chegou: falta iniciar a votação." : `Faltam ${leftText(d)} para a data de início. A abertura é manual (botão Iniciar).`)
+    : st === "aberta" ? (end ? `Encerra sozinha em ${leftText(end)}.` : "Sem data de fim: encerra quando você clicar em Encerrar.")
+    : autoClosed ? "Encerrou sozinha na data de fim. Para reabrir, mude a data de fim para mais tarde." : `Encerrada${API.closedAt ? " " + fmtWhen(API.closedAt) : ""}.`;
   return `<div class="panel vote-panel">
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Votação</h3><span class="state-chip st-${st}">${STATE_TXT[st]}</span></div>
     <div class="vp-grid">
-      <div><label class="ed-l" for="vp-date">Data da votação <span class="muted">(contagem regressiva na página inicial)</span></label>
-        <div class="row" style="gap:8px"><input class="field sm" type="datetime-local" id="vp-date" value="${toLocalInput(d)}"><button class="btn sm" id="vp-save">Salvar data</button></div>
-        <p class="muted" style="font-size:12.5px;margin:6px 0 0">${st === "aguardando" ? (cdParts(d).done ? "A data já chegou: falta iniciar a votação." : `Faltam ${cdParts(d).d} dias e ${cdParts(d).h} horas.`) : "A contagem só aparece enquanto a votação não começou."}</p></div>
+      ${owner ? `<div><span class="ed-l">Datas <span class="muted">(horário de Brasília)</span></span>
+        <div class="vp-dates"><label>Início<input class="field sm" type="datetime-local" id="vp-date" value="${toLocalInput(d)}"></label>
+          <label>Fim<input class="field sm" type="datetime-local" id="vp-end" value="${end ? toLocalInput(end) : ""}"></label></div>
+        <label class="switch" style="margin-top:8px"><input type="checkbox" id="vp-auto" ${API.autoOpen ? "checked" : ""}> Abrir sozinha na data de início</label>
+        <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="vp-save">Salvar datas</button>${end ? `<button class="btn sm ghost" id="vp-noend">Tirar data de fim</button>` : ""}</div>
+        <p class="muted" style="font-size:12.5px;margin:6px 0 0">${esc(info)}</p></div>`
+      : `<div><span class="ed-l">Datas</span><p style="margin:4px 0 0">Início: <b>${esc(fmtWhen(d.toISOString()))}</b><br>Fim: <b>${end ? esc(fmtWhen(end.toISOString())) : "quando a organização encerrar"}</b></p><p class="muted" style="font-size:12.5px;margin:6px 0 0">${esc(info)} Só o criador muda as datas.</p></div>`}
       ${owner ? `<div><span class="ed-l">Controle</span><div class="row" style="gap:8px;flex-wrap:wrap">
           ${st === "aguardando" ? `<button class="btn gold" id="vp-start">Iniciar votação</button>` : ""}
           ${st === "aberta" ? `<button class="btn pink" id="vp-close">Encerrar votação</button><button class="btn ghost" id="vp-pause">Voltar a aguardar</button>` : ""}
-          ${st === "encerrada" ? `<button class="btn gold" id="vp-reopen">Reabrir votação</button>` : ""}
+          ${st === "encerrada" ? `<button class="btn gold" id="vp-reopen" ${autoClosed ? "disabled" : ""}>Reabrir votação</button>` : ""}
           ${st === "aguardando" ? `<a class="btn ghost" href="#votar">Ver prévia do formulário</a>` : ""}</div>
         <label class="switch" style="margin-top:12px"><input type="checkbox" id="vp-hide" ${API.hidePrizes ? "checked" : ""}> Ocultar premiações (valores e prêmios do pódio)</label></div>` : ""}
     </div>
@@ -2161,17 +2386,31 @@ function votePanel(owner, votes) {
   </div>`;
 }
 function bindVotePanel(owner, votes) {
-  const set = async (body, msg) => {
-    const r = await api(owner ? "settings" : "setdate", { method: "POST", auth: true, body });
-    if (!r.ok) { toast(r.status === 400 ? "Data inválida." : "Não consegui salvar. Tente de novo."); return; }
+  if (!owner) return bindCobra(owner, votes);
+  const ERR = { data_invalida: "Data inválida.", fim_no_passado: "A data de fim já passou. Mude a data de fim (ou tire ela) antes de abrir.", datas_invertidas: "A data de fim precisa ser depois da de início." };
+  const set = async (body, msg, retry = true) => {
+    const r = await api("settings", { method: "POST", auth: true, body });
+    // abrir exige o formulário salvo no servidor (cada voto é conferido contra ele): salva o atual e tenta de novo
+    if (r.status === 409 && r.data.error === "sem_formulario" && retry) {
+      const s = await api("saveconfig", { method: "POST", auth: true, body: { config: CFG } });
+      if (s.ok) return set(body, msg, false);
+    }
+    if (!r.ok) { toast(ERR[r.data && r.data.error] || "Não consegui salvar. Tente de novo."); return; }
     applyVoteState(r.data); toast(msg); A.sig = undefined; refreshAdmin();
   };
-  $("#vp-save")?.addEventListener("click", () => { const v = $("#vp-date").value; if (!v) return toast("Escolha a data."); set({ opensAt: new Date(v).toISOString() }, "Data salva. A contagem já aparece na página inicial."); });
+  $("#vp-save")?.addEventListener("click", () => {
+    const v = $("#vp-date").value, e = $("#vp-end").value; if (!v) return toast("Escolha a data de início.");
+    set({ opensAt: new Date(v).toISOString(), closesAt: e ? new Date(e).toISOString() : null, autoOpen: $("#vp-auto").checked }, "Datas salvas.");
+  });
+  $("#vp-noend")?.addEventListener("click", () => set({ closesAt: null }, "Sem data de fim: a votação encerra quando você clicar em Encerrar."));
   const start = $("#vp-start"); if (start) armed(start, "Confirmar: abrir para todos", () => set({ started: true }, "Votação iniciada! O formulário já está aberto."));
   const close = $("#vp-close"); if (close) armed(close, "Confirmar encerramento", () => set({ closed: true }, "Votação encerrada."));
   $("#vp-pause")?.addEventListener("click", () => set({ started: false }, "Formulário fechado de novo. A contagem voltou para a página inicial."));
   $("#vp-reopen")?.addEventListener("click", () => set({ closed: false, started: true }, "Votação reaberta."));
   $("#vp-hide")?.addEventListener("change", e => set({ hidePrizes: e.target.checked }, e.target.checked ? "Premiações ocultas no site." : "Premiações visíveis de novo."));
+  bindCobra(owner, votes);
+}
+function bindCobra(owner, votes) {
   const txt = $("#cobra-txt"), wa = $("#cobra-wa");
   const syncWa = () => { if (wa && txt) wa.href = "https://wa.me/?text=" + encodeURIComponent(txt.value); };
   syncWa(); txt?.addEventListener("input", syncWa);
@@ -2222,7 +2461,7 @@ async function renderAdmin() {
   if (!s) { stopPoll(); app.innerHTML = gateHtml("admin"); bindGate(renderAdmin); return; }
   const owner = s.role === "owner";
   const tabs = owner
-    ? [["geral", "Visão geral"], ...(API.on ? [["repo", "Repositório"]] : []), ["categorias", "Categorias"], ["ranking", "Ranking geral"], ["respostas", "Respostas abertas"], ...(API.on ? [["editor", "Editar formulário"]] : []), ["importar", "Lançar códigos"], ...(API.on ? [["admins", "Administradores"]] : []), ["config", "Ferramentas"]]
+    ? [["geral", "Visão geral"], ...(API.on ? [["convites", "Convites"], ["repo", "Repositório"]] : []), ["categorias", "Categorias"], ["ranking", "Ranking geral"], ["respostas", "Respostas abertas"], ...(API.on ? [["editor", "Editar formulário"]] : []), ["importar", "Lançar códigos"], ...(API.on ? [["admins", "Administradores"]] : []), ["config", "Ferramentas"]]
     : [["geral", "Visão geral"], ...(API.on ? [["repo", "Repositório"]] : []), ["categorias", "Categorias"], ["ranking", "Ranking geral"], ["respostas", "Respostas abertas"]];
   if (!tabs.some(t => t[0] === A.tab)) A.tab = "geral";
   app.innerHTML = `${topbar(`<span class="who-chip">${owner ? "Criador" : "Admin"}: ${esc(s.name)}</span><a class="btn sm pink" href="#cerimonia"><span class="hide-xs">Abrir cerimônia</span><span class="show-xs">Cerimônia</span></a><button class="btn sm ghost" id="logout">Sair</button>`, "max-width:1000px")}
@@ -2251,12 +2490,21 @@ function refreshAdmin() {
   $("#adm-year-l")?.classList.toggle("hidden", !A.H || A.H.editions.every(e => String(e.ano) === String(CFG.ano)) || !PAST_TABS.includes(A.tab));
   if (A.tab === "editor" && owner) return renderEditor(body);
   if (A.tab === "repo") return renderRepo(body);
+  if (A.tab === "convites" && owner) return renderInvites(body);
   if (A.year && PAST_TABS.includes(A.tab)) { const sl = $("#srcline"); if (sl) sl.textContent = `Histórico de ${A.year}`; return renderPastYear(body); }
   const { votes, dupes } = allVotes();
   const R = tally(votes);
   const nDemo = votes.filter(v => v._demo).length;
   if (!API.on) $("#srcline").textContent = `Modo sem servidor: votos por código, guardados neste navegador. ${votes.length} votos válidos${nDemo ? ` (${nDemo} de simulação)` : ""}.${dupes ? ` ${dupes} envio(s) repetido(s) ignorado(s).` : ""}`;
+  else if (!owner && A.locked) $("#srcline").textContent = A.err || `${pl(API.count || 0, "voto recebido", "votos recebidos")} · votação ${STATE_TXT[voteState()].toLowerCase()} · a apuração abre quando a votação encerrar.`;
   else $("#srcline").textContent = A.err || `${votes.length - nDemo} votos recebidos${nDemo ? ` + ${nDemo} de simulação` : ""} · votação ${STATE_TXT[voteState()].toLowerCase()} · atualiza sozinho a cada 10 s${owner ? "" : " · resultados anônimos"}.`;
+  // admin convidado: a apuração só abre depois que a votação encerra
+  if (!owner && A.locked) {
+    const lockedBox = `<div class="panel locked-box"><h3>${ICON.trophy} Apuração fechada até o fim da votação</h3><p class="muted" style="margin:0">Para ninguém do grupo saber parcial antes da cerimônia, resultados, ranking e respostas aparecem aqui assim que a votação encerrar${closesAtD() ? ` (${esc(fmtWhen(closesAtD().toISOString()))})` : ""}.</p></div>`;
+    body.innerHTML = (A.tab === "geral" ? votePanel(false, votes) + `<div class="tiles"><div class="tile"><div class="v num">${API.count || 0}</div><div class="k">Votos recebidos</div></div><div class="tile"><div class="v num">${(API.votedMembers || new Set()).size} de ${MEMBROS.length}</div><div class="k">Membros que já votaram</div></div></div>` : "") + lockedBox;
+    if (A.tab === "geral") bindVotePanel(false, votes);
+    return;
+  }
 
   if (A.tab === "geral") {
     const sq = scaleQ(), yq = yesNoQ();
@@ -2270,7 +2518,7 @@ function refreshAdmin() {
         <div class="tile"><div class="v num">${votes.length}</div><div class="k">Votos</div></div>
         <div class="tile"><div class="v num">${nota && nota.avg != null ? nota.avg.toFixed(1).replace(".", ",") : "–"}</div><div class="k">Nota média da LABUM</div></div>
         <div class="tile"><div class="v num">${ind && ind.total ? pct(sim, ind.total) + "%" : "–"}</div><div class="k">Indicariam a LABUM</div></div>
-        <div class="tile"><div class="v">${rk[0] ? esc(rk[0].nome) : "–"}</div><div class="k">Líder do ranking${rk[0] ? ` · ${rk[0].premios} prêmios` : ""}</div></div>
+        <div class="tile"><div class="v">${rk[0] ? esc(rk[0].nome) : "–"}</div><div class="k">Líder do ranking${rk[0] ? ` · ${pl(rk[0].premios, "prêmio", "prêmios")}` : ""}</div></div>
       </div>
       ${owner ? `<div class="panel"><h3>Quem já votou</h3>
         ${votes.length ? `<div class="voters">${votes.map(v => `<span class="voter">${MEMB.has(v.n) ? avatar(v.n, "vav") : ""}${esc(v.n)} <span class="src">${v._demo ? "teste" : esc(v._src)}</span>${canRemove(v) ? `<button title="Apagar este voto" aria-label="Apagar voto de ${esc(v.n)}" data-rm="${esc(v.key || norm(v.n))}">×</button>` : ""}</span>`).join("")}</div>
@@ -2284,7 +2532,7 @@ function refreshAdmin() {
             <button class="btn sm gold" id="ra-go">Trocar dono</button></div>
           <div class="msg" id="ra-msg" aria-live="polite"></div></div>` : ""}
         ${faltam.length && votes.length ? `<div class="missing"><span class="muted">Ainda não votaram:</span> ${faltam.map(n => `<span class="voter ghosted">${avatar(n, "vav")}${esc(n)}</span>`).join("")}</div>` : ""}
-      </div>` : `<div class="panel"><h3>Seus poderes</h3><p class="muted">Você vê os resultados de forma anônima e pode conduzir a cerimônia. Ver quem votou em quem, apagar ou lançar votos, editar o formulário, encerrar a votação e gerenciar administradores são exclusivos do criador.</p></div>`}
+      </div>` : `<div class="panel"><h3>Seus poderes</h3><p class="muted">Depois que a votação encerra, você vê os resultados de forma anônima e pode conduzir a cerimônia. Ver quem votou em quem, apagar ou lançar votos, editar o formulário, mudar datas, encerrar a votação e gerenciar administradores são exclusivos do criador.</p></div>`}
       <div class="row"><a class="btn pink" href="#cerimonia">Abrir cerimônia de revelação</a></div>`;
     bindVotePanel(owner, votes);
     // destino: todos menos o próprio dono do voto; quem já votou fica indisponível
@@ -2326,7 +2574,7 @@ function refreshAdmin() {
 
   if (A.tab === "ranking") {
     const rk = ranking(R); const notes = rankTieNote(rk);
-    body.innerHTML = `<p class="muted">Ranking pelo número de prêmios nas ${PERGUNTAS.filter(q => q.ind).length} categorias individuais. Desempate: valor ganho, depois total de votos recebidos. Em empate numa categoria, todos os empatados levam o prêmio e o dinheiro é dividido.</p>
+    body.innerHTML = `<p class="muted">Ranking pelo número de prêmios nas ${PERGUNTAS.filter(q => q.ind).length} categorias que contam pro ranking. Desempate: valor ganho, depois total de votos recebidos. Empate no 1º lugar de uma categoria é resolvido pelas regras de desempate (neutros, espelho, histórico, força na edição, sorteio); no "escolher vários", a última vaga vai para quem somou mais votos.</p>
       ${notes.length ? `<div class="note-strip" style="margin:0 0 12px">${notes.map(esc).join("<br>")}</div>` : ""}
       <div class="panel tbl-scroll"><table class="rank"><thead><tr><th>#</th><th>Membro</th><th class="num">Prêmios</th><th class="num">Grana</th><th class="num">Votos</th><th>Categorias vencidas</th></tr></thead>
       <tbody>${rk.map((p, i) => `<tr class="${i < 3 ? "top" : ""}"><td class="num">${i + 1}º</td><td><span class="rk-name">${avatar(p.nome, "vav")}<b>${esc(p.nome)}</b></span></td><td class="num">${p.premios}</td><td class="num">${brl(p.grana)}</td><td class="num">${p.votos}</td><td class="muted">${p.cats.map(esc).join(", ") || "—"}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Sem votos ainda.</td></tr>`}</tbody></table></div>
@@ -2392,8 +2640,8 @@ function refreshAdmin() {
   if (A.tab === "admins" && owner && API.on) {
     const names = [...new Set(votes.filter(v => !v._demo).map(v => v.n).concat(MEMBROS))];
     body.innerHTML = `<div class="panel"><h3>Administradores convidados</h3>
-      <div class="powers"><div><b style="color:#93e3b5">Podem</b><ul><li>Entrar com o próprio usuário e senha</li><li>Ver resultados, ranking e respostas abertas, sempre anônimos</li><li>Conduzir a cerimônia</li></ul></div>
-      <div><b style="color:var(--pink-soft)">Não podem</b><ul><li>Ver quem votou em quem</li><li>Apagar ou lançar votos</li><li>Editar o formulário ou encerrar a votação</li><li>Criar ou remover administradores</li></ul></div></div>
+      <div class="powers"><div><b style="color:#93e3b5">Podem</b><ul><li>Entrar com o próprio usuário e senha</li><li>Ver resultados, ranking e respostas abertas, sempre anônimos, depois que a votação encerra</li><li>Conduzir a cerimônia (também só depois do encerramento)</li></ul></div>
+      <div><b style="color:var(--pink-soft)">Não podem</b><ul><li>Ver parcial com a votação aberta</li><li>Ver quem votou em quem</li><li>Apagar ou lançar votos</li><li>Editar o formulário, mudar datas ou encerrar a votação</li><li>Criar ou remover administradores</li></ul></div></div>
       <p class="muted" style="margin:12px 0 0;font-size:13.5px">As permissões são checadas no servidor: mesmo quem souber programar não consegue passar por cima delas.</p></div>
       <div class="panel"><h3>Atuais</h3>
         ${A.admins.length ? `<ul class="adm-list">${A.admins.map(a => `<li><span class="rk-name">${MEMB.has(a.name) ? avatar(a.name, "vav") : ""}<span><b>${esc(a.name)}</b> <span class="muted" style="font-size:13px">usuário <code>${esc(a.user)}</code> · desde ${new Date(a.t).toLocaleDateString("pt-BR")}</span></span></span><span class="row"><button class="btn sm" data-reset="${esc(a.user)}">Nova senha</button><button class="btn sm" data-rmadm="${esc(a.user)}">Remover</button></span></li>`).join("")}</ul>` : `<p class="muted">Nenhum ainda.</p>`}
@@ -2438,8 +2686,10 @@ function refreshAdmin() {
           : `<p class="muted" style="margin:0">No modo sem servidor, basta parar de aceitar códigos.</p>`}
       </div>
       ${API.on ? `<div class="panel"><h3>Resultados públicos</h3>
-        <p class="muted">${API.published ? "Os resultados estão publicados. Qualquer pessoa com o link vê a contagem de votos de cada categoria (sem nomes de quem votou)." : "Depois da cerimônia, publique os resultados para o grupo ver a contagem de votos de cada categoria. Ninguém vê quem votou em quem."}</p>
-        <div class="row">${API.published ? `<button class="btn gold" id="pub-copy">Copiar link</button><button class="btn" id="pub-update">Atualizar com os votos atuais</button><button class="btn" id="pub-off">Despublicar</button>` : `<button class="btn gold" id="pub-on" ${real.length ? "" : "disabled"}>Publicar resultados</button>`}</div></div>` : ""}
+        <p class="muted">${API.published ? "Os resultados estão publicados. Qualquer pessoa com o link vê a contagem de votos de cada categoria (sem nomes de quem votou) e a ata da apuração." : "Depois da cerimônia, publique os resultados para o grupo ver a contagem de votos de cada categoria. Ninguém vê quem votou em quem."}</p>
+        ${voteState() !== "encerrada" ? `<p class="msg bad" style="margin:0 0 10px">Só dá para publicar com a votação encerrada.</p>` : ""}
+        <div class="row">${API.published ? `<button class="btn gold" id="pub-copy">Copiar link</button><button class="btn" id="pub-update" ${voteState() === "encerrada" ? "" : "disabled"}>Atualizar com os votos atuais</button><button class="btn" id="pub-off">Despublicar</button>` : `<button class="btn gold" id="pub-on" ${real.length && voteState() === "encerrada" ? "" : "disabled"}>Publicar resultados</button>`}</div>
+        ${API.published ? `<p class="muted" style="font-size:12.5px;margin:10px 0 0">Despublicar só esconde: os resultados saem do site e do Hall da Fama, mas ficam guardados. Publicar de novo traz tudo de volta, com os votos atuais.</p>` : ""}</div>` : ""}
       <div class="panel"><h3>Simulação</h3><p class="muted">Soma 12 votos aleatórios só na sua tela para ensaiar a cerimônia. Não são salvos, não entram nos resultados publicados e somem ao desligar.</p>
         <label class="switch"><input type="checkbox" id="demo" ${A.demo ? "checked" : ""}> Usar votos de simulação</label></div>
       <div class="panel"><h3>Exportar</h3><p class="muted">Copia os dados para colar numa planilha ou guardar de backup.</p>
@@ -2448,12 +2698,6 @@ function refreshAdmin() {
         <div class="row"><label class="sr" for="wipe-txt">Digite APAGAR</label><input class="field" id="wipe-txt" placeholder="Digite APAGAR" style="max-width:200px" autocomplete="off"><button class="btn" id="wipe" disabled>Apagar todos os votos</button></div></div>`
       : `<div class="panel"><h3>Limpar</h3><p class="muted">Apaga os votos por código guardados neste navegador.</p>
         <div class="row"><button class="btn" id="clear-imp">Apagar votos importados</button></div></div>`}`;
-    $("#toggle-close")?.addEventListener("click", async e => {
-      e.target.disabled = true;
-      const r = await api("settings", { method: "POST", auth: true, body: { closed: !API.closed } });
-      if (r.ok) API.closed = !!r.data.closed; else toast("Não consegui salvar. Tente de novo.");
-      refreshAdmin();
-    });
     const pub = async () => { const r = await publishResults(); if (r) { await copy(resultsUrl(), "Resultados publicados. Link copiado!"); refreshAdmin(); } };
     $("#pub-on")?.addEventListener("click", pub);
     $("#pub-update")?.addEventListener("click", async () => { if (await publishResults()) toast("Resultados atualizados"); });
@@ -2475,6 +2719,42 @@ function refreshAdmin() {
     });
     if ($("#clear-imp")) armed($("#clear-imp"), "Clique de novo para confirmar", () => { A.imported = []; LS.set(K.imported, []); refreshAdmin(); toast("Votos importados apagados."); });
   }
+}
+/* ---- convites pessoais (só o criador) ---- */
+const INV = { items: null };
+const inviteMsg = (n, tok) => `🏆 *LABUM Awards ${CFG.ano}*\n${n}, este é o seu convite pessoal para votar. Não passe para ninguém: quem tiver este link vota no seu lugar.\n${inviteLink(tok)}`;
+async function renderInvites(body) {
+  $("#srcline").textContent = "Um link pessoal por membro: quem abre o link vota como aquele membro.";
+  if (!INV.items) {
+    body.innerHTML = `<p class="muted">Carregando convites…</p>`;
+    const r = await api("invites", { auth: true });
+    if (A.tab !== "convites" || view !== "admin") return;
+    if (!r.ok) { body.innerHTML = `<div class="panel"><p class="muted">Não consegui carregar os convites. Tente de novo.</p></div>`; return; }
+    INV.items = r.data.items || [];
+  }
+  const by = new Map(INV.items.map(x => [x.name, x]));
+  const voted = new Set(A.votes.filter(v => !v._demo).map(v => norm(v.n)));
+  const falta = MEMBROS.filter(n => !by.has(n));
+  const stale = INV.items.filter(x => !MEMBROS.includes(x.name));
+  body.innerHTML = `<div class="panel"><h3>Convites pessoais</h3>
+      <p class="muted">Cada membro vota pelo próprio link: o site descobre quem é pelo link, então ninguém vota no lugar de outro (a não ser que receba o link dele). Mande cada um só no privado da pessoa. Dá para alterar o voto pelo mesmo link até o encerramento.</p>
+      <div class="row">${falta.length ? `<button class="btn gold" id="inv-all">Gerar ${pl(falta.length, "convite que falta", "convites que faltam")}</button>` : `<span class="status-pill ok">${ICON.checkDark.replace("#06210f", "#93e3b5")} Todos os ${MEMBROS.length} membros têm convite</span>`}</div></div>
+    <div class="panel"><ul class="inv-list">${MEMBROS.map(n => { const x = by.get(n); return `<li>
+      <span class="rk-name">${avatar(n, "vav")}<span><b>${esc(n)}</b>${voted.has(norm(n)) ? ` <span class="chip grey">já votou</span>` : ""}<br><span class="muted inv-link">${x ? esc(inviteLink(x.tok)) : "Sem convite ainda"}</span></span></span>
+      <span class="row">${x ? `<button class="btn sm gold" data-inv-copy="${esc(n)}">Copiar link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(n, x.tok))}">WhatsApp</a><button class="btn sm ghost" data-inv-new="${esc(n)}">Trocar link</button>` : `<button class="btn sm gold" data-inv-gen="${esc(n)}">Gerar convite</button>`}</span></li>`; }).join("")}</ul>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">"Trocar link" invalida o antigo na hora (use se alguém espalhou o link). O voto já feito continua valendo.</p></div>
+    ${stale.length ? `<div class="panel"><h3>Convites sem membro</h3><p class="muted">De nomes que não estão mais na lista de membros: não servem para votar.</p><ul class="inv-list">${stale.map(x => `<li><b>${esc(x.name)}</b><button class="btn sm ghost" data-inv-del="${esc(x.name)}">Apagar</button></li>`).join("")}</ul></div>` : ""}`;
+  const gen = async (names, fresh) => {
+    const r = await api("geninvite", { method: "POST", auth: true, body: { names, fresh } });
+    if (!r.ok) { toast("Não consegui gerar agora. Tente de novo."); return; }
+    const m = new Map(INV.items.map(x => [x.name, x])); (r.data.items || []).forEach(x => m.set(x.name, x)); INV.items = [...m.values()];
+    if (A.tab === "convites") renderInvites(body);
+  };
+  $("#inv-all")?.addEventListener("click", e => { e.target.disabled = true; gen(falta, false); });
+  $$("[data-inv-gen]").forEach(b => b.addEventListener("click", () => { b.disabled = true; gen([b.dataset.invGen], false); }));
+  $$("[data-inv-new]").forEach(b => armed(b, "Confirmar troca", () => gen([b.dataset.invNew], true)));
+  $$("[data-inv-copy]").forEach(b => b.addEventListener("click", () => { const x = by.get(b.dataset.invCopy); if (x) copy(inviteLink(x.tok), `Link de ${x.name} copiado`); }));
+  $$("[data-inv-del]").forEach(b => armed(b, "Confirmar", async () => { await api("delinvite", { method: "POST", auth: true, body: { name: b.dataset.invDel } }); INV.items = INV.items.filter(x => x.name !== b.dataset.invDel); renderInvites(body); }));
 }
 const credText = c => `LABUM Awards ${CFG.ano} · acesso de administrador\nSite: ${location.origin}${location.pathname}#admin\nUsuário: ${c.user}\nSenha: ${c.pass}`;
 function credBox(c) {
@@ -2532,8 +2812,9 @@ async function publishResults() {
   if (!API.on || !isOwnerRole()) { toast("Só o criador pode publicar os resultados."); return false; }
   const payload = buildResultsPayload();
   if (!payload.votos) { toast("Ainda não há votos para publicar."); return false; }
+  if (voteState() !== "encerrada") { toast("Encerre a votação antes de publicar."); return false; }
   const r = await api("publish", { method: "POST", auth: true, body: { results: payload } });
-  if (!r.ok) { toast("Não consegui publicar. Tente de novo."); return false; }
+  if (!r.ok) { toast(r.status === 409 ? "Encerre a votação antes de publicar." : "Não consegui publicar. Tente de novo."); return false; }
   API.published = true; HALL_STATE.extra = null; HALL_STATE.arch = null; return true;
 }
 async function renderResults() {
@@ -2557,10 +2838,10 @@ async function renderResults() {
       <span class="eyebrow">${ICON.starSm} Resultados oficiais · ${esc(P.edicao)} ${ICON.starSm}</span>
       <h1 class="title" style="font-size:clamp(54px,12vw,120px)"><span>Labum</span><span>Awards</span></h1>
       <div class="year"><i></i><span>${esc(P.ano)}</span><i></i></div>
-      <p class="muted" style="margin:-12px 0 0">${P.votos} votos · ${P.cats.length} categorias · contagem anônima</p>
+      <p class="muted" style="margin:-12px 0 0">${pl(P.votos, "voto", "votos")} · ${P.cats.length} categorias · contagem anônima</p>
     </section>
     ${pod.length ? `<div class="section-title"><h2>Premiação geral</h2><span class="line"></span></div>
-    ${ffPodium(pod.map(p => ({ m: p.nome, pos: (pod.indexOf(p) + 1) + "º", sub: `${p.premios} prêmios` })))}` : ""}
+    ${ffPodium(pod.map(p => ({ m: p.nome, pos: (pod.indexOf(p) + 1) + "º", sub: pl(p.premios, "prêmio", "prêmios") })))}` : ""}
     ${(P.secoes || []).map(sec => {
       const cats = P.cats.filter(c => c.sec === sec.id); if (!cats.length) return "";
       return `<div class="section-title"><h2>${esc(sec.nome)}</h2><span class="line"></span></div>` + cats.map(c => {
@@ -2570,7 +2851,7 @@ async function renderResults() {
         return `<article class="res pub" data-cat="${esc(c.id)}">
           <div class="pub-head">${ph ? `<img class="pub-img ${w0.img ? "shot" : ""}" src="${esc(ph)}" alt="">` : ""}
             <div><h4>${esc(c.t)}</h4><div class="pub-win">${c.winners.length ? (c.tipo === "pick" ? "Time: " : c.tie ? "Empate: " : "") + c.winners.map(esc).join(c.tipo === "pick" ? ", " : " & ") : "Sem votos"}</div>
-            <div class="muted" style="font-size:13px">${c.total} votos${c.premio ? ` · ${esc(c.premio)}` : ""}</div>${c.winners.length ? `<button class="btn sm ghost card-btn" data-card="${esc(c.id)}">${ICON.down} Baixar card</button>` : ""}${c.tieNote ? `<div class="muted" style="font-size:12.5px;margin-top:4px">${esc(c.tieNote)}</div>` : ""}</div></div>
+            <div class="muted" style="font-size:13px">${pl(c.total, "voto", "votos")}${c.premio ? ` · ${esc(c.premio)}` : ""}</div>${c.winners.length ? `<button class="btn sm ghost card-btn" data-card="${esc(c.id)}">${ICON.down} Baixar card</button>` : ""}${c.tieNote ? `<div class="muted" style="font-size:12.5px;margin-top:4px">${esc(c.tieNote)}</div>` : ""}</div></div>
           ${c.rows.filter(x => x.n > 0).map(x => `<div class="brow ${win.has(x.l) ? "win" : ""}"><span class="nm" title="${esc(x.l)}">${x.ref && !x.img ? avatar(x.ref, "bav") : ""}${esc(x.l)}</span><span class="track"><i style="width:${x.n / max * 100}%"></i></span><span class="n">${x.n}</span></div>`).join("")}
           ${(() => { const z = c.rows.filter(x => !x.n); return z.length ? `<div class="zeros">Sem votos: ${z.map(x => esc(x.l)).join(", ")}</div>` : ""; })()}
         </article>`;
@@ -2578,6 +2859,13 @@ async function renderResults() {
     }).join("")}
     ${P.aval && (P.aval.nota != null || P.aval.ind) ? `<div class="section-title"><h2>Avaliação da LABUM</h2><span class="line"></span></div>
       <div class="tiles">${P.aval.nota != null ? `<div class="tile"><div class="v num">${String(P.aval.nota.toFixed(1)).replace(".", ",")}</div><div class="k">Nota média (${P.aval.notas} notas)</div></div>` : ""}${P.aval.ind ? `<div class="tile"><div class="v num">${pct(P.aval.sim, P.aval.ind)}%</div><div class="k">Indicariam a LABUM</div></div><div class="tile"><div class="v num">${100 - pct(P.aval.sim, P.aval.ind)}%</div><div class="k">Não indicariam</div></div>` : ""}</div>` : ""}
+    ${P.ata ? `<div class="section-title" style="margin-top:34px"><h2>Ata da apuração</h2><span class="line"></span></div>
+    <div class="panel ata"><dl>
+      <div><dt>Cédulas apuradas</dt><dd class="num">${P.ata.cedulas}</dd></div>
+      <div><dt>Votação encerrada</dt><dd>${P.ata.encerradaEm ? esc(fmtWhen(P.ata.encerradaEm)) : "—"}</dd></div>
+      <div><dt>Resultado publicado</dt><dd>${esc(fmtWhen(P.ata.publicadaEm))}</dd></div>
+      <div><dt>Lacre</dt><dd><code>${esc(String(P.ata.lacre).replace(/(.{4})(?=.)/g, "$1 "))}</code></dd></div></dl>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">O lacre é a impressão digital de todas as cédulas na hora da publicação: se qualquer voto mudasse depois, o lacre seria outro.</p></div>` : ""}
     <div class="section-title" style="margin-top:34px"><h2>Cartinhas de ${esc(P.ano)}</h2><span class="line"></span></div>
     <p class="muted" style="margin:-4px 0 14px">Toque no seu nome para baixar a cartinha com seus prêmios e números desta edição.</p>
     <div class="mcards-row">${MEMBROS.map(n => `<button class="mc-mini" data-ycard="${esc(n)}">${avatar(n, "mc-f")}<b>${esc(n)}</b></button>`).join("")}</div>
@@ -2620,6 +2908,8 @@ function payloadToEd(P) {
     ed.cats.push({ key: CUR_KEY[c.id] || c.id, t: c.t, team: c.tipo === "pick", member, tie: c.tie, total: c.total, winners: win, rows: c.rows.map(x => ({ l: x.l, m: x.ref || null, v: x.n })) });
   });
   if (P.aval) { ed.nota = P.aval.nota; if (P.aval.ind) ed.indicaria = { sim: P.aval.sim, total: P.aval.ind }; }
+  // ranking exatamente como foi anunciado na cerimônia (mesmo critério de desempate)
+  if (Array.isArray(P.ranking) && P.ranking.length) ed.pubRank = P.ranking.filter(x => x.premios > 0).map(x => ({ m: x.nome, p: x.premios }));
   return ed;
 }
 async function hallData() {
@@ -2653,6 +2943,7 @@ async function hallData() {
     ed.ranking = [...per.entries()].sort((a, b) => b[1].p - a[1].p || b[1].g - a[1].g || a[1].s - b[1].s || a[0].localeCompare(b[0], "pt")).map(([m, x]) => ({ m, p: x.p }));
     const ch = HALL_CHAMP[ed.ano]; const ci = ch ? ed.ranking.findIndex(x => x.m === ch) : -1;
     if (ci > 0 && ed.ranking[ci].p === ed.ranking[0].p) ed.ranking.unshift(...ed.ranking.splice(ci, 1));
+    if (ed.pubRank && ed.pubRank.length) ed.ranking = ed.pubRank;   // edições do site: o mesmo campeão do telão
   });
   H.trophies = [...T.values()].sort((a, b) => b.total - a.total || b.glory - a.glory || a.m.localeCompare(b.m, "pt"));
   const dyn = new Map();
@@ -2716,7 +3007,7 @@ async function renderHall() {
 
     <div class="section-title"><h2>Campeões de cada edição</h2><span class="line"></span></div>
     <p class="muted hall-lead">Quem levou mais troféus individuais em cada ano.</p>
-    <div class="hall-mya">${H.editions.map(ed => { const r = ed.ranking || []; const best = r.length ? [r[0]] : []; return `<div class="mya"><div class="mya-y">${ed.ano}</div>${best.length ? `<div class="mya-faces">${best.map(b => hallFace(b.m, "myf")).join("")}</div><b>${best.map(b => esc(b.m)).join(" & ")}</b><span class="muted">${best[0].p} troféus${best.length > 1 ? " · empate" : ""}</span>` : `<span class="muted">—</span>`}</div>`; }).join("")}</div>
+    <div class="hall-mya">${H.editions.map(ed => { const r = ed.ranking || []; const best = r.length ? [r[0]] : []; return `<div class="mya"><div class="mya-y">${ed.ano}</div>${best.length ? `<div class="mya-faces">${best.map(b => hallFace(b.m, "myf")).join("")}</div><b>${best.map(b => esc(b.m)).join(" & ")}</b><span class="muted">${pl(best[0].p, "troféu", "troféus")}${best.length > 1 ? " · empate" : ""}</span>` : `<span class="muted">—</span>`}</div>`; }).join("")}</div>
 
     ${H.dynasties.length ? `<div class="section-title"><h2>Dinastias</h2><span class="line"></span></div>
     <p class="muted hall-lead">A mesma categoria vencida pelo mesmo membro mais de uma vez.</p>
@@ -2747,8 +3038,9 @@ async function renderHall() {
     const ed = H.editions.find(e => e.ano === HALL_STATE.year);
     $("#hall-year").innerHTML = `<p class="muted hall-lead">${ed.respostas} votos · ${ed.cats.length} categorias${ed.nota != null ? ` · nota ${ed.nota.toFixed(1).replace(".", ",")}` : ""}</p>
       ${(ed.ranking || []).length ? `<h3 class="hy-h">Pódio de ${ed.ano}</h3>${rankPodium(ed.ranking, "troféus")}` : ""}
+      <p class="muted" style="font-size:12.5px;margin:0 0 10px">Toque na foto de um vencedor para ver a ficha dele.</p>
       <div class="hall-cats">${ed.cats.map(c => `<div class="hc"><div class="hc-t">${esc(c.t)}</div>
-        <div class="hc-w">${c.winners.some(w => w.m) ? `<span class="hc-faces">${c.winners.slice(0, 5).map(w => w.m ? hallFace(w.m, "vav") : "").join("")}</span>` : ""}<b>${c.winners.map(w => esc(w.l)).join(c.team ? ", " : " & ")}</b></div>
+        <div class="hc-w">${c.winners.some(w => w.m) ? `<span class="hc-faces">${c.winners.slice(0, 5).map(w => !w.m ? "" : H.trophies.some(t => t.m === w.m) ? `<button type="button" class="hc-ficha" data-ficha="${esc(w.m)}" aria-label="Ver a ficha de ${esc(w.m)}" title="Ficha de ${esc(w.m)}">${hallFace(w.m, "vav")}</button>` : hallFace(w.m, "vav")).join("")}</span>` : ""}<b>${c.winners.map(w => esc(w.l)).join(c.team ? ", " : " & ")}</b></div>
         <div class="muted hc-n">${c.team ? `time de ${c.winners.length}` : `${c.winners[0].v} de ${c.total} votos`}${c.tie && !c.decisao ? " · empate" : ""}</div></div>`).join("")}</div>`;
   };
   drawYear();
@@ -2841,7 +3133,7 @@ function renderEditor(body) {
     <div class="ed-bar ${ED.dirty ? "dirty" : ""}" id="ed-bar"><span id="ed-state">${ED.dirty ? "Alterações não salvas" : "Tudo salvo"}</span>
       <span class="row"><button class="btn sm ghost" id="ed-discard" ${ED.dirty ? "" : "disabled"}>Descartar</button><button class="btn sm gold" id="ed-save" ${ED.dirty ? "" : "disabled"}>Salvar alterações</button></span></div>
     ${ED.errors.length ? `<div class="note-strip ed-errors" role="alert"><b>Corrija antes de salvar:</b><br>${ED.errors.map(esc).join("<br>")}</div>` : ""}
-    ${nVotes ? `<div class="note-strip" style="margin:0 0 12px">Já existem ${nVotes} votos. Renomear opções e membros é seguro: os votos acompanham o nome novo. Apagar uma opção ou uma categoria faz os votos dela deixarem de contar.</div>` : ""}
+    ${nVotes ? `<div class="note-strip" style="margin:0 0 12px">Já existem ${pl(nVotes, "voto", "votos")}. Renomear opções é seguro: os votos acompanham o nome novo. Apagar uma opção ou uma categoria faz os votos dela deixarem de contar. Os nomes dos membros ficam travados enquanto houver votos.</div>` : ""}
     <div class="ed-tabs" role="tablist">${tabs.map(([k, l]) => `<button class="chipbtn ${ED.view === k ? "on" : ""}" data-edview="${k}" role="tab" aria-selected="${ED.view === k}">${l}</button>`).join("")}</div>
     <div id="ed-body">${ED.view === "membros" ? edMembers(W) : ED.view === "geral" ? edGeneral(W) : edForm(W)}</div>
     <div class="panel ed-reset"><h3>Voltar ao formulário original</h3><p class="muted">Desfaz todas as edições salvas e volta às categorias, opções e membros originais desta edição.</p><button class="btn sm" id="ed-reset">Restaurar original</button></div>`;
@@ -2867,17 +3159,21 @@ function edGeneral(W) {
 
 function edMembers(W) {
   const n = W.membros.length;
+  // com votos guardados, nome e remoção ficam travados (o voto ficaria sem dono e a pessoa poderia votar de novo)
+  const saved = new Set((CFG.membros || []).map(m => norm(m.n)));
+  const locked = m => A.votes.length > 0 && saved.has(norm(m.n));
   return `<div class="panel"><h3>Membros</h3>
-    <p class="muted">Os membros aparecem na escolha do nome, nas opções ligadas a eles, no ranking e na cerimônia. Mudar o nome de alguém atualiza as opções ligadas a ele.</p>
+    <p class="muted">Os membros aparecem nos convites, nas opções ligadas a eles, no ranking e na cerimônia. Mudar o nome de alguém atualiza as opções ligadas a ele (gere um convite novo depois).</p>
+    ${A.votes.length ? `<p class="msg bad" style="margin:0 0 10px">A votação já tem votos: nomes e remoção de membros ficam travados até a próxima edição ("Começar do zero"). Foto, cidade e descrição continuam editáveis, e dá para adicionar gente nova.</p>` : ""}
     <ul class="ed-list">${W.membros.map((m, i) => `<li class="ed-mem">
       ${edThumb(m.foto, m.n)}
-      <div class="ed-mem-main"><input class="field" data-mem-name="${i}" value="${esc(m.n)}" maxlength="30" aria-label="Nome do membro">
+      <div class="ed-mem-main"><input class="field" data-mem-name="${i}" value="${esc(m.n)}" maxlength="30" aria-label="Nome do membro" ${locked(m) ? "readonly title=\"Travado: já existem votos\"" : ""}>
         <input class="field sm" data-bind="membros.${i}.local" value="${esc(m.local || MEMBER_INFO[m.n]?.local || "")}" maxlength="60" placeholder="Cidade/UF" aria-label="Local">
         <textarea class="field sm" data-bind="membros.${i}.desc" rows="2" maxlength="400" placeholder="Breve descrição para a página Conheça os membros" aria-label="Descrição">${esc(m.desc && !OLD_MEMBER_DESC.has(m.desc) ? m.desc : MEMBER_INFO[m.n]?.desc ?? m.desc ?? "")}</textarea></div>
       <span class="row">
         <label class="btn sm ghost filebtn">Trocar foto<input type="file" accept="image/*" data-upload="membros.${i}.foto" data-square="1" hidden></label>
         ${arrowBtns("mem", i, "", i === 0 ? 0 : i === n - 1 ? "last" : 1)}
-        <button class="btn sm ghost" data-del-mem="${i}">Remover</button>
+        <button class="btn sm ghost" data-del-mem="${i}" ${locked(m) ? "disabled" : ""}>Remover</button>
       </span></li>`).join("")}</ul>
     <button class="btn sm gold" id="add-mem">Adicionar membro</button></div>`;
 }
@@ -3002,14 +3298,14 @@ function bindEditor(body) {
     const cfg = edClean(W);
     if (edValidate(cfg).length) { toast("Algo deu errado ao preparar o formulário. Nada foi salvo."); e.target.disabled = false; e.target.textContent = "Salvar alterações"; return; }
     const r = await api("saveconfig", { method: "POST", auth: true, body: { config: cfg } });
-    if (!r.ok) { toast(r.status === 413 ? "Formulário grande demais para salvar." : "Não consegui salvar. Tente de novo."); e.target.disabled = false; e.target.textContent = "Salvar alterações"; return; }
+    if (!r.ok) { toast(r.status === 413 ? "Formulário grande demais para salvar." : r.data.error === "membros_travados" ? `Já existem votos: não dá para renomear ou remover ${(r.data.nomes || []).join(", ")}.` : "Não consegui salvar. Tente de novo."); e.target.disabled = false; e.target.textContent = "Salvar alterações"; return; }
     applyConfig(cfg); LS.set(K.cfg, cfg); ED.work = clone(cfg); ED.dirty = false; ED.errors = [];
     toast("Formulário salvo. Já vale para todo mundo."); rerender();
   });
   $("#ed-discard").addEventListener("click", () => { ED.work = clone(CFG); ED.dirty = false; ED.errors = []; rerender(); });
   armed($("#ed-reset"), "Confirmar: restaurar original", async () => {
     const r = await api("saveconfig", { method: "POST", auth: true, body: { reset: true } });
-    if (!r.ok) return toast("Não consegui restaurar. Tente de novo.");
+    if (!r.ok) return toast(r.data.error === "votacao_aberta" ? "Com a votação aberta não dá para restaurar o original (os votos são conferidos contra o formulário salvo)." : "Não consegui restaurar. Tente de novo.");
     applyConfig(DEFAULT_CFG); LS.del(K.cfg); ED.work = clone(DEFAULT_CFG); ED.dirty = false; ED.errors = []; toast("Formulário original restaurado"); rerender();
   });
   $$("[data-edview]").forEach(b => b.addEventListener("click", () => { ED.view = b.dataset.edview; rerender(); }));
@@ -3122,7 +3418,7 @@ function ffPodium(items, extraCls = "") {
 // pódio de um ranking [{m, p}] (empates dividem a posição)
 function rankPodium(rk, unit = "troféus") {
   const top = rk.slice(0, 3);
-  return ffPodium(top.map((x, i) => ({ m: x.m, pos: (i + 1) + "º", sub: `${x.p} ${unit}`, attrs: `data-ficha="${esc(x.m)}"` })));
+  return ffPodium(top.map((x, i) => ({ m: x.m, pos: (i + 1) + "º", sub: pl(x.p, { "troféus": "troféu", "prêmios": "prêmio" }[unit] || unit, unit), attrs: `data-ficha="${esc(x.m)}"` })));
 }
 
 /* =====================================================================
@@ -3264,6 +3560,7 @@ async function rpLoad() {
   const r = await api("repolist", { auth: true, query: "&ano=" + encodeURIComponent(RP.ano) });
   if (!r.ok) return false;
   RP.items = r.data.items || []; RP.years = (r.data.years || []).map(String); RP.loaded = true;
+  RP.usado = +r.data.usado || 0; RP.limite = +r.data.limite || 0;
   if (!RP.years.includes(String(CFG.ano))) RP.years.push(String(CFG.ano));
   RP.years.sort();
   return true;
@@ -3297,7 +3594,8 @@ async function renderRepo(body) {
       <label class="rp-year">Edição <select class="field sm" id="rp-year">${rpYearOptions().map(y => `<option ${y === RP.ano ? "selected" : ""}>${esc(y)}</option>`).join("")}</select></label>
     </div>
     <div class="row" style="margin-top:10px;gap:8px">${RP.items.some(it => it.tipo !== "texto" || it.texto) ? `<button class="btn sm ghost" id="rp-zip">${ICON.down} Baixar tudo de ${esc(RP.ano)} (.zip)</button>` : ""}<span id="rp-zip-msg" class="muted" aria-live="polite" style="font-size:13px"></span></div>
-    <div class="rp-stats"><span><b class="num">${RP.items.length}</b> conteúdos</span><span><b class="num">${RP.items.filter(i => i.status === "novo").length}</b> para avaliar</span><span><b class="num">${RP.items.filter(i => i.status === "aprovado").length}</b> aprovados</span><span><b class="num">${rpSize(used)}</b> usados</span></div>
+    <div class="rp-stats"><span><b class="num">${RP.items.length}</b> conteúdos</span><span><b class="num">${RP.items.filter(i => i.status === "novo").length}</b> para avaliar</span><span><b class="num">${RP.items.filter(i => i.status === "aprovado").length}</b> aprovados</span><span><b class="num">${rpSize(used)}</b> usados${RP.limite ? ` neste ano · ${rpSize(RP.usado)} de ${rpSize(RP.limite)} no total` : ""}</span></div>
+    ${RP.limite && RP.usado > RP.limite * .8 ? `<p class="msg bad" style="margin:8px 0 0">O repositório está quase cheio (${Math.round(RP.usado / RP.limite * 100)}%). O teto existe para sobrar espaço para os votos no banco: apague vídeos que já não servem antes de subir mais.</p>` : ""}
   </div>
 
   <form class="panel rp-add" id="rp-form" autocomplete="off">
@@ -3416,7 +3714,7 @@ async function rpUpload(meta, file, setProg) {
   const b64 = p ? (await readDataURL(p.blob)).split(",")[1] : "";
   const chunks = p ? Math.max(1, Math.ceil(b64.length / RP_CHUNK)) : 0;
   const r = await api("repoadd", { method: "POST", auth: true, body: { ano: RP.ano, ...meta, tipo: p ? p.tipo : "texto", mime: p ? p.mime : "", nome: p ? p.nome : "", size: p ? p.blob.size : 0, chunks, thumb: p ? p.thumb : "" } });
-  if (!r.ok) throw new Error(r.status === 413 ? "grande" : "add");
+  if (!r.ok) throw new Error(r.data && r.data.error === "repositorio_cheio" ? "cheio" : r.status === 413 ? "grande" : "add");
   for (let i = 0; i < chunks; i++) {
     let ok = false;
     for (let t = 0; t < 3 && !ok; t++) {
@@ -3534,7 +3832,7 @@ function bindRepo(body, owner) {
       try {
         await rpUpload({ texto, titulo: "", quem, cat }, jobs[k], (a, b) => { prog.textContent = `${pre}enviando ${Math.round(a / b * 100)}%`; });
         ok++;
-      } catch (err) { toast(err.message === "grande" ? "Arquivo grande demais (máx. 25 MB)." : "Falhou o envio de um arquivo. Tente de novo."); }
+      } catch (err) { toast(err.message === "cheio" ? "Repositório cheio: apague arquivos antigos para liberar espaço." : err.message === "grande" ? "Arquivo grande demais (máx. 25 MB)." : "Falhou o envio de um arquivo. Tente de novo."); }
     }
     btn.disabled = false; prog.textContent = "";
     if (ok) { toast(ok > 1 ? `${ok} conteúdos guardados` : "Guardado no repositório"); RP.loaded = false; rerender(); }
@@ -3688,6 +3986,13 @@ function savedCeremony() {
 }
 function renderCeremonySetup() {
   const { votes } = allVotes();
+  const owner = isOwnerRole(), open = API.on && voteState() !== "encerrada";
+  if (!owner && A.locked) {
+    app.innerHTML = `<div class="stage"><div class="stage-top"><a class="btn sm ghost" href="#admin">← Apuração</a></div><div class="stage-body"><div class="st-inner">${logoImg("setup-logo", "")}
+      <div class="st-cat" style="font-size:clamp(34px,6vw,72px)">A cerimônia abre quando a votação encerrar</div>
+      <p class="st-help">${closesAtD() ? `Encerramento previsto: ${esc(fmtWhen(closesAtD().toISOString()))}.` : "O criador encerra a votação pelo painel."}</p></div></div></div>`;
+    return;
+  }
   const sv = savedCeremony();
   const svSlide = sv && sv.slides[sv.i];
   const svLabel = sv ? (svSlide.k === "cat" ? `categoria ${svSlide.n} de ${svSlide.of}: ${QMAP[svSlide.qid].t}` : svSlide.k === "rank" ? "premiação geral" : svSlide.k === "end" ? "encerramento" : `tela ${sv.i + 1} de ${sv.slides.length}`) : "";
@@ -3698,6 +4003,9 @@ function renderCeremonySetup() {
       <div class="st-cat" style="font-size:clamp(40px,min(7.5vw,10vh),112px)">Labum Awards ${esc(CFG.ano)}</div>
       <div class="setup">
         ${votes.length ? "" : `<p class="msg bad" style="margin-top:0">Ainda não há votos${isOwnerRole() ? ". Para ensaiar, ligue a simulação em Ferramentas" : ""}.</p>`}
+        ${open && owner ? `<div class="msg bad rehearse" style="margin-top:0"><b>A votação ainda está aberta.</b> O resultado pode mudar e nada aparece na página ao vivo. Encerre antes da cerimônia de verdade.
+          <div class="row" style="margin-top:10px;gap:10px"><button class="btn sm pink" id="cl-now">Encerrar votação agora</button><label class="switch"><input type="checkbox" id="rehearse" ${C.rehearse ? "checked" : ""}> Ensaiar mesmo assim</label></div></div>` : ""}
+        ${!open && API.on ? `<p class="st-help" style="margin:0 0 10px"><span class="live-dot"></span> O que aparecer no telão vai junto para a página <b>Ao vivo</b> (${esc(location.host)}/#ao-vivo), só depois de cada revelação.</p>` : ""}
         ${sv ? `<div class="resume"><div><b>Cerimônia em andamento</b><br><span class="muted">Parou em ${esc(svLabel)}.</span></div><button class="btn pink" id="resume">Continuar de onde parou</button></div>` : ""}
         <label for="ord">Ordem das categorias</label>
         <select class="field" id="ord">
@@ -3712,7 +4020,14 @@ function renderCeremonySetup() {
         <p class="st-help" style="margin:14px 0 0">Avance com Espaço, Enter ou →. Volte com ←. Teclas: V votos · 2 segundo e terceiro · F tela cheia.</p>
       </div>
     </div></div>
-    <div class="stage-bottom"><button class="btn gold lg" id="go" ${votes.length ? "" : "disabled"}>${sv ? "Começar do início" : "Começar a cerimônia"}</button></div></div>`;
+    <div class="stage-bottom"><button class="btn gold lg" id="go" ${votes.length && (!open || C.rehearse) ? "" : "disabled"}>${sv ? "Começar do início" : "Começar a cerimônia"}</button></div></div>`;
+  $("#rehearse")?.addEventListener("change", e => { C.rehearse = e.target.checked; renderCeremonySetup(); });
+  const cl = $("#cl-now"); if (cl) armed(cl, "Confirmar encerramento", async () => {
+    const r = await api("settings", { method: "POST", auth: true, body: { closed: true } });
+    if (!r.ok) return toast("Não consegui encerrar. Tente de novo.");
+    applyVoteState(r.data); A.sig = undefined; await loadData(); toast("Votação encerrada."); renderCeremonySetup();
+  });
+  if ($("#resume") && open && !C.rehearse) $("#resume").disabled = true;
   $("#ord").addEventListener("change", e => C.order = e.target.value);
   $("#fxs").addEventListener("change", e => C.fx = e.target.checked);
   $("#snd").addEventListener("change", e => C.sound = e.target.checked);
@@ -3760,6 +4075,7 @@ function startCeremony(resume) {
     C.phase = C.slides[C.i].k === "rank" ? (resume.phase || 0) : 0;
   }
   else { C.slides = buildSlides(); C.i = 0; C.phase = 0; }
+  C.liveSig = "";
   if (C.keyH) document.removeEventListener("keydown", C.keyH);
   C.keyH = e => {
     if (e.target.closest && e.target.closest("input,select,textarea")) return;
@@ -3817,7 +4133,7 @@ function drawSlide() {
   } else {
     cls = "is-end";
     inner = endSlide(); btn = "";
-    extra = (isOwnerRole() && API.on ? `<button class="btn pink" id="st-pub">${API.published ? "Atualizar resultados e copiar link" : "Publicar resultados e copiar link"}</button>` : "") + `<a class="btn gold" href="#admin">Voltar à apuração</a>`;
+    extra = (isOwnerRole() && API.on && voteState() === "encerrada" && !(A.demo && A.demoVotes.length) ? `<button class="btn pink" id="st-pub">${API.published ? "Atualizar resultados e copiar link" : "Publicar resultados e copiar link"}</button>` : "") + `<a class="btn gold" href="#admin">Voltar à apuração</a>`;
   }
   app.innerHTML = stageShell(inner, btn, extra, cls);
   if (C.drawn !== C.i) { $(".st-inner")?.classList.add("st-enter"); C.drawn = C.i; } // transição sutil só ao trocar de tela
@@ -3830,6 +4146,24 @@ function drawSlide() {
   $("#st-pub")?.addEventListener("click", async e => { e.target.disabled = true; if (await publishResults()) await copy(resultsUrl(), "Resultados publicados. Link copiado!"); e.target.disabled = false; e.target.textContent = "Atualizar resultados e copiar link"; });
   if (s.k === "cat" && C.phase === 2 && C.runners) later(showRunners, C.fx ? 1500 : 0);
   fitStage();
+  pushLive();
+}
+// manda para a página "Ao vivo" só o que o telão já mostrou (nada em ensaio com a votação aberta ou com simulação)
+function pushLive() {
+  if (!API.on || voteState() !== "encerrada" || (A.demo && A.demoVotes.length)) return;
+  const s = C.slides[C.i]; if (!s) return;
+  const lv = { k: s.k, ano: CFG.ano, edicao: CFG.edicao };
+  const opt = o => ({ l: o.l, ref: optRef(o) || undefined, img: o.img || undefined });
+  if (s.k === "sec") { const sec = SECOES.find(x => x.id === s.sec) || {}; lv.titulo = sec.titulo || sec.nome || ""; }
+  if (s.k === "cat") {
+    const q = QMAP[s.qid], r = C.R[q.id], sec = SECOES.find(x => x.id === q.sec) || {};
+    Object.assign(lv, { cat: q.t, emoji: catEmoji(q), pos: s.n, of: s.of, secNome: sec.nome || "", premio: prizeText(q) || undefined, noms: q.o.slice(0, 30).map(opt) });
+    if (C.phase === 2 && r.winners.length) Object.assign(lv, { win: r.winners.map(w => ({ ...opt(w.o), n: w.n })), tie: r.tie, pick: q.tipo === "pick", total: r.total });
+    else lv.suspense = C.phase === 1;
+  }
+  if (s.k === "rank") lv.pod = [3, 2, 1].filter(pos => C.phase >= 4 - pos && C.rk[pos - 1]).map(pos => ({ pos, nome: C.rk[pos - 1].nome, premios: C.rk[pos - 1].premios }));
+  const sig = JSON.stringify(lv); if (sig === C.liveSig) return; C.liveSig = sig;
+  api("setlive", { method: "POST", auth: true, body: { live: lv } });
 }
 // diminui textos e imagens até tudo caber na tela, sem rolagem (títulos e mensagens longas)
 function fitStage() {
@@ -3875,12 +4209,12 @@ function catSlide(s) {
   const longest = Math.max(...wins.map(w => w.l.length));
   let label, name, cls, media = "";
   if (q.tipo === "pick") { label = "O time escolhido"; name = wins.map(w => esc(w.l)).join(" · "); cls = "mid"; }
-  else if (r.tie) { label = `Empate · ${wins[0].n} votos cada`; name = wins.map(w => esc(w.l)).join(" & "); cls = longest > 26 ? "long" : "mid"; }
+  else if (r.tie) { label = `Empate · ${pl(wins[0].n, "voto", "votos")} cada`; name = wins.map(w => esc(w.l)).join(" & "); cls = longest > 26 ? "long" : "mid"; }
   else { label = "E o prêmio vai para"; name = esc(wins[0].l); cls = longest > 60 ? "long xlong" : longest > 26 ? "long" : longest > 11 ? "mid" : ""; }
   if (q.tipo === "single" && !r.tie && wins[0].o.img) media = `<img class="w-img" src="${esc(imgSrc(wins[0].o.img))}" alt="">`;
   else if (q.tipo === "single" && !r.tie && optFace(wins[0].o)) media = `<div class="w-face"><img src="${esc(optFace(wins[0].o))}" alt=""></div>`;
   else if (wins.some(w => optPhoto(w.o))) media = `<div class="w-faces ${wins.length > 4 ? "many" : ""}">${wins.map(w => optPhoto(w.o) ? `<img src="${esc(optPhoto(w.o))}" alt="">` : "").join("")}</div>`;
-  const vt = q.tipo === "pick" || r.tie ? "" : `${wins[0].n} de ${r.total} votos · ${pct(wins[0].n, r.total)}%`;
+  const vt = q.tipo === "pick" || r.tie ? "" : `<span class="wv"><b class="num">${wins[0].n}</b> de ${pl(r.total, "voto", "votos")}</span><span class="wv-pct num">${pct(wins[0].n, r.total)}%</span>`;
   return kicker + `<div class="st-cat small">${esc(q.t)}</div>
     <div class="winner ${media ? "has-media" : ""}"><div class="w-label">${label}</div>
       ${media}
@@ -3898,7 +4232,7 @@ function rankSlide() {
   const rk = C.rk, P = CFG.premiacaoGeral;
   const col = (pos, cls) => {
     const p = rk[pos - 1]; const shown = C.phase >= 4 - pos;
-    return `<div class="col ${cls} ${shown ? "" : "hid"}"><div class="pod-face">${ffFig(shown && p ? p.nome : null, pos)}</div><div class="who">${p ? esc(p.nome) : "—"}</div><div class="meta">${p ? `${p.premios} prêmios${API.hidePrizes ? "" : " · " + esc(P[pos - 1]?.dinheiro || "")}` : ""}</div><div class="block2">${pos}º</div></div>`;
+    return `<div class="col ${cls} ${shown ? "" : "hid"}"><div class="pod-face">${ffFig(shown && p ? p.nome : null, pos)}</div><div class="who">${p ? esc(p.nome) : "—"}</div><div class="meta">${p ? `${pl(p.premios, "prêmio", "prêmios")}${API.hidePrizes ? "" : " · " + esc(P[pos - 1]?.dinheiro || "")}` : ""}</div><div class="block2">${pos}º</div></div>`;
   };
   const notes = C.phase >= 3 ? rankTieNote(rk) : [];
   return `<div class="st-kicker">Ranking geral · prêmios nas categorias individuais</div><div class="st-cat small">Premiação geral</div>
@@ -4313,11 +4647,98 @@ function confetti(ms = 2500, opts = {}) {
 function stopConfetti() { if (confRAF) cancelAnimationFrame(confRAF); confRAF = null; confP = []; confEnd = 0; $("#confetti")?.classList.add("hidden"); }
 
 /* =====================================================================
+   TAPETE VERMELHO — os indicados de cada categoria (sem votos)
+   ===================================================================== */
+async function renderNominees() {
+  await whenApi();
+  if (view !== "indicados") return;
+  const yq = yesNoQ(), st = voteState();
+  const secs = SECOES.map(sec => ({ sec, qs: sec.perguntas.filter(q => hasOpts(q) && q !== yq) })).filter(x => x.qs.length);
+  app.innerHTML = `${topbar(`<a class="btn sm ghost" href="#">Início</a>`)}
+  <main class="wrap carpet">
+    <section class="hero" style="padding-top:28px">
+      ${logoImg("hero-logo", "Logo da LABUM")}
+      <span class="eyebrow">${ICON.starSm} ${esc(CFG.edicao)} ${ICON.starSm}</span>
+      <h1 class="title" style="font-size:clamp(50px,11vw,112px)"><span>Tapete</span><span>vermelho</span></h1>
+      <p class="muted" style="max-width:520px;margin:0 auto">Os indicados de cada categoria do LABUM Awards ${esc(CFG.ano)}. Quem leva o troféu só se sabe na cerimônia.</p>
+      ${st === "aberta" ? `<div class="hero-actions"><a class="btn gold lg" href="#votar">${ICON.vote} Votar agora</a></div>` : ""}
+    </section>
+    <nav class="carpet-nav" aria-label="Blocos">${secs.map(x => `<button type="button" class="chipbtn" data-sec="${esc(x.sec.id)}">${esc(x.sec.nome)}</button>`).join("")}</nav>
+    ${secs.map(({ sec, qs }) => `<div class="section-title" id="cp-${esc(sec.id)}"><h2>${esc(sec.nome)}</h2><span class="line"></span></div>
+      <div class="carpet-grid">${qs.map(q => `<article class="cp-card">
+        <header><span class="cp-emoji" aria-hidden="true">${esc(catEmoji(q))}</span><div><h3>${esc(q.t)}</h3>
+          <div class="chips">${prizeText(q) ? `<span class="chip">${esc(prizeText(q))}</span>` : ""}${q.tipo === "pick" ? `<span class="chip grey">Time de ${q.n}</span>` : ""}<span class="chip grey">${pl(q.o.length, "indicado", "indicados")}</span></div></div></header>
+        <ul class="cp-noms ${q.o.some(o => o.img) ? "pics" : ""}">${q.o.map(o => { const ph = optPhoto(o); return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}</span></li>`; }).join("")}</ul>
+      </article>`).join("")}</div>`).join("")}
+    <footer class="footer"><span>LABUM${REG} ${esc(CFG.ano)}</span><a class="quiet" href="#">Voltar ao início</a></footer>
+  </main>`;
+  $$("[data-sec]").forEach(b => b.addEventListener("click", () => scrollToEl($("#cp-" + b.dataset.sec))));
+}
+
+/* =====================================================================
+   AO VIVO — acompanha o telão da cerimônia pelo celular (só o que já foi revelado)
+   ===================================================================== */
+let LIVE_TIMER = null;
+const LV = { sig: "", lastWin: "", ticks: 0 };
+async function renderLive() {
+  app.innerHTML = `${topbar(`<a class="btn sm ghost" href="#">Início</a>`)}<main class="wrap live-wrap">
+    <div class="live-tag"><span class="live-dot" aria-hidden="true"></span> Ao vivo</div>
+    <div id="live-box" class="live-box" aria-live="polite"><p class="muted">Conectando à cerimônia…</p></div>
+    <p class="muted live-foot">Atualiza sozinho. Deixe esta página aberta durante a cerimônia.</p></main>`;
+  await whenApi();
+  if (view !== "ao-vivo") return;
+  if (!API.on) return renderOffline();
+  LV.sig = ""; LV.lastWin = ""; LV.ticks = 0;
+  const tick = async () => {
+    if (view !== "ao-vivo") { clearInterval(LIVE_TIMER); return; }
+    if (document.hidden) return;
+    if (++LV.ticks % 12 === 0) await refreshStatus().catch(() => {});
+    const r = await api("live");
+    if (view === "ao-vivo" && r.ok) drawLive(r.data.live, r.data.now);
+  };
+  clearInterval(LIVE_TIMER);
+  await tick();
+  LIVE_TIMER = setInterval(tick, 2500);
+}
+const liveFace = x => { const ph = x.img ? imgSrc(x.img) : x.ref ? memberPhoto(x.ref) : ""; return ph ? `<img class="${x.img ? "shot" : ""}" src="${esc(ph)}" alt="">` : ""; };
+function drawLive(lv, now) {
+  const box = $("#live-box"); if (!box) return;
+  const fresh = !!lv && (now || Date.now()) - (lv.t || 0) < 6 * 3600e3;
+  const sig = JSON.stringify([fresh ? lv : null, API.published, voteState()]); if (sig === LV.sig) return; LV.sig = sig;
+  let html;
+  if (!fresh) {
+    const st = voteState();
+    html = `${logoImg("live-logo", "")}<div class="lv-k">LABUM Awards ${esc(CFG.ano)}</div><div class="lv-t">${API.published ? "A cerimônia já aconteceu" : st === "encerrada" ? "A cerimônia ainda não começou" : "A cerimônia vem depois da votação"}</div>
+      <p class="lv-sub">${API.published ? "Os resultados completos estão publicados." : st === "encerrada" ? "Quando o telão começar, esta página mostra cada categoria e cada vencedor na hora da revelação." : st === "aberta" ? "Primeiro todo mundo vota. Depois que a votação encerrar, a cerimônia acontece na call e aparece aqui ao vivo." : "A votação ainda nem abriu. Volte no dia da cerimônia."}</p>
+      ${API.published ? `<a class="btn gold" href="#resultados">${ICON.trophy} Ver resultados</a>` : st === "aberta" ? `<a class="btn gold" href="#votar">${ICON.vote} Votar</a>` : `<a class="btn ghost" href="#indicados">${ICON.starSm} Ver os indicados</a>`}`;
+  } else if (lv.k === "intro") html = `${logoImg("live-logo", "")}<div class="lv-k">${esc(lv.edicao || "")}</div><div class="lv-t">Labum Awards ${esc(lv.ano || CFG.ano)}</div><p class="lv-sub">Senhoras e senhores, a cerimônia vai começar.</p>`;
+  else if (lv.k === "sec") html = `<div class="lv-k">Próximo bloco</div><div class="lv-t">${esc(lv.titulo || "")}</div>`;
+  else if (lv.k === "cat") {
+    const head = `<div class="lv-k">${esc(lv.secNome || "")} · categoria ${lv.pos} de ${lv.of}</div><div class="lv-t">${lv.emoji ? `<span class="lv-emoji" aria-hidden="true">${esc(lv.emoji)}</span> ` : ""}${esc(lv.cat)}</div>${lv.premio ? `<div class="lv-prize">${esc(lv.premio)}</div>` : ""}`;
+    if (!lv.win) html = head + `<p class="lv-sub">${lv.suspense ? "Rufem os tambores…" : "Os indicados são:"}</p><div class="lv-noms ${lv.suspense ? "roll" : ""}">${(lv.noms || []).map(x => `<span class="lv-nom">${liveFace(x)}<span>${esc(x.l)}</span></span>`).join("")}</div>`;
+    else html = head + `<div class="lv-win"><div class="lv-wl">${lv.pick ? "O time escolhido" : lv.tie ? "Empate" : "E o prêmio vai para"}</div>
+      <div class="lv-faces ${lv.win.length > 1 ? "many" : ""}">${lv.win.map(liveFace).join("")}</div>
+      <div class="lv-wn">${lv.win.map(x => esc(x.l)).join(lv.pick ? " · " : " & ")}</div>
+      ${!lv.pick && !lv.tie && lv.total ? `<div class="lv-votes"><b class="num">${lv.win[0].n}</b> de ${pl(lv.total, "voto", "votos")}</div>` : ""}</div>`;
+  } else if (lv.k === "rank") {
+    html = `<div class="lv-k">Ranking geral</div><div class="lv-t">Premiação geral</div><div class="lv-pod">${[2, 1, 3].map(pos => { const p = (lv.pod || []).find(x => x.pos === pos);
+      return `<div class="lv-pc p${pos}">${p ? avatar(p.nome, "lv-pf") : `<span class="lv-pf hid" aria-hidden="true">?</span>`}<b>${p ? esc(p.nome) : "—"}</b><span class="num">${pos}º${p ? ` · ${pl(p.premios, "prêmio", "prêmios")}` : ""}</span></div>`; }).join("")}</div>`;
+  } else if (lv.k === "aval") html = `<div class="lv-k">Avaliação institucional</div><div class="lv-t">A LABUM em ${esc(lv.ano || CFG.ano)}</div><p class="lv-sub">A nota que o grupo deu para a LABUM está no telão.</p>`;
+  else html = `${logoImg("live-logo", "")}<div class="lv-t">Fim da cerimônia</div><p class="lv-sub">Obrigado, LABUM.${API.published ? "" : " Os resultados completos aparecem aqui em breve."}</p>${API.published ? `<a class="btn gold" href="#resultados">${ICON.trophy} Ver resultados</a>` : ""}`;
+  box.innerHTML = html;
+  box.classList.remove("lv-in"); void box.offsetWidth; box.classList.add("lv-in");
+  // confete quando chega um vencedor novo
+  const wk = fresh && lv.win ? lv.cat + "|" + lv.win.map(x => x.l).join("|") : fresh && lv.k === "rank" && (lv.pod || []).length ? "rank" + lv.pod.length : "";
+  if (wk && wk !== LV.lastWin) confetti(2400, { power: .9, emojis: [lv.k === "rank" ? "🏆" : lv.emoji || "🏆"] });
+  if (wk) LV.lastWin = wk;
+}
+
+/* =====================================================================
    Início
    ===================================================================== */
 API.listeners.push(() => {
   if (view === "") renderHome();
-  else if (view === "votar") { if (API.closed) go(""); else renderVote(); }
+  else if (view === "votar") renderVote();
 });
 route();
 initApi();
