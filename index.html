@@ -1183,6 +1183,14 @@ body.ovl-open{overflow:hidden}
 .mm-tag{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:3px 10px;border-radius:999px;font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;color:var(--pink-soft);background:rgba(255,61,141,.14);border:1px solid rgba(255,61,141,.4);white-space:nowrap}
 .cp-card h3 .mm-tag{font-size:11px;padding:2px 8px;margin-left:8px}
 .mm-media.mini .mm-letter{font-size:22px}
+.ed-dump-h{font-size:12px;width:100%}
+.ed-dump-i{cursor:grab;touch-action:none;user-select:none;transition:box-shadow .15s}
+.ed-dump-i.main{border:2px solid var(--gold)}
+.ed-dump-i.dragging{cursor:grabbing;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.6);opacity:.9}
+.ed-dump-i.over{box-shadow:0 0 0 3px var(--pink)}
+.ed-dump-n{position:absolute;left:2px;bottom:2px;font-size:10px;font-weight:800;background:rgba(0,0,0,.75);color:#fff;padding:0 4px;border-radius:5px;line-height:1.5}
+.ed-dump-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+.ed-dump-i{width:54px;height:54px}
 </style>
 </head>
 <body>
@@ -3969,7 +3977,7 @@ function edOptions(W, si, qi) {
           if (!sug.length && !(conta && (q.o || []).some(x => x.ref))) return "";
           return `<div class="ed-warn">⚠ Sem membro ligado${conta ? ": se vencer, o prêmio e o troféu não vão para ninguém" : ""}.${sug.length ? ` <button type="button" class="btn sm ghost" data-link-sug="${p}.o.${oi}" data-m="${esc(sug[0])}">Ligar a ${esc(sug[0])}</button>` : ""}</div>`; })()}
         ${q.links ? `<input class="field sm ed-link" type="url" inputmode="url" data-bind="${p}.o.${oi}.link" value="${esc(o.link || "")}" maxlength="300" placeholder="Link (ex.: meusite.vercel.app)" aria-label="Link da opção">` : ""}
-        ${(o.mais || []).length ? `<div class="ed-dump" aria-label="Dump da opção"><span class="muted" style="font-size:12px">Dump (${o.mais.length}/${DUMP_MAX}):</span>${o.mais.map((m, mi) => `<span class="ed-dump-i">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi}" aria-label="Tirar esta mídia do dump">✕</button></span>`).join("")}</div>` : ""}
+        ${(o.mais || []).length ? `<div class="ed-dump" data-dump="${p}.o.${oi}" aria-label="Mídias da opção (arraste para mudar a ordem)"><span class="muted ed-dump-h">Mídias (${optMedia(o).length}) · arraste para ordenar:</span>${optMedia(o).map((m, mi) => `<span class="ed-dump-i ${mi === 0 ? "main" : ""}" data-di="${mi}" title="${mi === 0 ? "Principal: aparece primeiro" : "Arraste para mudar a ordem"}">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="" draggable="false">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${m.vid && m.img ? `<span class="ed-dump-play">▶</span>` : ""}<span class="ed-dump-n">${mi === 0 ? "1º" : mi + 1}</span>${mi > 0 ? `<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi - 1}" aria-label="Tirar esta mídia">✕</button>` : ""}</span>`).join("")}</div>` : ""}
       </div>
       <span class="row ed-opt-actions">
         <label class="btn sm ghost filebtn">${o.img || o.vid ? "Trocar mídia" : "Foto ou vídeo"}<input type="file" accept="image/*,video/*,audio/*" data-media="${p}.o.${oi}" hidden></label>
@@ -4189,6 +4197,42 @@ function bindEditor(body) {
     markDirty(); rerender();
     if (ok) toast(`${pl(ok, "mídia adicionada", "mídias adicionadas")} ao dump${files.length > room ? ` (limite de ${DUMP_MAX})` : ""}${lastErr ? ", mas alguma falhou" : ""}. Lembre de salvar.`); else edUpErr(lastErr);
   }));
+  // ordem das mídias: arrastar com o dedo ou o mouse; a primeira vira a principal
+  $$("[data-dump]").forEach(box => {
+    const o = getPath(W, box.dataset.dump);
+    let drag = null;
+    const tiles = () => $$(".ed-dump-i", box);
+    box.addEventListener("pointerdown", e => {
+      const t = e.target.closest(".ed-dump-i"); if (!t || e.target.closest(".ed-dump-x")) return;
+      e.preventDefault(); t.setPointerCapture(e.pointerId);
+      drag = { t, from: +t.dataset.di, x0: e.clientX, y0: e.clientY, moved: false };
+      t.classList.add("dragging");
+    });
+    box.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return; drag.moved = true;
+      drag.t.style.transform = `translate(${dx}px,${dy}px)`;
+      drag.t.style.pointerEvents = "none";
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ed-dump-i");
+      tiles().forEach(x => x.classList.toggle("over", x === over && x !== drag.t));
+      drag.to = over && over !== drag.t && box.contains(over) ? +over.dataset.di : drag.to;
+    });
+    const end = () => {
+      if (!drag) return; const d = drag; drag = null;
+      tiles().forEach(x => { x.classList.remove("over", "dragging"); x.style.transform = ""; x.style.pointerEvents = ""; });
+      if (!d.moved || d.to == null || d.to === d.from) return;
+      const arr = optMedia(o).map(m => ({ ...m })); const [it] = arr.splice(d.from, 1); arr.splice(d.to, 0, it);
+      const first = arr[0], oldImg = o.img;
+      delete o.img; delete o.vid; delete o.vtipo;
+      if (first.img) o.img = first.img; if (first.vid) { o.vid = first.vid; o.vtipo = first.vtipo; }
+      if (o.img !== oldImg) delete o.imgOrig;
+      o.mais = arr.slice(1).map(m => { const x = {}; if (m.img) x.img = m.img; if (m.vid) { x.vid = m.vid; x.vtipo = m.vtipo; } return x; });
+      if (!o.mais.length) delete o.mais;
+      markDirty(); rerender(); toast(d.to === 0 ? "Nova mídia principal. Lembre de salvar." : "Ordem das mídias alterada. Lembre de salvar.");
+    };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  });
   $$("[data-nomais]").forEach(b => b.addEventListener("click", () => { const o = getPath(W, b.dataset.nomais); o.mais.splice(+b.dataset.mi, 1); if (!o.mais.length) delete o.mais; markDirty(); rerender(); }));
   $$("[data-imgsearch]").forEach(b => b.addEventListener("click", () => {
     const path = b.dataset.imgsearch, o = getPath(W, path), q = getPath(W, path.replace(/\.o\.\d+$/, ""));
