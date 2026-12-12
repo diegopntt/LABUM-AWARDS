@@ -981,6 +981,17 @@ button.ffp:hover .ffig{transform:translateY(-4px)}
   .topbar .brand{min-height:44px;display:inline-flex;align-items:center}
   .icon-btn{min-width:44px;min-height:44px}
 }
+/* dump: várias mídias numa opção */
+.thumb-dump{position:absolute;right:6px;top:6px;display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;font-weight:800;line-height:1.4}
+.thumb-dump svg,.w-dump-n svg{width:12px;height:12px}
+.lb-dots{display:flex;gap:5px;justify-content:center;margin-top:8px}.lb-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}.lb-dots span.on{background:var(--gold)}
+.w-dump{display:grid;justify-items:center;align-items:center;position:relative}
+.w-dump .w-img{grid-area:1/1;opacity:0;transition:opacity .7s ease}.w-dump .w-img.on{opacity:1}
+.w-dump-n{position:absolute;right:10px;bottom:14px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:800}
+.ed-dump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ed-dump-i{position:relative;width:46px;height:46px;border-radius:8px;overflow:hidden;background:#141016;border:1px solid var(--line);display:grid;place-items:center}
+.ed-dump-i img{width:100%;height:100%;object-fit:cover}
+.ed-dump-x{position:absolute;top:1px;right:1px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:11px;cursor:pointer;line-height:1}
 </style>
 </head>
 <body>
@@ -1038,9 +1049,9 @@ function defaultConfig() {
     edicao: "5ª edição",
     instagram: "bloodymemphiss",
     premiacaoGeral: [
-      { pos: "1º", dinheiro: "R$ 5,00", itens: ["Direito de escolher a foto do grupo por uma semana", "5% dos direitos de venda de um site feito por Martins (não combinamos isso ainda)"] },
-      { pos: "2º", dinheiro: "R$ 2,50", itens: ["Vídeo do Taizun vomitando roxo diretamente no PV", "Direito de escolher as posições dos jogadores em 1 (uma) partida de LOL"] },
-      { pos: "3º", dinheiro: "R$ 1,25", itens: ["Direito de escolher a \"etiqueta de membro\" de Diego no grupo por 1 (uma) semana"] }
+      { pos: "1º", dinheiro: "R$ 6,00", itens: ["Direito de escolher a foto do grupo por uma semana", "5% dos direitos de venda de um site feito por Martins (não combinamos isso ainda)"] },
+      { pos: "2º", dinheiro: "R$ 3,00", itens: ["Vídeo do Taizun vomitando roxo diretamente no PV", "Direito de escolher as posições dos jogadores em 1 (uma) partida de LOL"] },
+      { pos: "3º", dinheiro: "R$ 1,50", itens: ["Direito de escolher a \"etiqueta de membro\" de Diego no grupo por 1 (uma) semana"] }
     ],
     regras: [
       "Vale votar em si mesmo, mas vote com moderação e de maneira bem honesta para evitar conflitos.",
@@ -1050,32 +1061,11 @@ function defaultConfig() {
     membros: TODOS.map(n => ({ n, foto: "m:" + (fotoKey[n] || n), local: MEMBER_INFO[n]?.local || "", desc: MEMBER_INFO[n]?.desc || "" })),
     secoes: [
       {
-        id: "membros", nome: "Membros", titulo: "Categoria Membros",
-        aviso: "O resultado desta votação não representa a LABUM® e seus princípios. Não nos responsabilizamos por qualquer ganhador que fuja dos padrões.",
-        perguntas: [
-          { id: "membro-ano", t: "Membro do ano", premio: 0.75, ind: true, o: mem(TODOS) },
-          { id: "mais-bosta", t: "Membro mais bosta", premio: 0.25, ind: true, o: mem(TODOS) },
-          { id: "nordestino", t: "Melhor nordestino", premio: 0.03, ind: true, o: mem([{ l: "Agrião", tag: "CE" }, { l: "Biel", tag: "CE" }, { l: "Micael", tag: "BA" }, { l: "Ueslei", tag: "BA" }]) },
-          { id: "sudestino", t: "Melhor sudestino", premio: 0.05, ind: true, o: mem([{ l: "Alpha", tag: "RJ" }, { l: "Dan", tag: "RJ" }, { l: "Diego", tag: "SP" }, { l: "Enzo", tag: "SP" }, { l: "M1", tag: "SP" }, { l: "Martins", tag: "MG" }, { l: "Taizun", tag: "ES" }]) },
-          { id: "mais-doente", t: "Membro mais doente", premio: 0.10, ind: true, o: mem(TODOS) },
-          { id: "insuportavel", t: "Membro mais insuportável", premio: 0.10, ind: true, o: mem(TODOS) },
-          { id: "engracado", t: "Membro mais engraçado", premio: 0.10, ind: true, o: mem(TODOS) },
-          { id: "trabalhador", t: "Membro mais trabalhador", premio: 0.07, ind: true, o: mem(TODOS) },
-          { id: "vagabundo", t: "Membro mais vagabundo", premio: 0.03, premioTxt: "R$ 0,03 + vídeos motivacionais do El Gato no PV para acordar", ind: true, o: mem(TODOS) },
-          { id: "tesao", t: "Membro com mais tesão", premio: 0.05, ind: true, o: mem(TODOS) },
-          { id: "apostador", t: "Melhor apostador", premio: 0.03, ind: true, o: mem(["Biel", "Dan", "Diego", "Taizun"]) },
-          { id: "bicha", t: "Membro mais bicha", premio: 0.10, ind: true, o: mem(TODOS) },
-          { id: "toxico", t: "Membro mais tóxico em call", premio: 0.07, ind: true, o: mem(TODOS) },
-          { id: "clubista", t: "Membro mais clubista", premio: 0.05, ind: true, o: mem([{ l: "Alpha", tag: "Flamengo" }, { l: "Biel", tag: "Ceará" }, { l: "Dan", tag: "Flamengo" }, { l: "Diego", tag: "Corinthians" }, { l: "Enzo", tag: "Cruzeiro" }, { l: "M1", tag: "Corinthians" }, { l: "Martins", tag: "Barcelona" }, { l: "Taizun", tag: "Flamengo" }, { l: "Vini", tag: "Grêmio" }, { l: "Ueslei", tag: "Corinthians" }]) },
-          { id: "burro", t: "Membro mais burro", premio: 0.15, ind: true, o: mem(TODOS) }
-        ]
-      },
-      {
         id: "aleatoriedades", nome: "Aleatoriedades", titulo: "Categoria Aleatoriedades Grupais", desc: "Vote consciente.",
         perguntas: [
           { id: "personalidade", t: "Personalidade do ano", fotos: "portrait", nota: "Será avisado no direct que ganhou a categoria no LABUM Awards.",
             o: imgs("pers", ["Alexandre de Moraes", "Everton Miranda", "Felca", "Hytalo Santos", "Memphis Depay", "Neymar Jr.", "Samir Xaud", "Virginia Fonseca"]) },
-          { id: "momento", t: "Melhor momento LABUM", premio: 0.30, fotos: "shot", alias: { "Diegop e Micael fazendo GF (supostamente)": "Diego e Micael fazendo GF (supostamente)" }, o: imgs("momento", [
+          { id: "momento", t: "Melhor momento LABUM", premio: 0.35, fotos: "shot", alias: { "Diegop e Micael fazendo GF (supostamente)": "Diego e Micael fazendo GF (supostamente)" }, o: imgs("momento", [
             "Biel destruindo seus companheiros no final de safe do diário",
             "Biel matando o fraco Wanheda na rank",
             "Diego e Micael fazendo GF (supostamente)",
@@ -1083,9 +1073,9 @@ function defaultConfig() {
             "Taizun chorando em áudio após o Flamengo ter sido molestado pelo Safonov",
             "Taizun dispensando a moça por ela lembrar sua antiga parceira após mandar uma mensagem fofinha",
             "Taizun gravando seu sexo e dizendo \"reclama não\" pra pobre moça"]) },
-          { id: "desaura", t: "Maior momento \"desaura\" de Biel", premioTxt: "R$ 0,10 para Biel, obviamente", fotos: "shot", nota: "Categoria com alto volume de conteúdo. Caso tenha faltado algo marcante, perdoe a organização.", o: imgs("desaura", [
+          { id: "desaura", t: "Maior momento \"desaura\" de Biel", premioTxt: "R$ 0,12 para Biel, obviamente", fotos: "shot", nota: "Categoria com alto volume de conteúdo. Caso tenha faltado algo marcante, perdoe a organização.", o: imgs("desaura", [
             "Aprenda a interpretar frase", "Ceará já tem 42 pontos", "Full rush vavá", "Passou dos 60 o Abel retranca isso aí", "Vou só de mp agora", "Zubeldia cai hoje"]) },
-          { id: "melhor-msg", t: "Melhor mensagem", premio: 0.40, fotos: "shot", alias: { "Enzo dizendo que a mãe de Diegop é a mais vagabunda da história": "Enzo dizendo que a mãe de Diego é a mais vagabunda da história", "Baiano falando pra jogar namorada de membro na pomba preta dele": "Ueslei falando pra jogar namorada de membro na pomba preta dele", "Baiano dizendo que faz atos masturbantes com namorada de membro": "Ueslei dizendo que faz atos masturbantes com namorada de membro" }, o: imgs("melhor-msg", [
+          { id: "melhor-msg", t: "Melhor mensagem", premio: 0.45, fotos: "shot", alias: { "Enzo dizendo que a mãe de Diegop é a mais vagabunda da história": "Enzo dizendo que a mãe de Diego é a mais vagabunda da história", "Baiano falando pra jogar namorada de membro na pomba preta dele": "Ueslei falando pra jogar namorada de membro na pomba preta dele", "Baiano dizendo que faz atos masturbantes com namorada de membro": "Ueslei dizendo que faz atos masturbantes com namorada de membro" }, o: imgs("melhor-msg", [
             "Alpha avaliando a rabanada da namorada de membro",
             "Áudio de Alpha todo cortado: \"não me fa fa fa faaa ça ça ça tã tã tã au au au i i i i i isso, não me obrigue por favor\"",
             "Ueslei falando pra jogar namorada de membro na pomba preta dele",
@@ -1093,7 +1083,7 @@ function defaultConfig() {
             "Biel parabenizando Alex por seu ato histórico (feat. Cimento)",
             "Enzo dizendo que a mãe de Diego é a mais vagabunda da história",
             "Enzo com sua estratégia infalível"]) },
-          { id: "pior-msg", t: "Pior mensagem", premio: 0.30, fotos: "shot", alias: { "Diegop falando que as do quarto ano são as mais gatinhas": "Diego falando que as do quarto ano são as mais gatinhas", "Baiano dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio sêmen", "Ueslei dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio sêmen" }, o: imgs("pior-msg", [
+          { id: "pior-msg", t: "Pior mensagem", premio: 0.35, fotos: "shot", alias: { "Diegop falando que as do quarto ano são as mais gatinhas": "Diego falando que as do quarto ano são as mais gatinhas", "Baiano dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio sêmen", "Ueslei dizendo que Alpha lambe o próprio semen": "Ueslei dizendo que Alpha lambe o próprio sêmen" }, o: imgs("pior-msg", [
             "Ueslei dizendo que Alpha lambe o próprio sêmen",
             "Biel dizendo que Deus libera o buraco",
             "Biel questionando se membro já PLATINOU um game",
@@ -1101,9 +1091,9 @@ function defaultConfig() {
             "Enzo falando que quer ser estuprado (e todas as outras variantes)",
             "Micael dizendo que o Biel tem o cu rosinha",
             "Martins dizendo que ia cortar o cu do Alpha fora pra estuprar (apagou o registro)"]) },
-          { id: "pior-pe", t: "Pior pé", premio: 0.10, ind: true, fotos: "shot", o: [{ l: "Biel", ref: "Biel", img: "form:pe-biel" }, { l: "Micael", ref: "Micael", img: "form:pe-micael" }] },
+          { id: "pior-pe", t: "Pior pé", premio: 0.12, ind: true, fotos: "shot", o: [{ l: "Biel", ref: "Biel", img: "form:pe-biel" }, { l: "Micael", ref: "Micael", img: "form:pe-micael" }] },
           { id: "evento", t: "Melhor evento LABUM", o: plain(["Batalha de Música", "Campeonato de Clash Royale", "Futebol na LabumTV", "Tierlists Labum"]) },
-          { id: "apelido-mica", t: "Melhor apelido Mica", premioTxt: "R$ 0,0000001 para Micael", o: plain(["Micabosta", "Micapeta", "Mincapacitado", "Micagay", "Micaids", "Micancer", "Micacu", "Mijael"]) },
+          { id: "apelido-mica", t: "Melhor apelido Mica", premioTxt: "R$ 0,0000002 para Micael (reajuste de 100%)", o: plain(["Micabosta", "Micapeta", "Mincapacitado", "Micagay", "Micaids", "Micancer", "Micacu", "Mijael"]) },
           { id: "pior-palavra", t: "Pior palavra", o: plain(["Aura", "Estupro", "Resenha"]) }
         ]
       },
@@ -1112,14 +1102,36 @@ function defaultConfig() {
         perguntas: [
           { id: "melhor-jogo", t: "Melhor jogo", o: JOGOS },
           { id: "pior-jogo", t: "Pior jogo", o: JOGOS.map(o => ({ ...o })) },
-          { id: "squad-ff", t: "Melhor squad rank/camps Free Fire", tipo: "pick", n: 4, premio: 0.01, premioTxt: "R$ 0,01 para os quatro mais votados", ind: true, nota: "Escolha seus quatro jogadores preferidos para montar seu time.", o: mem(FF) },
-          { id: "lineup-lol", t: "Melhor lineup LOL", tipo: "pick", n: 5, premio: 0.02, premioTxt: "R$ 0,02 para os cinco mais votados", ind: true, nota: "Escolha seus cinco jogadores preferidos para montar seu time.", o: mem(LOL) },
-          { id: "melhor-ff", t: "Melhor player Free Fire", premio: 0.03, ind: true, o: mem(FF) },
-          { id: "pior-ff", t: "Pior player Free Fire", premio: 0.01, ind: true, o: mem(FF) },
-          { id: "melhor-lol", t: "Melhor player LOL", premio: 0.05, ind: true, o: mem(LOL) },
-          { id: "pior-lol", t: "Pior player LOL", premio: 0.02, ind: true, o: mem(LOL) },
-          { id: "melhor-cr", t: "Melhor player Clash Royale", premio: 0.05, ind: true, alias: { Baiano: "Ueslei" }, o: mem(CR) },
-          { id: "pior-cr", t: "Pior player Clash Royale", premio: 0.02, ind: true, alias: { Baiano: "Ueslei" }, o: mem(CR) }
+          { id: "squad-ff", t: "Melhor squad rank/camps Free Fire", tipo: "pick", n: 4, premio: 0.02, premioTxt: "R$ 0,02 para os quatro mais votados", ind: true, nota: "Escolha seus quatro jogadores preferidos para montar seu time.", o: mem(FF) },
+          { id: "lineup-lol", t: "Melhor lineup LOL", tipo: "pick", n: 5, premio: 0.03, premioTxt: "R$ 0,03 para os cinco mais votados", ind: true, nota: "Escolha seus cinco jogadores preferidos para montar seu time.", o: mem(LOL) },
+          { id: "melhor-ff", t: "Melhor player Free Fire", premio: 0.04, ind: true, o: mem(FF) },
+          { id: "pior-ff", t: "Pior player Free Fire", premio: 0.02, ind: true, o: mem(FF) },
+          { id: "melhor-lol", t: "Melhor player LOL", premio: 0.06, ind: true, o: mem(LOL) },
+          { id: "pior-lol", t: "Pior player LOL", premio: 0.03, ind: true, o: mem(LOL) },
+          { id: "melhor-cr", t: "Melhor player Clash Royale", premio: 0.06, ind: true, alias: { Baiano: "Ueslei" }, o: mem(CR) },
+          { id: "pior-cr", t: "Pior player Clash Royale", premio: 0.03, ind: true, alias: { Baiano: "Ueslei" }, o: mem(CR) }
+        ]
+      },
+      {
+        id: "membros", nome: "Membros", titulo: "Categoria Membros",
+        aviso: "O resultado desta votação não representa a LABUM® e seus princípios. Não nos responsabilizamos por qualquer ganhador que fuja dos padrões.",
+        // da menos para a mais importante: nichos → jeito de cada um → as grandes → Membro do ano fecha a votação
+        perguntas: [
+          { id: "apostador", t: "Melhor apostador", premio: 0.04, ind: true, o: mem(["Biel", "Dan", "Diego", "Taizun"]) },
+          { id: "clubista", t: "Membro mais clubista", premio: 0.06, ind: true, o: mem([{ l: "Alpha", tag: "Flamengo" }, { l: "Biel", tag: "Ceará" }, { l: "Dan", tag: "Flamengo" }, { l: "Diego", tag: "Corinthians" }, { l: "Enzo", tag: "Cruzeiro" }, { l: "M1", tag: "Corinthians" }, { l: "Martins", tag: "Barcelona" }, { l: "Taizun", tag: "Flamengo" }, { l: "Vini", tag: "Grêmio" }, { l: "Ueslei", tag: "Corinthians" }]) },
+          { id: "nordestino", t: "Melhor nordestino", premio: 0.04, ind: true, o: mem([{ l: "Agrião", tag: "CE" }, { l: "Biel", tag: "CE" }, { l: "Micael", tag: "BA" }, { l: "Ueslei", tag: "BA" }]) },
+          { id: "sudestino", t: "Melhor sudestino", premio: 0.06, ind: true, o: mem([{ l: "Alpha", tag: "RJ" }, { l: "Dan", tag: "RJ" }, { l: "Diego", tag: "SP" }, { l: "Enzo", tag: "SP" }, { l: "M1", tag: "SP" }, { l: "Martins", tag: "MG" }, { l: "Taizun", tag: "ES" }]) },
+          { id: "tesao", t: "Membro com mais tesão", premio: 0.06, ind: true, o: mem(TODOS) },
+          { id: "bicha", t: "Membro mais bicha", premio: 0.12, ind: true, o: mem(TODOS) },
+          { id: "mais-doente", t: "Membro mais doente", premio: 0.12, ind: true, o: mem(TODOS) },
+          { id: "vagabundo", t: "Membro mais vagabundo", premio: 0.04, premioTxt: "R$ 0,04 + vídeos motivacionais do El Gato no PV para acordar", ind: true, o: mem(TODOS) },
+          { id: "trabalhador", t: "Membro mais trabalhador", premio: 0.08, ind: true, o: mem(TODOS) },
+          { id: "toxico", t: "Membro mais tóxico em call", premio: 0.08, ind: true, o: mem(TODOS) },
+          { id: "insuportavel", t: "Membro mais insuportável", premio: 0.12, ind: true, o: mem(TODOS) },
+          { id: "engracado", t: "Membro mais engraçado", premio: 0.15, ind: true, o: mem(TODOS) },
+          { id: "burro", t: "Membro mais burro", premio: 0.18, ind: true, o: mem(TODOS) },
+          { id: "mais-bosta", t: "Membro mais bosta", premio: 0.30, ind: true, o: mem(TODOS) },
+          { id: "membro-ano", t: "Membro do ano", premio: 1.00, ind: true, o: mem(TODOS) }
         ]
       },
       {
@@ -1165,6 +1177,7 @@ const SS = {
 };
 const K = { draft: EDITION_ID + ":draft", sent: EDITION_ID + ":sent", imported: EDITION_ID + ":imported", session: EDITION_ID + ":session", device: EDITION_ID + ":device", cer: EDITION_ID + ":ceremony", cfg: EDITION_ID + ":cfgcache", invite: EDITION_ID + ":invite" };
 const ICON = {
+  dump: `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 3.5h11.5A2.5 2.5 0 0 1 21 6v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   starSm: `<svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l3.6 8.9 9.4.6-7.3 6 2.4 9.3L16 21.6 7.9 26.8l2.4-9.3-7.3-6 9.4-.6z" fill="#e8b94c"/></svg>`,
   check: `<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3L12.5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   checkDark: `<svg width="11" height="11" viewBox="0 0 16 16" aria-label="concluída"><path d="M3.5 8.5l3 3L12.5 5" stroke="#06210f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -1279,6 +1292,9 @@ function imgSrc(k) {
 const memberPhoto = name => imgSrc(MEMB && MEMB.get(name)?.foto);
 const optRef = o => o && o.ref && MEMB.has(o.ref) ? o.ref : null;
 const optPhoto = o => o ? (imgSrc(o.img) || (optRef(o) ? memberPhoto(optRef(o)) : "")) : "";
+// todas as mídias de uma opção: a principal (foto ou vídeo) + o "dump" (o.mais, até 10 extras)
+const DUMP_MAX = 10;
+const optMedia = o => !o ? [] : [...(o.img || o.vid ? [{ img: o.img, vid: o.vid, vtipo: o.vtipo }] : []), ...(Array.isArray(o.mais) ? o.mais.filter(m => m && (m.img || m.vid)) : [])];
 const optFace = o => optRef(o) ? memberPhoto(optRef(o)) : "";           // foto do membro (rosto)
 function avatar(name, cls = "av") {
   const src = memberPhoto(name);
@@ -1782,8 +1798,8 @@ function renderQuestion(q) {
         const ref = optRef(o);
         const body = `${!o.img && ref ? avatar(ref) : ""}<span class="lbl">${esc(o.l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</span><span class="check">${ICON.check}</span>`;
         if (o.img || o.vid) return `<div class="opt-wrap">
-            <button type="button" class="opt pic" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}><span class="thumb">${o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy">` : `<span class="thumb-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${o.vid ? `<span class="thumb-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}</span>${body}</button>
-            <button type="button" class="zoom" data-zoom="${q.id}" data-i="${i}" aria-label="${o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(o.l)}">${o.vid ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button></div>`;
+            <button type="button" class="opt pic" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}><span class="thumb">${o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy">` : `<span class="thumb-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${o.vid ? `<span class="thumb-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}${optMedia(o).length > 1 ? `<span class="thumb-dump" aria-hidden="true">${ICON.dump} ${optMedia(o).length}</span>` : ""}</span>${body}</button>
+            <button type="button" class="zoom" data-zoom="${q.id}" data-i="${i}" aria-label="${optMedia(o).length > 1 ? `Ver as ${optMedia(o).length} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(o.l)}">${o.vid && optMedia(o).length < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button></div>`;
         return `<button type="button" class="opt ${ref ? "member" : ""}" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}>${body}</button>`;
       }).join("") + `</div>`;
   } else if (q.tipo === "scale") {
@@ -2004,7 +2020,10 @@ function loadPubMedia(ref) {
 }
 function openLightbox(q, i) {
   closeLightbox();
-  const items = q.o.map((o, idx) => ({ ...o, idx })).filter(o => o.img || o.vid);
+  const items = [];
+  q.o.forEach((o, idx) => { const ms = optMedia(o); ms.forEach((m, k) => items.push({ ...m, l: o.l, idx, k, of: ms.length, opt: o })); });
+  const nOpts = new Set(items.map(x => x.idx)).size;
+  const optN = idx => [...new Set(items.map(x => x.idx))].indexOf(idx) + 1;
   let pos = Math.max(0, items.findIndex(o => o.idx === i));
   const el = document.createElement("div");
   el.className = "lb"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", q.t);
@@ -2016,7 +2035,7 @@ function openLightbox(q, i) {
     el.innerHTML = `<button class="btn sm x" data-x aria-label="Fechar">Fechar ✕</button>
       ${items.length > 1 ? `<button class="btn nav prev" data-p aria-label="Foto anterior">‹</button><button class="btn nav next" data-n aria-label="Próxima foto">›</button>` : ""}
       ${o.vid ? `<div class="lb-media"><p class="muted">Carregando ${o.vtipo === "audio" ? "áudio" : "vídeo"}…</p></div>` : `<img alt="${esc(o.l)}" src="${esc(imgSrc(o.img))}">`}
-      <div class="cap">${esc(o.l)}<div class="muted" style="font-size:13px;margin-top:4px">${pos + 1} de ${items.length} · ${esc(q.t)}</div></div>
+      <div class="cap">${esc(o.l)}${o.of > 1 ? `<div class="lb-dots" aria-label="Mídia ${o.k + 1} de ${o.of}">${Array.from({ length: o.of }, (_, d) => `<span class="${d === o.k ? "on" : ""}"></span>`).join("")}</div>` : ""}<div class="muted" style="font-size:13px;margin-top:4px">${o.of > 1 ? `Mídia ${o.k + 1} de ${o.of} · ` : ""}Opção ${optN(o.idx)} de ${nOpts} · ${esc(q.t)}</div></div>
       ${canVote ? `<div class="row"><button class="btn ${chosen ? "" : "pink"}" data-vote>${chosen ? "Seu voto" : "Votar nesta"}</button></div>` : ""}`;
     if (o.vid) loadPubMedia(o.vid).then(url => { const box = $(".lb-media", el); if (!box || items[pos] !== o) return; box.innerHTML = o.vtipo === "audio" ? `<div class="rp-audbox"><span class="rp-ic">🎧</span><audio src="${url}" controls autoplay></audio></div>` : `<video src="${url}" controls autoplay playsinline></video>`; }).catch(() => { const box = $(".lb-media", el); if (box) box.innerHTML = `<p class="muted">Não consegui carregar a mídia.</p>`; });
     const img = $("img", el);
@@ -3235,9 +3254,11 @@ function edOptions(W, si, qi) {
           <input class="field sm" data-bind="${p}.o.${oi}.tag" value="${esc(o.tag || "")}" maxlength="30" placeholder="Detalhe (ex.: CE)" aria-label="Detalhe">
           <select class="field sm" data-bind="${p}.o.${oi}.ref" data-rerender="1" aria-label="Membro ligado"><option value="">Sem membro ligado</option>${W.membros.map(m => `<option ${o.ref === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>
         </div>
+        ${(o.mais || []).length ? `<div class="ed-dump" aria-label="Dump da opção"><span class="muted" style="font-size:12px">Dump (${o.mais.length}/${DUMP_MAX}):</span>${o.mais.map((m, mi) => `<span class="ed-dump-i">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi}" aria-label="Tirar esta mídia do dump">✕</button></span>`).join("")}</div>` : ""}
       </div>
       <span class="row ed-opt-actions">
         <label class="btn sm ghost filebtn">${o.img ? "Trocar foto" : "Foto"}<input type="file" accept="image/*" data-upload="${p}.o.${oi}.img" hidden></label>
+        ${o.img || o.vid ? `<label class="btn sm ghost filebtn">+ Dump<input type="file" accept="image/*" multiple data-mais="${p}.o.${oi}" hidden></label>` : ""}
         ${o.img ? `<button class="btn sm ghost" data-noimg="${p}.o.${oi}">Tirar foto</button>` : ""}
         ${arrowBtns("o", `${si}.${qi}`, oi, oi === 0 ? 0 : oi === os.length - 1 ? "last" : 1)}
         <button class="icon-btn" data-del-o="${si}.${qi}.${oi}" aria-label="Remover opção">✕</button>
@@ -3279,6 +3300,12 @@ function edClean(W) {
       if (q.premio === "" || q.premio == null || isNaN(q.premio)) delete q.premio;
       if (q.tipo === "single" || q.tipo === "pick") {
         q.o.forEach(o => { o.l = o.l.trim(); if (!o.tag) delete o.tag; if (!o.ref) delete o.ref; if (!o.img) delete o.img; });
+        q.o.forEach(o => {
+          if (!Array.isArray(o.mais)) { delete o.mais; return; }
+          o.mais = o.mais.filter(m => m && (m.img || m.vid)).slice(0, DUMP_MAX);
+          if (!o.img && !o.vid && o.mais.length) { const f = o.mais.shift(); if (f.img) o.img = f.img; if (f.vid) { o.vid = f.vid; o.vtipo = f.vtipo; } }
+          if (!o.mais.length) delete o.mais;
+        });
         if (q.alias) { Object.keys(q.alias).forEach(k => { if (!q.o.some(o => o.l === q.alias[k]) || q.o.some(o => o.l === k)) delete q.alias[k]; }); if (!Object.keys(q.alias).length) delete q.alias; }
       } else { delete q.o; delete q.ind; delete q.n; delete q.premio; delete q.premioTxt; delete q.alias; delete q.fotos; }
       if (q.tipo !== "pick") delete q.n;
@@ -3392,6 +3419,20 @@ function bindEditor(body) {
     [arr[i], arr[j]] = [arr[j], arr[i]]; markDirty(); rerender();
   }));
   // fotos
+  // dump: várias fotos extras na mesma opção
+  $$("[data-mais]").forEach(inp => inp.addEventListener("change", async () => {
+    const files = [...inp.files]; if (!files.length) return;
+    const o = getPath(W, inp.dataset.mais); o.mais = Array.isArray(o.mais) ? o.mais : [];
+    const room = DUMP_MAX - o.mais.length;
+    if (room <= 0) { toast(`Cada opção aceita até ${DUMP_MAX} mídias no dump.`); return; }
+    const lbl = inp.closest("label"); lbl.firstChild.textContent = "Enviando…";
+    let ok = 0;
+    for (const f of files.slice(0, room)) { try { o.mais.push({ img: await uploadImage(f) }); ok++; lbl.firstChild.textContent = `Enviando ${ok}…`; } catch {} }
+    if (!o.mais.length) delete o.mais;
+    markDirty(); rerender();
+    toast(ok ? `${pl(ok, "foto adicionada", "fotos adicionadas")} ao dump${files.length > room ? ` (limite de ${DUMP_MAX})` : ""}. Lembre de salvar.` : "Não consegui enviar as fotos.");
+  }));
+  $$("[data-nomais]").forEach(b => b.addEventListener("click", () => { const o = getPath(W, b.dataset.nomais); o.mais.splice(+b.dataset.mi, 1); if (!o.mais.length) delete o.mais; markDirty(); rerender(); }));
   $$("[data-upload]").forEach(inp => inp.addEventListener("change", async () => {
     const f = inp.files[0]; if (!f) return;
     const lbl = inp.closest("label"); const old = lbl.firstChild.textContent; lbl.firstChild.textContent = "Enviando…";
@@ -3749,7 +3790,7 @@ function rpOpen(it) {
 }
 
 // adiciona o conteúdo como opção de uma categoria do formulário (só o criador)
-async function rpUse(it, qid) {
+async function rpUse(it, qid, alvo) {
   if (ED.dirty) { toast("Salve ou descarte as alterações do editor antes."); return false; }
   const c = clone(CFG); let q = null;
   c.secoes.forEach(s => s.perguntas.forEach(x => { if (x.id === qid) q = x; }));
@@ -3775,7 +3816,14 @@ async function rpUse(it, qid) {
     opt.img = "up:" + r.data.id;
     if (!q.fotos) q.fotos = "shot";
   }
-  q.o.push(opt);
+  const dono = alvo ? q.o.find(o => o.l === alvo) : null;
+  if (dono) {
+    // vai para o dump da opção escolhida (se ela ainda não tiver mídia, vira a principal)
+    const m = { ...(opt.img ? { img: opt.img } : {}), ...(opt.vid ? { vid: opt.vid, vtipo: opt.vtipo } : {}) };
+    if (!m.img && !m.vid) { toast("Texto não vai para dump: escolha uma opção nova."); return false; }
+    if (!dono.img && !dono.vid) Object.assign(dono, m);
+    else { dono.mais = Array.isArray(dono.mais) ? dono.mais : []; if (dono.mais.length >= DUMP_MAX) { toast(`Essa opção já tem ${DUMP_MAX} mídias no dump.`); return false; } dono.mais.push(m); }
+  } else q.o.push(opt);
   const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c } });
   if (!r.ok) { toast("Não consegui salvar o formulário."); return false; }
   applyConfig(c); LS.set(K.cfg, c); ED.work = null;
@@ -3889,11 +3937,14 @@ function bindRepo(body, owner) {
     const guess = qs.find(q => q.t === it.cat);
     box.innerHTML = `<div class="rp-form2"><span class="muted" style="font-size:13px">Vira uma opção nova da categoria escolhida${it.tipo === "imagem" ? ", com a imagem" : it.tipo === "video" ? ", com o vídeo (quem vota consegue assistir)" : it.tipo === "audio" ? ", com o áudio (quem vota consegue ouvir)" : ""}. Dá para ajustar depois em Editar formulário.</span>
       <select class="field sm" data-v="q">${qs.map(q => `<option value="${esc(q.id)}" ${guess === q ? "selected" : ""}>${esc(q.t)}</option>`).join("")}</select>
+      ${it.tipo !== "texto" ? `<select class="field sm" data-v="alvo" aria-label="Onde entra"></select>` : ""}
       <span class="row"><button class="btn sm gold" data-ok>Adicionar ao formulário</button><button class="btn sm ghost" data-cancel>Cancelar</button></span></div>`;
+    const fillAlvo = () => { const sel = $('[data-v="alvo"]', box); if (!sel) return; const q = QMAP[$('[data-v="q"]', box).value]; sel.innerHTML = `<option value="">Como opção nova</option>` + (q ? q.o.map(o => `<option value="${esc(o.l)}">No dump de: ${esc(o.l.length > 60 ? o.l.slice(0, 57) + "…" : o.l)}${optMedia(o).length ? ` (${optMedia(o).length})` : ""}</option>`).join("") : ""); };
+    fillAlvo(); $('[data-v="q"]', box).addEventListener("change", fillAlvo);
     $("[data-cancel]", box).addEventListener("click", () => box.innerHTML = "");
     $("[data-ok]", box).addEventListener("click", async e => {
       e.target.disabled = true; e.target.textContent = "Adicionando…";
-      const t = await rpUse(it, $('[data-v="q"]', box).value).catch(() => false);
+      const t = await rpUse(it, $('[data-v="q"]', box).value, ($('[data-v="alvo"]', box) || {}).value || "").catch(() => false);
       if (t) { toast(`Adicionado em "${t}"`); RP.loaded = false; rerender(); } else { e.target.disabled = false; e.target.textContent = "Adicionar ao formulário"; }
     });
   }));
@@ -4147,6 +4198,9 @@ function drawSlide() {
   if (s.k === "cat" && C.phase === 2 && C.runners) later(showRunners, C.fx ? 1500 : 0);
   fitStage();
   pushLive();
+  // dump do vencedor: troca de foto a cada 2,6 s
+  const dump = $(".stage .w-dump");
+  if (dump) { const ims = $$(".w-img", dump); let j = 0; const rot = () => { if (!dump.isConnected) return; ims[j].classList.remove("on"); j = (j + 1) % ims.length; ims[j].classList.add("on"); later(rot, 2600); }; later(rot, 2600); }
 }
 // manda para a página "Ao vivo" só o que o telão já mostrou (nada em ensaio com a votação aberta ou com simulação)
 function pushLive() {
@@ -4211,7 +4265,9 @@ function catSlide(s) {
   if (q.tipo === "pick") { label = "O time escolhido"; name = wins.map(w => esc(w.l)).join(" · "); cls = "mid"; }
   else if (r.tie) { label = `Empate · ${pl(wins[0].n, "voto", "votos")} cada`; name = wins.map(w => esc(w.l)).join(" & "); cls = longest > 26 ? "long" : "mid"; }
   else { label = "E o prêmio vai para"; name = esc(wins[0].l); cls = longest > 60 ? "long xlong" : longest > 26 ? "long" : longest > 11 ? "mid" : ""; }
-  if (q.tipo === "single" && !r.tie && wins[0].o.img) media = `<img class="w-img" src="${esc(imgSrc(wins[0].o.img))}" alt="">`;
+  const dumpImgs = q.tipo === "single" && !r.tie ? optMedia(wins[0].o).map(m => m.img).filter(Boolean).slice(0, 12) : [];
+  if (dumpImgs.length > 1) media = `<div class="w-dump">${dumpImgs.map((k, j) => `<img class="w-img ${j ? "" : "on"}" src="${esc(imgSrc(k))}" alt="">`).join("")}<span class="w-dump-n">${ICON.dump} ${dumpImgs.length}</span></div>`;
+  else if (q.tipo === "single" && !r.tie && wins[0].o.img) media = `<img class="w-img" src="${esc(imgSrc(wins[0].o.img))}" alt="">`;
   else if (q.tipo === "single" && !r.tie && optFace(wins[0].o)) media = `<div class="w-face"><img src="${esc(optFace(wins[0].o))}" alt=""></div>`;
   else if (wins.some(w => optPhoto(w.o))) media = `<div class="w-faces ${wins.length > 4 ? "many" : ""}">${wins.map(w => optPhoto(w.o) ? `<img src="${esc(optPhoto(w.o))}" alt="">` : "").join("")}</div>`;
   const vt = q.tipo === "pick" || r.tie ? "" : `<span class="wv"><b class="num">${wins[0].n}</b> de ${pl(r.total, "voto", "votos")}</span><span class="wv-pct num">${pct(wins[0].n, r.total)}%</span>`;
@@ -4668,7 +4724,7 @@ async function renderNominees() {
       <div class="carpet-grid">${qs.map(q => `<article class="cp-card">
         <header><span class="cp-emoji" aria-hidden="true">${esc(catEmoji(q))}</span><div><h3>${esc(q.t)}</h3>
           <div class="chips">${prizeText(q) ? `<span class="chip">${esc(prizeText(q))}</span>` : ""}${q.tipo === "pick" ? `<span class="chip grey">Time de ${q.n}</span>` : ""}<span class="chip grey">${pl(q.o.length, "indicado", "indicados")}</span></div></div></header>
-        <ul class="cp-noms ${q.o.some(o => o.img) ? "pics" : ""}">${q.o.map(o => { const ph = optPhoto(o); return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}</span></li>`; }).join("")}</ul>
+        <ul class="cp-noms ${q.o.some(o => o.img) ? "pics" : ""}">${q.o.map(o => { const ph = optPhoto(o); return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}${optMedia(o).length > 1 ? ` <span class="tag">· ${optMedia(o).length} mídias</span>` : ""}</span></li>`; }).join("")}</ul>
       </article>`).join("")}</div>`).join("")}
     <footer class="footer"><span>LABUM${REG} ${esc(CFG.ano)}</span><a class="quiet" href="#">Voltar ao início</a></footer>
   </main>`;
