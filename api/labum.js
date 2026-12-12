@@ -66,20 +66,25 @@ function cleanVote(v, src) {
   return { e: EDITION, n, t: Number(v.t) || Date.now(), a, src };
 }
 
-// melhor × pior do mesmo jogo (membros como opções): o mesmo membro não pode estar nos dois
+// "Melhor X" × "Pior X" com opções em comum (membros, jogos, palavras…): a mesma escolha não pode estar nos dois
 const DEFAULT_PAIRS = [["melhor-ff", "pior-ff"], ["melhor-lol", "pior-lol"], ["melhor-cr", "pior-cr"]];
+const optIdent = o => norm(o.ref || o.l);
 function melhorPiorPairs(cfg) {
   if (!cfg || !Array.isArray(cfg.secoes)) return DEFAULT_PAIRS;
-  const ms = new Set((cfg.membros || []).map(m => norm(m.n)));
-  const qs = cfg.secoes.flatMap(x => x.perguntas || []);
-  const isMem = q => (q.tipo || "single") === "single" && Array.isArray(q.o) && q.o.length && q.o.every(o => o.ref || ms.has(norm(o.l)));
+  const qs = cfg.secoes.flatMap(x => x.perguntas || []).map(q => ({ ...q, o: (q.o || []).map(x => typeof x === "string" ? { l: x } : x) }));
+  const isOpt = q => (q.tipo || "single") === "single" && q.o.length >= 2;
   const key = (q, w) => { const m = new RegExp("^" + w + "\\s+(.+)$").exec(norm(q.t)); return m ? m[1] : null; };
   const out = [];
-  qs.filter(isMem).forEach(a => { const k = key(a, "melhor"); if (!k) return; const b = qs.find(x => x !== a && isMem(x) && key(x, "pior") === k); if (b) out.push([a.id, b.id, a, b]); });
+  qs.filter(isOpt).forEach(a => {
+    const k = key(a, "melhor"); if (!k) return;
+    const ids = new Set(a.o.map(optIdent));
+    const b = qs.find(x => x !== a && isOpt(x) && key(x, "pior") === k && x.o.some(o => ids.has(optIdent(o))));
+    if (b) out.push([a.id, b.id, a, b]);
+  });
   return out;
 }
 function pairClash(v, cfg) {
-  const ident = (q, val) => { if (!q) return norm(val); const o = q.o.find(x => x.l === val); return o ? norm(o.ref || o.l) : norm(val); };
+  const ident = (q, val) => { if (!q) return norm(val); const o = q.o.find(x => x.l === val); return o ? optIdent(o) : norm(val); };
   return melhorPiorPairs(cfg).some(([x, y, qa, qb]) => typeof v.a[x] === "string" && typeof v.a[y] === "string" && ident(qa, v.a[x]) === ident(qb, v.a[y]));
 }
 
@@ -91,6 +96,20 @@ function aliasOf(q, x) {
 }
 const cfgQuestions = cfg => (cfg && Array.isArray(cfg.secoes) ? cfg.secoes : []).flatMap(s => s.perguntas || [])
   .map(q => ({ ...q, tipo: q.tipo || "single", o: (q.o || []).map(x => typeof x === "string" ? { l: x } : x) }));
+// dados do mata-mata de cada votante (vice e vitórias por opção): servem de critério de desempate
+function cleanMM(raw, cfg, a) {
+  const out = {}; if (!raw || typeof raw !== "object") return out;
+  for (const q of cfgQuestions(cfg)) {
+    const x = raw[q.id]; if (!q.mm || q.tipo !== "single" || !x || typeof x !== "object" || typeof a[q.id] !== "string") continue;
+    const has = l => q.o.some(o => o.l === l);
+    const v = aliasOf(q, x.v);
+    const w = {}; let sum = 0, ok = true;
+    for (const [k, n] of Object.entries(x.w || {}).slice(0, 64)) { const l = aliasOf(q, k); if (!has(l) || !Number.isInteger(n) || n < 1 || n > 8) { ok = false; break; } w[l] = (w[l] || 0) + n; sum += n; }
+    if (!ok || sum > q.o.length - 1 || !(w[a[q.id]] >= Math.max(0, ...Object.values(w)))) continue;
+    out[q.id] = { ...(typeof v === "string" && has(v) && v !== a[q.id] ? { v } : {}), w };
+  }
+  return out;
+}
 // confere a cédula contra o formulário salvo: categoria existe, opção existe, quantidade certa, obrigatórias respondidas
 function checkBallot(raw, cfg) {
   const a = {}, bad = [];
@@ -269,6 +288,7 @@ module.exports = async (req, res) => {
         const chk = checkBallot(v.a, cfg);
         if (chk.bad.length) return send(400, { error: "respostas_invalidas", qids: chk.bad.slice(0, 60) });
         v.a = chk.a;
+        const mm = cleanMM(body.vote && body.vote.mm, cfg, v.a); if (Object.keys(mm).length) v.mm = mm;
       }
       if (pairClash(v, cfg)) return send(400, { error: "melhor_pior_igual" });
       const devTok = String(body.device || "");
@@ -316,7 +336,7 @@ module.exports = async (req, res) => {
       }
       // admin convidado: a apuração só é liberada depois que a votação encerra (a surpresa fica para a cerimônia)
       if (!stateOf(st).closed) return send(200, { role: s.role, name: s.name, ...pubSettings(st), locked: true, count: votes.length, votes: [] });
-      const anon = votes.map(v => [sha(EDITION + v.key), v.a]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => ({ a: x[1] }));
+      const anon = votes.map(v => [sha(EDITION + v.key), v.a, v.mm]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => ({ a: x[1], ...(x[2] ? { mm: x[2] } : {}) }));
       return send(200, { role: s.role, name: s.name, ...pubSettings(st), votes: anon });
     }
 
