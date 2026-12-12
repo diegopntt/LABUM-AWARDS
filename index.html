@@ -1050,6 +1050,18 @@ button.ffp:hover .ffig{transform:translateY(-4px)}
   .mm-card.win{transform:scale(1.02)}
 }
 @media (prefers-reduced-motion:reduce){.mm-card,.mm-prog i{transition:none}.mm-card.win,.mm-card.lose{transform:none}}
+
+/* tapete vermelho: mídias abrem em tela cheia */
+.cp-noms li.cp-media{padding:0;overflow:hidden}
+.cp-open{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px 6px 6px;cursor:zoom-in}
+.cp-open:hover{background:#1c171f}
+.cp-open:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.cp-th{position:relative;flex:none;width:84px;height:63px;border-radius:9px;overflow:hidden;background:#0f0e10;display:block}
+.cp-th img.shot{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
+.cp-ic{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+.cp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:11px;padding-left:2px}
+.cp-zoom{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(9,8,10,.8);color:#fff}
+.cp-zoom svg{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -2227,7 +2239,7 @@ function openLightbox(q, i, opts = {}) {
       ${opts.pick ? `<div class="row"><button class="btn pink" data-mmpick>Escolher esta no duelo</button></div>` : ""}`;
     if (o.vid) loadPubMedia(o.vid).then(url => { const box = $(".lb-media", el); if (!box || items[pos] !== o) return; box.innerHTML = o.vtipo === "audio" ? `<div class="rp-audbox"><span class="rp-ic">🎧</span><audio src="${url}" controls autoplay></audio></div>` : `<video src="${url}" controls autoplay playsinline></video>`; }).catch(() => { const box = $(".lb-media", el); if (box) box.innerHTML = `<p class="muted">Não consegui carregar a mídia.</p>`; });
     const img = $("img", el);
-    const fit = () => { const nw = img.naturalWidth || 300, nh = img.naturalHeight || 300; const s = Math.min(innerWidth * .9 / nw, innerHeight * .66 / nh, 3.2); img.style.width = Math.round(nw * s) + "px"; img.style.height = Math.round(nh * s) + "px"; };
+    const fit = () => { const nw = img.naturalWidth || 300, nh = img.naturalHeight || 300; const s = Math.min(innerWidth * .94 / nw, innerHeight * .72 / nh, 3.2); img.style.width = Math.round(nw * s) + "px"; img.style.height = Math.round(nh * s) + "px"; };
     if (img && !o.vid) img.complete ? fit() : img.addEventListener("load", fit);
     $("[data-x]", el).addEventListener("click", closeLightbox);
     $("[data-p]", el)?.addEventListener("click", () => { pos = (pos - 1 + items.length) % items.length; draw(); });
@@ -2237,6 +2249,13 @@ function openLightbox(q, i, opts = {}) {
     $("[data-x]", el).focus();
   };
   el.addEventListener("click", e => { if (e.target === el) closeLightbox(); });
+  // deslizar para o lado troca de mídia (celular)
+  let tx = null, ty = 0;
+  el.addEventListener("touchstart", e => { if (e.touches.length === 1 && !e.target.closest("video,audio")) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } else tx = null; }, { passive: true });
+  el.addEventListener("touchend", e => {
+    if (tx == null || items.length < 2) return; const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { pos = (pos + (dx < 0 ? 1 : -1) + items.length) % items.length; draw(); }
+  });
   const key = e => {
     if (e.key === "Escape") closeLightbox();
     else if (e.key === "ArrowRight" && items.length > 1) { pos = (pos + 1) % items.length; draw(); }
@@ -4975,11 +4994,15 @@ async function renderNominees() {
       <div class="carpet-grid">${qs.map(q => `<article class="cp-card">
         <header><span class="cp-emoji" aria-hidden="true">${esc(catEmoji(q))}</span><div><h3>${esc(q.t)}</h3>
           <div class="chips">${prizeText(q) ? `<span class="chip">${esc(prizeText(q))}</span>` : ""}${q.tipo === "pick" ? `<span class="chip grey">Time de ${q.n}</span>` : ""}<span class="chip grey">${pl(q.o.length, "indicado", "indicados")}</span></div></div></header>
-        <ul class="cp-noms ${q.o.some(o => o.img) ? "pics" : ""}">${q.o.map(o => { const ph = optPhoto(o); return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}${optMedia(o).length > 1 ? ` <span class="tag">· ${optMedia(o).length} mídias</span>` : ""}</span></li>`; }).join("")}</ul>
+        <ul class="cp-noms ${q.o.some(o => o.img || o.vid) ? "pics" : ""}">${q.o.map((o, oi) => { const ph = optPhoto(o), nm = optMedia(o).length;
+          const txt = `<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}${nm > 1 ? ` <span class="tag">· ${nm} mídias</span>` : ""}</span>`;
+          if (nm) return `<li class="cp-media"><button type="button" class="cp-open" data-cpq="${esc(q.id)}" data-i="${oi}" aria-label="Ver em tela cheia: ${esc(o.l)}"><span class="cp-th">${o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy" class="shot">` : `<span class="cp-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${o.vid ? `<span class="cp-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}<span class="cp-zoom" aria-hidden="true">${ICON.zoom}</span></span>${txt}</button></li>`;
+          return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}${txt}</li>`; }).join("")}</ul>
       </article>`).join("")}</div>`).join("")}
     <footer class="footer"><span>LABUM${REG} ${esc(CFG.ano)}</span><a class="quiet" href="#">Voltar ao início</a></footer>
   </main>`;
   $$("[data-sec]").forEach(b => b.addEventListener("click", () => scrollToEl($("#cp-" + b.dataset.sec))));
+  $$("[data-cpq]").forEach(b => b.addEventListener("click", () => { const q = QMAP[b.dataset.cpq]; if (q) openLightbox(q, +b.dataset.i); }));
 }
 
 /* =====================================================================
