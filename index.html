@@ -1161,6 +1161,25 @@ body.ovl-open{overflow:hidden}
   .mm-card:not(.has-media) .mm-lbl{align-self:end;padding:10px 10px 0}
   .mm-card:not(.has-media) .mm-go{justify-self:start;align-self:start}
 }
+
+/* grades simétricas: colunas escolhidas pelo número de opções e última linha centralizada */
+.opts[data-cols]{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.opts[data-cols] > *{flex:0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols));min-width:0;width:auto}
+.opts[data-cols] > .opt-wrap > .opt{height:100%}
+@media (max-width:600px){ .opts[data-cols] > *{flex-basis:calc((100% - (var(--cols-m) - 1) * 8px) / var(--cols-m))} }
+@media (max-width:600px){
+  .opts.wide .opt.pic{flex-direction:row;align-items:stretch}
+  .opts.wide .opt.pic .thumb{width:40%;aspect-ratio:4/3;flex:none;align-self:center}
+  .opts.wide .opt.pic .lbl{padding:10px 30px 10px 12px;align-self:center}
+  .opts.wide .opt.pic .check{top:50%;bottom:auto;transform:translateY(-50%)}
+}
+.carpet-grid{grid-template-columns:1fr}
+.cp-noms[data-cols]{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cp-noms[data-cols] > li{flex:0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols));min-width:0;box-sizing:border-box;border-radius:12px}
+.cp-noms[data-cols]:not(.pics) > li{justify-content:flex-start;min-height:44px}
+@media (max-width:600px){ .cp-noms[data-cols] > li{flex-basis:calc((100% - (var(--cols-m) - 1) * 8px) / var(--cols-m))} }
+.cp-noms.pics[data-cols]{flex-direction:row}
+.cp-noms.pics[data-cols] li{width:auto}
 </style>
 </head>
 <body>
@@ -1455,6 +1474,13 @@ function applyConfig(cfg) {
   OBRIG = PERGUNTAS.filter(q => !q.opcional);
   STEPS = [{ id: "id", nome: "Você" }, ...SECOES.map(s => ({ id: s.id, nome: s.nome })), { id: "revisao", nome: "Revisão" }];
   document.title = `LABUM Awards ${CFG.ano}`;
+}
+// número de colunas que deixa a grade simétrica: a última linha a mais cheia possível (e ela fica centralizada)
+function balCols(n, choices) {
+  const mx = Math.max(...choices); if (n <= mx) return Math.max(1, n === mx - 1 && choices.includes(n) ? n : n <= 2 ? n : (choices.includes(n) ? n : choices.filter(c => n % c === 0).pop() || n));
+  let best = choices[0], bf = -1;
+  choices.forEach(c => { const f = n % c === 0 ? 1 : (n % c) / c; if (f > bf || (f === bf && c > best)) { bf = f; best = c; } });
+  return best;
 }
 const hasOpts = q => q.tipo === "single" || q.tipo === "pick";
 // opção renomeada no editor: o voto antigo passa a valer para o nome novo
@@ -2044,7 +2070,11 @@ function renderQuestion(q) {
     const cls = (pics ? "pics " + (q.fotos || "shot") : members ? "mem" : long ? "long" : "") + (q.links && q.o.some(o => o.link) && !pics ? " linked" : "");
     if (mmOn(q)) inner = `<div class="mm" id="mm-${q.id}" aria-live="polite">${mmHTML(q)}</div>`;
     else inner = (q.tipo === "pick" ? `<div class="pick-count" id="pc-${q.id}" aria-live="polite">${sel.length} de ${q.n} escolhidos</div>` : "") +
-      `<div class="opts ${cls}" role="${q.tipo === "pick" ? "group" : "radiogroup"}" aria-labelledby="t-${q.id}">` +
+      (() => { const n = q.o.length, wide = pics && (q.fotos || "shot") !== "portrait" && q.o.some(o => o.l.length > 40);
+        const linked = /linked/.test(cls);
+        const c = linked ? 1 : pics ? balCols(n, (q.fotos === "portrait") ? [3, 4] : [2, 3]) : members ? balCols(n, [3, 4]) : long ? balCols(n, [1, 2]) : balCols(n, [2, 3, 4]);
+        const cm = linked || wide || long ? 1 : 2;
+        return `<div class="opts ${cls}${wide ? " wide" : ""}" data-cols style="--cols:${c};--cols-m:${cm}" role="${q.tipo === "pick" ? "group" : "radiogroup"}" aria-labelledby="t-${q.id}">`; })() +
       q.o.map((o, i) => {
         const on = sel.includes(o.l);
         const ref = optRef(o);
@@ -5800,7 +5830,7 @@ async function renderNominees() {
       <div class="carpet-grid">${qs.map(q => `<article class="cp-card">
         <header><span class="cp-emoji" aria-hidden="true">${esc(catEmoji(q))}</span><div><h3>${esc(q.t)}</h3>
           <div class="chips">${prizeText(q) ? `<span class="chip">${esc(prizeText(q))}</span>` : ""}${q.tipo === "pick" ? `<span class="chip grey">Time de ${q.n}</span>` : ""}<span class="chip grey">${pl(q.o.length, "indicado", "indicados")}</span></div></div></header>
-        <ul class="cp-noms ${q.o.some(o => o.img || o.vid) ? "pics" : ""}">${q.o.map((o, oi) => { const ph = optPhoto(o), nm = optMedia(o).length;
+        <ul class="cp-noms ${q.o.some(o => o.img || o.vid) ? "pics" : ""}" data-cols style="--cols:${(() => { const n = q.o.length; if (q.o.some(o => optLink(q, o))) return balCols(n, [1, 2]); if (q.o.some(o => o.img || o.vid)) return balCols(n, [2, 3]); return balCols(n, q.o.some(o => o.l.length > 24) ? [2, 3] : [3, 4]); })()};--cols-m:${q.o.some(o => o.img || o.vid || optLink(q, o) || o.l.length > 24) ? 1 : 2}">${q.o.map((o, oi) => { const ph = optPhoto(o), nm = optMedia(o).length;
           const txt = `<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}${nm > 1 ? ` <span class="tag">· ${nm} mídias</span>` : ""}</span>`;
           const lk = linkA(optLink(q, o), "opt-link cp-link");
           if (lk) return `<li class="cp-haslink">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}<span class="cp-lt">${txt}${lk}</span></li>`;
