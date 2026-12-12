@@ -992,6 +992,64 @@ button.ffp:hover .ffig{transform:translateY(-4px)}
 .ed-dump-i{position:relative;width:46px;height:46px;border-radius:8px;overflow:hidden;background:#141016;border:1px solid var(--line);display:grid;place-items:center}
 .ed-dump-i img{width:100%;height:100%;object-fit:cover}
 .ed-dump-x{position:absolute;top:1px;right:1px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:11px;cursor:pointer;line-height:1}
+
+/* mata-mata */
+.chip.pink{background:rgba(255,61,141,.14);color:var(--pink-soft);border-color:rgba(255,61,141,.35)}
+.mm{margin-top:4px}
+.mm-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--pink-soft);background:rgba(255,61,141,.12);border:1px solid rgba(255,61,141,.3);padding:4px 10px;border-radius:999px}
+.mm-badge.gold{color:var(--gold-soft);background:rgba(232,185,76,.12);border-color:rgba(232,185,76,.35)}
+.mm-intro{display:grid;gap:12px;justify-items:start}
+.mm-intro p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.mm-strip{display:flex;flex-wrap:wrap;gap:6px}
+.mm-mini{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0f0e10;cursor:zoom-in;width:54px;height:42px}
+.mm-mini:hover{border-color:var(--pink)}
+.mm-media{position:relative;display:block;background:#0f0e10;aspect-ratio:4/3;overflow:hidden}
+.mm-media.portrait{aspect-ratio:1/1}
+.mm-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.mm-media.portrait img{object-fit:cover}
+.mm-media.mini{width:100%;height:100%;aspect-ratio:auto}
+.mm-media.mini img{object-fit:cover}
+.mm-media.mini .thumb-ic{font-size:18px}.mm-media.mini .thumb-play,.mm-media.mini .thumb-dump{display:none}
+.mm-letter{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:42px;color:var(--gold)}
+.mm-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mm-round{font-family:var(--display);font-size:22px;letter-spacing:.02em;color:var(--gold)}
+.mm-prog{height:4px;background:var(--panel-2);border-radius:4px;overflow:hidden;margin:8px 0 12px}
+.mm-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .35s}
+.mm-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.mm-vs{align-self:center;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:16px;color:var(--ink);background:var(--gold);box-shadow:0 0 0 4px var(--panel)}
+.mm-card{position:relative;min-width:0;transition:transform .3s,opacity .3s,filter .3s}
+.mm-pick{all:unset;box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;background:var(--panel-2);border:2px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.mm-pick:hover{border-color:var(--pink)}
+.mm-pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mm-pick:active{transform:scale(.98)}
+.mm-lbl{padding:10px 12px 4px;font-weight:600;font-size:14.5px;line-height:1.35;flex:1;overflow-wrap:anywhere}
+.mm-lbl .tag{margin-left:6px}
+.mm-go{margin:6px 12px 12px;align-self:flex-start;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--pink-soft)}
+.mm-card.win .mm-pick{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,185,76,.35)}
+.mm-card.win{transform:scale(1.03)}
+.mm-card.win .mm-go{color:var(--gold)}
+.mm-card.lose{opacity:.25;filter:grayscale(1);transform:scale(.96)}
+.mm-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13.5px}
+.mm-duel.enter,.mm-champ.enter{animation:mmIn .32s ease-out}
+@keyframes mmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mm-champ{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:center}
+.mm-card.champ{border:2px solid var(--gold);border-radius:var(--r);overflow:hidden;box-shadow:0 0 28px rgba(232,185,76,.25)}
+.mm-champ-txt{display:grid;gap:6px;justify-items:start}
+.mm-champ-l{font-size:17px;line-height:1.35}
+.mm-beat{font-size:13px;color:var(--muted);line-height:1.45}
+@media (max-width:560px){
+  .mm-duel{grid-template-columns:1fr;gap:0}
+  .mm-vs{justify-self:center;margin:-10px 0;position:relative;z-index:3;width:36px;height:36px;font-size:14px}
+  .mm-pick{flex-direction:row;align-items:stretch}
+  .mm-pick .mm-media{width:42%;flex:none;aspect-ratio:4/3}
+  .mm-pick .mm-media.portrait{width:34%;aspect-ratio:1/1}
+  .mm-lbl{padding:10px 10px 0;align-self:center}
+  .mm-go{display:none}
+  .mm-card .zoom{left:6px;top:6px;width:30px;height:30px}
+  .mm-champ{grid-template-columns:1fr}
+  .mm-card.win{transform:scale(1.02)}
+}
+@media (prefers-reduced-motion:reduce){.mm-card,.mm-prog i{transition:none}.mm-card.win,.mm-card.lose{transform:none}}
 </style>
 </head>
 <body>
@@ -1065,7 +1123,7 @@ function defaultConfig() {
         perguntas: [
           { id: "personalidade", t: "Personalidade do ano", fotos: "portrait", nota: "Será avisado no direct que ganhou a categoria no LABUM Awards.",
             o: imgs("pers", ["Alexandre de Moraes", "Everton Miranda", "Felca", "Hytalo Santos", "Memphis Depay", "Neymar Jr.", "Samir Xaud", "Virginia Fonseca"]) },
-          { id: "momento", t: "Melhor momento LABUM", premio: 0.35, fotos: "shot", alias: { "Diegop e Micael fazendo GF (supostamente)": "Diego e Micael fazendo GF (supostamente)" }, o: imgs("momento", [
+          { id: "momento", t: "Melhor momento LABUM", premio: 0.35, fotos: "shot", mm: true, alias: { "Diegop e Micael fazendo GF (supostamente)": "Diego e Micael fazendo GF (supostamente)" }, o: imgs("momento", [
             "Biel destruindo seus companheiros no final de safe do diário",
             "Biel matando o fraco Wanheda na rank",
             "Diego e Micael fazendo GF (supostamente)",
@@ -1434,7 +1492,7 @@ async function refreshStatus() {
   const r = await api("status");
   if (!(r.ok && r.data && r.data.configured)) return false;
   API.on = true; applyVoteState(r.data); API.ownerReady = !!r.data.ownerReady; API.count = r.data.count; API.published = !!r.data.published; API.live = r.data.live || null;
-  API.votedCodes = new Set(Array.isArray(r.data.voted) ? r.data.voted : []);
+  API.votedCodes = new Set(Array.isArray(r.data.voted) ? r.data.voted : []); API.cfgBaseAt = r.data.cfgBaseAt || null;
   const cfg = r.data.config;
   if (cfg && Array.isArray(cfg.secoes)) { if (JSON.stringify(cfg) !== JSON.stringify(CFG)) { applyConfig(cfg); LS.set(K.cfg, cfg); } }
   else if (CFG !== DEFAULT_CFG) { applyConfig(DEFAULT_CFG); LS.del(K.cfg); }
@@ -1534,6 +1592,7 @@ applyConfig((() => { const c = LS.get(K.cfg); return c && Array.isArray(c.secoes
 
 let V = Object.assign({ name: "", other: false, a: {}, step: 0 }, LS.get(K.draft) || {});
 if (typeof V.a !== "object" || !V.a) V.a = {};
+if (typeof V.mm !== "object" || !V.mm) V.mm = {};
 if (V.name && !MEMBROS.includes(V.name)) { V.name = ""; V.other = false; }
 if (V.name && V.name !== (typeof INVITE !== "undefined" && INVITE.name)) V.name = "";
 const saveDraft = () => LS.set(K.draft, V);
@@ -1780,6 +1839,7 @@ function renderQuestion(q) {
   const v = V.a[q.id];
   const chips = [];
   if (prizeText(q)) chips.push(`<span class="chip">${esc(prizeText(q))}</span>`);
+  if (mmOn(q)) chips.push(`<span class="chip pink">Mata-mata</span>`);
   if (q.ind) chips.push(`<span class="chip grey">Conta pro ranking</span>`);
   if (q.opcional) chips.push(`<span class="chip grey">Opcional</span>`);
   let inner = "";
@@ -1791,7 +1851,8 @@ function renderQuestion(q) {
     const full = q.tipo === "pick" && sel.length >= q.n;
     const role = q.tipo === "pick" ? "checkbox" : "radio";
     const cls = pics ? "pics " + (q.fotos || "shot") : members ? "mem" : long ? "long" : "";
-    inner = (q.tipo === "pick" ? `<div class="pick-count" id="pc-${q.id}" aria-live="polite">${sel.length} de ${q.n} escolhidos</div>` : "") +
+    if (mmOn(q)) inner = `<div class="mm" id="mm-${q.id}" aria-live="polite">${mmHTML(q)}</div>`;
+    else inner = (q.tipo === "pick" ? `<div class="pick-count" id="pc-${q.id}" aria-live="polite">${sel.length} de ${q.n} escolhidos</div>` : "") +
       `<div class="opts ${cls}" role="${q.tipo === "pick" ? "group" : "radiogroup"}" aria-labelledby="t-${q.id}">` +
       q.o.map((o, i) => {
         const on = sel.includes(o.l);
@@ -1818,7 +1879,7 @@ function renderQuestion(q) {
     </div></div>
     ${inner}
     ${PAIR[q.id] ? `<p class="pair-note hidden" id="pn-${q.id}" aria-live="polite"></p>` : ""}
-    <div class="q-err hidden" role="alert">${q.tipo === "pick" ? `Escolha exatamente ${q.n}.` : "Essa é obrigatória."}</div>
+    <div class="q-err hidden" role="alert">${q.tipo === "pick" ? `Escolha exatamente ${q.n}.` : mmOn(q) ? "Termine o mata-mata até sobrar o seu campeão." : "Essa é obrigatória."}</div>
   </section>`;
 }
 function answerText(q, a = V.a) {
@@ -1869,6 +1930,7 @@ function bindVote() {
   $("#inv-other")?.addEventListener("click", () => { forgetInvite(); V.name = ""; saveDraft(); renderVote(); });
   // perguntas
   $$(".opt[data-q]").forEach(b => b.addEventListener("click", () => choose(b)));
+  PERGUNTAS.filter(mmOn).forEach(q => { if ($("#mm-" + q.id)) mmBind(q); });
   Object.keys(PAIR).forEach(id => { if ($("#q-" + id)) pairUI(QMAP[id]); });
   $$(".zoom").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openLightbox(QMAP[b.dataset.zoom], +b.dataset.i); }));
   $$(".field[data-q]").forEach(f => f.addEventListener("input", () => { V.a[f.dataset.q] = f.value; saveDraft(); $("#q-" + f.dataset.q).classList.toggle("answered", !!f.value.trim()); updateMeta(); }));
@@ -1918,6 +1980,131 @@ function choose(btn) {
       else $(".navbar")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" });
     }, 260);
   }
+}
+/* ---- mata-mata: a categoria é votada em duelos de dois em dois até sobrar um campeão (q.mm) ----
+   O voto enviado continua sendo só o campeão, então apuração, ata e cerimônia não mudam. */
+const mmOn = q => !!q && !!q.mm && q.tipo === "single" && (q.o || []).length >= 3 && !PAIR[q.id];
+function mmState(q) {
+  const labels = q.o.map(o => o.l);
+  const st = V.mm[q.id];
+  const ok = st && Array.isArray(st.ord) && Array.isArray(st.picks) && st.ord.length === labels.length && new Set(st.ord).size === labels.length && st.ord.every(l => labels.includes(l));
+  if (!ok) { delete V.mm[q.id]; return null; }
+  return st;
+}
+function mmShuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const mmRoundName = (n, pre) => pre ? "Preliminar" : n === 2 ? "Final" : n === 4 ? "Semifinal" : n === 8 ? "Quartas de final" : n === 16 ? "Oitavas de final" : `Rodada de ${n}`;
+// monta a chave (sorteada por votante) e aplica as escolhas; devolve o duelo da vez ou o campeão
+function mmRun(st) {
+  const ord = st.ord, n = ord.length;
+  let S = 1; while (S < n) S *= 2;
+  const M = S / 2, k = n - M;                        // k duelos na preliminar; os outros passam direto, espalhados pela chave
+  const real = new Set(Array.from({ length: k }, (_, j) => Math.floor(j * M / k)));
+  let p = 0, round = [];
+  for (let i = 0; i < M; i++) round.push(real.has(i) ? [ord[p++], ord[p++]] : [ord[p++]]);
+  const total = n - 1, log = []; let done = 0, pi = 0, r = 0;
+  for (;;) {
+    const name = mmRoundName(round.length * 2, r === 0 && k < M);
+    const duels = round.filter(g => g.length === 2).length; let dn = 0; const win = [];
+    for (const g of round) {
+      if (g.length === 1) { win.push(g[0]); continue; }
+      dn++;
+      const w = st.picks[pi];
+      if (w === undefined || !g.includes(w)) { st.picks.length = pi; return { cur: g, name, dn, duels, done, total, log }; }
+      log.push({ a: g[0], b: g[1], w, name }); win.push(w); pi++; done++;
+    }
+    if (win.length === 1) { const f = log[log.length - 1]; return { champ: win[0], vice: f ? (f.w === f.a ? f.b : f.a) : null, done, total, log }; }
+    round = []; for (let i = 0; i < win.length; i += 2) round.push(win.slice(i, i + 2)); r++;
+  }
+}
+function mmMedia(q, o, cls = "") {
+  const ref = optRef(o), nm = optMedia(o).length;
+  const m = o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy">` : o.vid ? `<span class="thumb-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>` : ref ? `<img src="${esc(memberPhoto(ref))}" alt="" loading="lazy">` : `<span class="mm-letter">${esc((o.l.trim()[0] || "?").toUpperCase())}</span>`;
+  return `<span class="mm-media ${q.fotos === "portrait" || (!o.img && ref) ? "portrait" : ""} ${cls}">${m}${o.vid ? `<span class="thumb-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}${nm > 1 ? `<span class="thumb-dump" aria-hidden="true">${ICON.dump} ${nm}</span>` : ""}</span>`;
+}
+function mmCard(q, l, side) {
+  const i = q.o.findIndex(o => o.l === l), o = q.o[i], nm = optMedia(o).length;
+  return `<div class="mm-card" data-side="${side}">
+    <button type="button" class="mm-pick" data-mm="${esc(l)}">${mmMedia(q, o)}<span class="mm-lbl">${esc(l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</span><span class="mm-go">Escolher</span></button>
+    ${o.img || o.vid ? `<button type="button" class="zoom" data-mmzoom="${i}" aria-label="${nm > 1 ? `Ver as ${nm} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(l)}">${o.vid && nm < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button>` : ""}
+  </div>`;
+}
+function mmHTML(q) {
+  const st = mmState(q), v = V.a[q.id];
+  if (!st) {
+    if (v && q.o.some(o => o.l === v)) return mmChampHTML(q, v, null, null);
+    const n = q.o.length;
+    return `<div class="mm-intro">
+      <p>🥊 ${n} na disputa, ${n - 1} duelos. Em cada duelo, toque no melhor dos dois: quem perde sai, quem ganha segue até sobrar o seu campeão. A chave é sorteada para cada votante.</p>
+      <div class="mm-strip">${q.o.map((o, i) => `<button type="button" class="mm-mini" data-mmzoom="${i}" title="${esc(o.l)}" aria-label="Ver: ${esc(o.l)}">${mmMedia(q, o, "mini")}</button>`).join("")}</div>
+      <button type="button" class="btn pink" data-mmstart>Começar o mata-mata</button></div>`;
+  }
+  const R = mmRun(st);
+  if (R.champ) return mmChampHTML(q, R.champ, R.vice, R);
+  return `<div class="mm-head"><span class="mm-round">${esc(R.name)}</span><span class="muted">${R.duels > 1 ? `Duelo ${R.dn} de ${R.duels}` : "Duelo único"}</span></div>
+    <div class="mm-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${R.total}" aria-valuenow="${R.done}" aria-label="Duelos decididos"><i style="width:${(R.done / R.total * 100).toFixed(1)}%"></i></div>
+    <div class="mm-duel">${mmCard(q, R.cur[0], "a")}<div class="mm-vs" aria-hidden="true">VS</div>${mmCard(q, R.cur[1], "b")}</div>
+    <div class="mm-foot"><span class="muted">${R.done} de ${R.total} duelos</span><span class="row">${R.done ? `<button type="button" class="btn sm ghost" data-mmundo>↶ Desfazer</button>` : ""}<button type="button" class="btn sm ghost" data-mmreset>Recomeçar</button></span></div>`;
+}
+function mmChampHTML(q, l, vice, R) {
+  const o = q.o.find(x => x.l === l), i = q.o.indexOf(o);
+  const beat = R ? R.log.filter(d => d.w === l).map(d => d.a === l ? d.b : d.a) : [];
+  return `<div class="mm-champ">
+    <div class="mm-card champ">${mmMedia(q, o)}${o.img || o.vid ? `<button type="button" class="zoom" data-mmzoom="${i}" aria-label="Ver: ${esc(l)}">${ICON.zoom}</button>` : ""}</div>
+    <div class="mm-champ-txt"><div class="mm-badge gold">🏆 Seu campeão</div><b class="mm-champ-l">${esc(l)}</b>
+      ${vice ? `<span class="muted">Vice: ${esc(vice)}</span>` : ""}
+      ${beat.length ? `<span class="mm-beat">Eliminou: ${beat.map(esc).join(" · ")}</span>` : ""}
+      <span class="row"><button type="button" class="btn sm ghost" data-mmreset>Refazer o mata-mata</button></span></div>
+  </div>`;
+}
+let mmBusy = false;
+function mmDraw(q, enter) {
+  const box = $("#mm-" + q.id); if (!box) return;
+  box.innerHTML = mmHTML(q);
+  if (enter && !reduced()) { const d = $(".mm-duel, .mm-champ", box); d?.classList.add("enter"); }
+  mmBind(q);
+}
+function mmSync(q) {
+  saveDraft();
+  const card = $("#q-" + q.id); if (!card) return;
+  const ok = isAnswered(q);
+  card.classList.toggle("answered", ok);
+  if (ok) { card.classList.remove("err"); $(".q-err", card)?.classList.add("hidden"); }
+  updateMeta();
+}
+function mmStart(q) {
+  V.mm[q.id] = { ord: mmShuffle(q.o.map(o => o.l)), picks: [] };
+  delete V.a[q.id]; mmSync(q); mmDraw(q, true);
+  const card = $("#q-" + q.id); if (card) scrollToEl(card);
+}
+function mmPick(q, l) {
+  if (mmBusy) return;
+  const st = mmState(q); if (!st) return;
+  const R = mmRun(st); if (!R.cur || !R.cur.includes(l)) return;
+  const box = $("#mm-" + q.id);
+  mmBusy = true;
+  $$(".mm-card", box).forEach(c => c.classList.add($("[data-mm]", c)?.dataset.mm === l ? "win" : "lose"));
+  setTimeout(() => {
+    mmBusy = false;
+    st.picks.push(l);
+    const R2 = mmRun(st);
+    if (R2.champ) V.a[q.id] = R2.champ;
+    mmSync(q); mmDraw(q, true);
+    if (R2.champ) { if ($("#confetti")) confetti(1600); }
+    else $(".mm-pick", box)?.focus({ preventScroll: true });
+  }, reduced() ? 80 : 430);
+}
+function mmBind(q) {
+  const box = $("#mm-" + q.id); if (!box) return;
+  $("[data-mmstart]", box)?.addEventListener("click", () => mmStart(q));
+  $$("[data-mm]", box).forEach(b => b.addEventListener("click", () => mmPick(q, b.dataset.mm)));
+  $$("[data-mmzoom]", box).forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const st = mmState(q), R = st && mmRun(st);
+    if (R && R.cur) openLightbox(q, +b.dataset.mmzoom, { only: R.cur.map(l => q.o.findIndex(o => o.l === l)), pick: l => mmPick(q, l) });
+    else openLightbox(q, +b.dataset.mmzoom);
+  }));
+  $("[data-mmundo]", box)?.addEventListener("click", () => { const st = mmState(q); if (!st || mmBusy) return; st.picks.pop(); delete V.a[q.id]; mmSync(q); mmDraw(q); });
+  $("[data-mmreset]", box)?.addEventListener("click", () => mmStart(q));
 }
 // bloqueia, nesta categoria, o membro já escolhido na categoria oposta (melhor × pior do mesmo jogo)
 function pairUI(q) {
@@ -2018,10 +2205,10 @@ function loadPubMedia(ref) {
   p.catch(() => MEDIA_CACHE.delete(ref));
   MEDIA_CACHE.set(ref, p); return p;
 }
-function openLightbox(q, i) {
+function openLightbox(q, i, opts = {}) {
   closeLightbox();
   const items = [];
-  q.o.forEach((o, idx) => { const ms = optMedia(o); ms.forEach((m, k) => items.push({ ...m, l: o.l, idx, k, of: ms.length, opt: o })); });
+  q.o.forEach((o, idx) => { if (opts.only && !opts.only.includes(idx)) return; const ms = optMedia(o); ms.forEach((m, k) => items.push({ ...m, l: o.l, idx, k, of: ms.length, opt: o })); });
   const nOpts = new Set(items.map(x => x.idx)).size;
   const optN = idx => [...new Set(items.map(x => x.idx))].indexOf(idx) + 1;
   let pos = Math.max(0, items.findIndex(o => o.idx === i));
@@ -2031,12 +2218,13 @@ function openLightbox(q, i) {
   const draw = () => {
     const o = items[pos];
     const chosen = V.a[q.id] === o.l || (Array.isArray(V.a[q.id]) && V.a[q.id].includes(o.l));
-    const canVote = view === "votar" && q.tipo === "single";
+    const canVote = view === "votar" && q.tipo === "single" && !mmOn(q);
     el.innerHTML = `<button class="btn sm x" data-x aria-label="Fechar">Fechar ✕</button>
       ${items.length > 1 ? `<button class="btn nav prev" data-p aria-label="Foto anterior">‹</button><button class="btn nav next" data-n aria-label="Próxima foto">›</button>` : ""}
       ${o.vid ? `<div class="lb-media"><p class="muted">Carregando ${o.vtipo === "audio" ? "áudio" : "vídeo"}…</p></div>` : `<img alt="${esc(o.l)}" src="${esc(imgSrc(o.img))}">`}
       <div class="cap">${esc(o.l)}${o.of > 1 ? `<div class="lb-dots" aria-label="Mídia ${o.k + 1} de ${o.of}">${Array.from({ length: o.of }, (_, d) => `<span class="${d === o.k ? "on" : ""}"></span>`).join("")}</div>` : ""}<div class="muted" style="font-size:13px;margin-top:4px">${o.of > 1 ? `Mídia ${o.k + 1} de ${o.of} · ` : ""}Opção ${optN(o.idx)} de ${nOpts} · ${esc(q.t)}</div></div>
-      ${canVote ? `<div class="row"><button class="btn ${chosen ? "" : "pink"}" data-vote>${chosen ? "Seu voto" : "Votar nesta"}</button></div>` : ""}`;
+      ${canVote ? `<div class="row"><button class="btn ${chosen ? "" : "pink"}" data-vote>${chosen ? "Seu voto" : "Votar nesta"}</button></div>` : ""}
+      ${opts.pick ? `<div class="row"><button class="btn pink" data-mmpick>Escolher esta no duelo</button></div>` : ""}`;
     if (o.vid) loadPubMedia(o.vid).then(url => { const box = $(".lb-media", el); if (!box || items[pos] !== o) return; box.innerHTML = o.vtipo === "audio" ? `<div class="rp-audbox"><span class="rp-ic">🎧</span><audio src="${url}" controls autoplay></audio></div>` : `<video src="${url}" controls autoplay playsinline></video>`; }).catch(() => { const box = $(".lb-media", el); if (box) box.innerHTML = `<p class="muted">Não consegui carregar a mídia.</p>`; });
     const img = $("img", el);
     const fit = () => { const nw = img.naturalWidth || 300, nh = img.naturalHeight || 300; const s = Math.min(innerWidth * .9 / nw, innerHeight * .66 / nh, 3.2); img.style.width = Math.round(nw * s) + "px"; img.style.height = Math.round(nh * s) + "px"; };
@@ -2044,6 +2232,7 @@ function openLightbox(q, i) {
     $("[data-x]", el).addEventListener("click", closeLightbox);
     $("[data-p]", el)?.addEventListener("click", () => { pos = (pos - 1 + items.length) % items.length; draw(); });
     $("[data-n]", el)?.addEventListener("click", () => { pos = (pos + 1) % items.length; draw(); });
+    $("[data-mmpick]", el)?.addEventListener("click", () => { closeLightbox(); opts.pick(o.l); });
     $("[data-vote]", el)?.addEventListener("click", () => { const b = $(`#q-${q.id} .opt[data-v="${CSS.escape(o.l)}"]`); closeLightbox(); if (b && b.getAttribute("aria-checked") !== "true") choose(b); });
     $("[data-x]", el).focus();
   };
@@ -2499,7 +2688,21 @@ async function renderAdmin() {
   $("#adm-year").addEventListener("change", e => { A.year = e.target.value || null; refreshAdmin(); });
   $("#reload")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); await loadData(); RP.loaded = false; refreshAdmin(); e.target.disabled = false; toast("Atualizado"); });
   if (!A.loaded) { await loadData(); if (view !== "admin") return; }
+  if (owner) await migrate510();
   refreshAdmin(); startPoll();
+}
+// v5.10, uma vez só: o formulário já salvo pelo criador vira o "original" e o "Melhor momento" passa a ser mata-mata
+async function migrate510() {
+  const flag = EDITION_ID + ":mig510";
+  if (!API.on || LS.get(flag)) return;
+  if (!CFG.savedAt || API.cfgBaseAt) { LS.set(flag, 1); return; }
+  const c = clone(CFG); delete c.savedAt;
+  const q = c.secoes.flatMap(x => x.perguntas || []).find(x => x.id === "momento");
+  if (q && q.mm === undefined && (q.tipo || "single") === "single" && (q.o || []).length >= 3) q.mm = true;
+  const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, setBase: true } });
+  if (!r.ok) return;
+  API.cfgBaseAt = r.data.baseAt || Date.now(); LS.set(flag, 1); ED.work = null;
+  await refreshStatus();
 }
 
 function refreshAdmin() {
@@ -3155,7 +3358,10 @@ function renderEditor(body) {
     ${nVotes ? `<div class="note-strip" style="margin:0 0 12px">Já existem ${pl(nVotes, "voto", "votos")}. Renomear opções é seguro: os votos acompanham o nome novo. Apagar uma opção ou uma categoria faz os votos dela deixarem de contar. Os nomes dos membros ficam travados enquanto houver votos.</div>` : ""}
     <div class="ed-tabs" role="tablist">${tabs.map(([k, l]) => `<button class="chipbtn ${ED.view === k ? "on" : ""}" data-edview="${k}" role="tab" aria-selected="${ED.view === k}">${l}</button>`).join("")}</div>
     <div id="ed-body">${ED.view === "membros" ? edMembers(W) : ED.view === "geral" ? edGeneral(W) : edForm(W)}</div>
-    <div class="panel ed-reset"><h3>Voltar ao formulário original</h3><p class="muted">Desfaz todas as edições salvas e volta às categorias, opções e membros originais desta edição.</p><button class="btn sm" id="ed-reset">Restaurar original</button></div>`;
+    <div class="panel ed-reset"><h3>Formulário original</h3>
+      <p class="muted">${API.cfgBaseAt ? `O original é o formulário que você marcou em ${esc(fmtWhen(new Date(API.cfgBaseAt).toISOString()))}.` : "O original é o formulário que veio no código desta edição."} "Restaurar original" desfaz as edições salvas depois disso.</p>
+      <div class="row"><button class="btn sm" id="ed-setbase" ${ED.dirty || !CFG.savedAt ? "disabled" : ""}>Tornar o salvo o original</button><button class="btn sm" id="ed-reset">Restaurar original</button></div>
+      ${ED.dirty ? `<p class="muted" style="margin:8px 0 0">Salve as alterações antes de marcar como original.</p>` : ""}</div>`;
   bindEditor(body);
   window.scrollTo(0, y);
 }
@@ -3216,7 +3422,7 @@ function edQuestion(W, si, qi, nq) {
   const q = W.secoes[si].perguntas[qi]; const p = `secoes.${si}.perguntas.${qi}`;
   const tipo = q.tipo || "single"; const opt = tipo === "single" || tipo === "pick";
   const open = !!ED.open[q.id];
-  const summary = `${TIPOS.find(t => t[0] === tipo)[1]}${opt ? ` · ${(q.o || []).length} opções` : ""}${prizeText(q) ? ` · ${prizeText(q)}` : ""}${q.ind ? " · ranking" : ""}${q.opcional ? " · opcional" : ""}`;
+  const summary = `${TIPOS.find(t => t[0] === tipo)[1]}${opt ? ` · ${(q.o || []).length} opções` : ""}${prizeText(q) ? ` · ${prizeText(q)}` : ""}${q.mm ? " · mata-mata" : ""}${q.ind ? " · ranking" : ""}${q.opcional ? " · opcional" : ""}`;
   const pos = qi === 0 ? 0 : qi === nq - 1 ? "last" : 1;
   return `<li class="ed-q ${open ? "open" : ""}" id="edq-${esc(q.id)}">
     <div class="ed-q-head"><button class="ed-q-title" data-toggle-q="${esc(q.id)}" aria-expanded="${open}"><b>${esc(q.t || "Sem título")}</b><span class="muted">${esc(summary)}</span></button>
@@ -3235,6 +3441,7 @@ function edQuestion(W, si, qi, nq) {
       <div class="row ed-checks">
         <label class="switch"><input type="checkbox" data-bind="${p}.opcional" data-type="notbool" ${q.opcional ? "" : "checked"}> Obrigatória</label>
         ${opt ? `<label class="switch"><input type="checkbox" data-bind="${p}.ind" data-type="bool" ${q.ind ? "checked" : ""}> Conta pro ranking geral</label>` : ""}
+        ${tipo === "single" ? `<label class="switch" title="Os votantes escolhem em duelos de dois em dois até sobrar um"><input type="checkbox" data-bind="${p}.mm" data-type="bool" ${q.mm ? "checked" : ""} ${(q.o || []).length < 3 ? "disabled" : ""}> Votação em mata-mata</label>` : ""}
         ${tipo === "text" || tipo === "long" ? `<label class="switch"><input type="checkbox" data-bind="${p}.anon" data-type="bool" ${q.anon ? "checked" : ""}> Respostas anônimas</label>` : ""}
         ${opt && (q.o || []).some(o => o.img) ? `<label class="switch">Fotos: <select class="field sm" data-bind="${p}.fotos"><option value="shot" ${q.fotos !== "portrait" ? "selected" : ""}>Prints (imagem inteira)</option><option value="portrait" ${q.fotos === "portrait" ? "selected" : ""}>Rostos (recorte quadrado)</option></select></label>` : ""}
       </div>
@@ -3309,6 +3516,7 @@ function edClean(W) {
         if (q.alias) { Object.keys(q.alias).forEach(k => { if (!q.o.some(o => o.l === q.alias[k]) || q.o.some(o => o.l === k)) delete q.alias[k]; }); if (!Object.keys(q.alias).length) delete q.alias; }
       } else { delete q.o; delete q.ind; delete q.n; delete q.premio; delete q.premioTxt; delete q.alias; delete q.fotos; }
       if (q.tipo !== "pick") delete q.n;
+      if (q.tipo !== "single" || !q.mm || (q.o || []).length < 3) delete q.mm;
       if (!q.opcional) delete q.opcional;
     });
   });
@@ -3333,7 +3541,14 @@ function bindEditor(body) {
   armed($("#ed-reset"), "Confirmar: restaurar original", async () => {
     const r = await api("saveconfig", { method: "POST", auth: true, body: { reset: true } });
     if (!r.ok) return toast(r.data.error === "votacao_aberta" ? "Com a votação aberta não dá para restaurar o original (os votos são conferidos contra o formulário salvo)." : "Não consegui restaurar. Tente de novo.");
-    applyConfig(DEFAULT_CFG); LS.del(K.cfg); ED.work = clone(DEFAULT_CFG); ED.dirty = false; ED.errors = []; toast("Formulário original restaurado"); rerender();
+    const c = r.data.config && Array.isArray(r.data.config.secoes) ? r.data.config : null;
+    if (c) { applyConfig(c); LS.set(K.cfg, c); } else { applyConfig(DEFAULT_CFG); LS.del(K.cfg); }
+    ED.work = clone(CFG); ED.dirty = false; ED.errors = []; toast("Formulário original restaurado"); rerender();
+  });
+  armed($("#ed-setbase"), "Confirmar: este vira o original", async () => {
+    const r = await api("saveconfig", { method: "POST", auth: true, body: { setBase: true } });
+    if (!r.ok) return toast("Não consegui marcar. Tente de novo.");
+    API.cfgBaseAt = r.data.baseAt || null; toast("Pronto: o formulário salvo agora é o original"); rerender();
   });
   $$("[data-edview]").forEach(b => b.addEventListener("click", () => { ED.view = b.dataset.edview; rerender(); }));
   // campos ligados a caminhos
