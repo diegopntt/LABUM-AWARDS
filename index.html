@@ -1062,6 +1062,48 @@ button.ffp:hover .ffig{transform:translateY(-4px)}
 .cp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:11px;padding-left:2px}
 .cp-zoom{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(9,8,10,.8);color:#fff}
 .cp-zoom svg{width:12px;height:12px}
+
+/* links das opções */
+.opt-wrap.has-link{display:flex;flex-direction:column;gap:0}
+.opt-wrap.has-link > .opt{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.opt-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--gold-soft);text-decoration:none;overflow-wrap:anywhere}
+.opt-link:hover{text-decoration:underline}
+.opt-wrap.has-link > .opt-link{padding:8px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:#18151b}
+.opt-wrap > .opt.pic ~ .opt-link{position:relative;margin-top:-1px;padding:8px 12px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:#18151b;display:flex}
+.mm-card .mm-link{display:flex;padding:8px 12px;background:#18151b;border:2px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);margin-top:-6px;position:relative}
+.mm-champ-txt .opt-link{margin-top:2px}
+.cp-lt{display:flex;flex-direction:column;gap:3px}
+.cp-link{font-size:12.5px}
+.ed-link{margin-top:6px;width:100%}
+.mm-card:has(.mm-link){display:flex;flex-direction:column}
+.mm-card:has(.mm-link) .mm-pick{flex:1;height:auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
+
+/* busca de imagens e recorte */
+body.ovl-open{overflow:hidden}
+.ovl{position:fixed;inset:0;z-index:320;background:rgba(5,4,6,.88);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+.ovl.crop{z-index:330;align-items:center}
+.ovl-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(760px,100%);display:grid;gap:12px}
+.ovl.crop .ovl-box{width:auto;max-width:100%;justify-items:center}
+.ovl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.ovl-head b{font-size:17px}
+.imgs-form{display:flex;gap:8px}.imgs-form .field{flex:1;min-width:0}
+.imgs-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.imgs-status{margin:0;font-size:13.5px;min-height:1em}
+.imgs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.imgs-it{position:relative;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0f0e10;aspect-ratio:1/1;cursor:pointer}
+.imgs-it:hover,.imgs-it:focus-visible{border-color:var(--pink);outline:none}
+.imgs-it img{width:100%;height:100%;object-fit:cover;display:block}
+.imgs-it span{position:absolute;left:4px;bottom:4px;font-size:10.5px;background:rgba(0,0,0,.7);color:#fff;padding:1px 5px;border-radius:6px}
+.crop-ratios{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.crop-stage{border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px var(--gold);line-height:0;touch-action:none}
+.crop-stage canvas{cursor:grab;touch-action:none}
+.crop-stage canvas:active{cursor:grabbing}
+.crop-zoom{display:flex;align-items:center;gap:10px;font-size:13.5px;width:min(320px,100%)}.crop-zoom input{flex:1}
+.crop-hint{margin:0;font-size:13px;text-align:center}
+.crop-actions{justify-content:center}
+@media (max-width:560px){.imgs-grid{grid-template-columns:repeat(3,1fr)}.imgs-form{flex-wrap:nowrap}}
+.opts.linked{grid-template-columns:1fr !important}
+.opts.linked .opt-wrap.has-link > .opt-link{padding:9px 14px}
 </style>
 </head>
 <body>
@@ -1299,6 +1341,15 @@ const TE = new TextEncoder();
 const hasCrypto = () => !!(window.crypto && crypto.subtle);
 async function sha256hex(str) { const h = await crypto.subtle.digest("SHA-256", TE.encode(str)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 function randomHex(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, "0")).join(""); }
+// link de uma opção (site de projeto etc.): só http(s); sem protocolo vira https://
+function linkHref(u) {
+  u = String(u || "").trim(); if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes(".") ? x.href : ""; } catch { return ""; }
+}
+const linkShow = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, "") + (x.pathname === "/" ? "" : x.pathname)).slice(0, 48); } catch { return u; } };
+const optLink = (q, o) => q && q.links && o && o.link ? linkHref(o.link) : "";
+const linkA = (href, cls = "opt-link") => href ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(linkShow(href))} <span aria-hidden="true">↗</span></a>` : "";
 const uid = p => p + "-" + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6);
 
 /* =====================================================================
@@ -1862,7 +1913,7 @@ function renderQuestion(q) {
     const sel = q.tipo === "pick" ? (Array.isArray(v) ? v : []) : [v];
     const full = q.tipo === "pick" && sel.length >= q.n;
     const role = q.tipo === "pick" ? "checkbox" : "radio";
-    const cls = pics ? "pics " + (q.fotos || "shot") : members ? "mem" : long ? "long" : "";
+    const cls = (pics ? "pics " + (q.fotos || "shot") : members ? "mem" : long ? "long" : "") + (q.links && q.o.some(o => o.link) && !pics ? " linked" : "");
     if (mmOn(q)) inner = `<div class="mm" id="mm-${q.id}" aria-live="polite">${mmHTML(q)}</div>`;
     else inner = (q.tipo === "pick" ? `<div class="pick-count" id="pc-${q.id}" aria-live="polite">${sel.length} de ${q.n} escolhidos</div>` : "") +
       `<div class="opts ${cls}" role="${q.tipo === "pick" ? "group" : "radiogroup"}" aria-labelledby="t-${q.id}">` +
@@ -1872,8 +1923,10 @@ function renderQuestion(q) {
         const body = `${!o.img && ref ? avatar(ref) : ""}<span class="lbl">${esc(o.l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</span><span class="check">${ICON.check}</span>`;
         if (o.img || o.vid) return `<div class="opt-wrap">
             <button type="button" class="opt pic" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}><span class="thumb">${o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy">` : `<span class="thumb-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${o.vid ? `<span class="thumb-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}${optMedia(o).length > 1 ? `<span class="thumb-dump" aria-hidden="true">${ICON.dump} ${optMedia(o).length}</span>` : ""}</span>${body}</button>
-            <button type="button" class="zoom" data-zoom="${q.id}" data-i="${i}" aria-label="${optMedia(o).length > 1 ? `Ver as ${optMedia(o).length} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(o.l)}">${o.vid && optMedia(o).length < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button></div>`;
-        return `<button type="button" class="opt ${ref ? "member" : ""}" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}>${body}</button>`;
+            <button type="button" class="zoom" data-zoom="${q.id}" data-i="${i}" aria-label="${optMedia(o).length > 1 ? `Ver as ${optMedia(o).length} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(o.l)}">${o.vid && optMedia(o).length < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button>${linkA(optLink(q, o))}</div>`;
+        const btn = `<button type="button" class="opt ${ref ? "member" : ""}" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}>${body}</button>`;
+        const href = optLink(q, o);
+        return href ? `<div class="opt-wrap has-link">${btn}${linkA(href)}</div>` : btn;
       }).join("") + `</div>`;
   } else if (q.tipo === "scale") {
     inner = `<div class="scale opts" role="radiogroup" aria-labelledby="t-${q.id}">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `<button type="button" class="opt" role="radio" aria-checked="${v === n}" data-q="${q.id}" data-n="${n}"><span class="lbl">${n}</span><span class="check"></span></button>`).join("")}</div>
@@ -2037,6 +2090,7 @@ function mmCard(q, l, side) {
   const i = q.o.findIndex(o => o.l === l), o = q.o[i], nm = optMedia(o).length;
   return `<div class="mm-card" data-side="${side}">
     <button type="button" class="mm-pick" data-mm="${esc(l)}">${mmMedia(q, o)}<span class="mm-lbl">${esc(l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</span><span class="mm-go">Escolher</span></button>
+    ${linkA(optLink(q, o), "opt-link mm-link")}
     ${o.img || o.vid ? `<button type="button" class="zoom" data-mmzoom="${i}" aria-label="${nm > 1 ? `Ver as ${nm} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(l)}">${o.vid && nm < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button>` : ""}
   </div>`;
 }
@@ -2062,7 +2116,7 @@ function mmChampHTML(q, l, vice, R) {
   const beat = R ? R.log.filter(d => d.w === l).map(d => d.a === l ? d.b : d.a) : [];
   return `<div class="mm-champ">
     <div class="mm-card champ">${mmMedia(q, o)}${o.img || o.vid ? `<button type="button" class="zoom" data-mmzoom="${i}" aria-label="Ver: ${esc(l)}">${ICON.zoom}</button>` : ""}</div>
-    <div class="mm-champ-txt"><div class="mm-badge gold">🏆 Seu campeão</div><b class="mm-champ-l">${esc(l)}</b>
+    <div class="mm-champ-txt"><div class="mm-badge gold">🏆 Seu campeão</div><b class="mm-champ-l">${esc(l)}</b>${linkA(optLink(q, o))}
       ${vice ? `<span class="muted">Vice: ${esc(vice)}</span>` : ""}
       ${beat.length ? `<span class="mm-beat">Eliminou: ${beat.map(esc).join(" · ")}</span>` : ""}
       <span class="row"><button type="button" class="btn sm ghost" data-mmreset>Refazer o mata-mata</button></span></div>
@@ -2707,8 +2761,24 @@ async function renderAdmin() {
   $("#adm-year").addEventListener("change", e => { A.year = e.target.value || null; refreshAdmin(); });
   $("#reload")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); await loadData(); RP.loaded = false; refreshAdmin(); e.target.disabled = false; toast("Atualizado"); });
   if (!A.loaded) { await loadData(); if (view !== "admin") return; }
-  if (owner) await migrate510();
+  if (owner) { await migrate511(); await migrate510(); }
   refreshAdmin(); startPoll();
+}
+// v5.11, uma vez só: no "Melhor projeto", o link que estava no campo Detalhe vira link de verdade (clicável)
+async function migrate511() {
+  const flag = EDITION_ID + ":mig511";
+  if (!API.on || LS.get(flag) || !CFG.savedAt) return;
+  const c = clone(CFG); delete c.savedAt;
+  const q = c.secoes.flatMap(x => x.perguntas || []).find(x => norm(x.t || "") === "melhor projeto");
+  if (!q || q.links) { LS.set(flag, 1); return; }
+  q.links = true;
+  (q.o || []).forEach(o => {
+    const t = String(o.tag || "").trim();
+    if (!o.link && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t)) { o.link = t.replace(/\.vercel\.ap$/i, ".vercel.app"); delete o.tag; }
+  });
+  const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c } });
+  if (!r.ok) return;
+  LS.set(flag, 1); ED.work = null; await refreshStatus();
 }
 // v5.10, uma vez só: o formulário já salvo pelo criador vira o "original" e o "Melhor momento" passa a ser mata-mata
 async function migrate510() {
@@ -3465,7 +3535,7 @@ function edQuestion(W, si, qi, nq) {
   const pos = qi === 0 ? 0 : qi === nq - 1 ? "last" : 1;
   return `<li class="ed-q ${open ? "open" : ""}" id="edq-${esc(q.id)}">
     <div class="ed-q-head"><button class="ed-q-title" data-toggle-q="${esc(q.id)}" aria-expanded="${open}"><b>${esc(q.t || "Sem título")}</b><span class="muted">${esc(summary)}</span></button>
-      <span class="row">${arrowBtns("q", si, qi, pos)}<button class="btn sm ghost" data-toggle-q="${esc(q.id)}">${open ? "Fechar" : "Editar"}</button><button class="btn sm ghost" data-del-q="${si}.${qi}">Remover</button></span></div>
+      <span class="row">${arrowBtns("q", si, qi, pos)}<button class="btn sm ghost" data-toggle-q="${esc(q.id)}">${open ? "Fechar" : "Editar"}</button><button class="btn sm ghost" data-dup-q="${si}.${qi}" title="Cria uma cópia com texto, opções, fotos e vídeos">Duplicar</button><button class="btn sm ghost" data-del-q="${si}.${qi}">Remover</button></span></div>
     ${open ? `<div class="ed-q-body">
       <div class="ed-grid">
         <label class="wide">Título da categoria<input class="field" data-bind="${p}.t" value="${esc(q.t)}" maxlength="120"></label>
@@ -3480,6 +3550,7 @@ function edQuestion(W, si, qi, nq) {
       <div class="row ed-checks">
         <label class="switch"><input type="checkbox" data-bind="${p}.opcional" data-type="notbool" ${q.opcional ? "" : "checked"}> Obrigatória</label>
         ${opt ? `<label class="switch"><input type="checkbox" data-bind="${p}.ind" data-type="bool" ${q.ind ? "checked" : ""}> Conta pro ranking geral</label>` : ""}
+        ${opt ? `<label class="switch" title="Cada opção ganha um campo de link, que os votantes podem abrir"><input type="checkbox" data-bind="${p}.links" data-type="bool" data-rerender="1" ${q.links ? "checked" : ""}> Opções com link</label>` : ""}
         ${tipo === "single" ? `<label class="switch" title="Os votantes escolhem em duelos de dois em dois até sobrar um"><input type="checkbox" data-bind="${p}.mm" data-type="bool" ${q.mm ? "checked" : ""} ${(q.o || []).length < 3 ? "disabled" : ""}> Votação em mata-mata</label>` : ""}
         ${tipo === "text" || tipo === "long" ? `<label class="switch"><input type="checkbox" data-bind="${p}.anon" data-type="bool" ${q.anon ? "checked" : ""}> Respostas anônimas</label>` : ""}
         ${opt && (q.o || []).some(o => o.img) ? `<label class="switch">Fotos: <select class="field sm" data-bind="${p}.fotos"><option value="shot" ${q.fotos !== "portrait" ? "selected" : ""}>Prints (imagem inteira)</option><option value="portrait" ${q.fotos === "portrait" ? "selected" : ""}>Rostos (recorte quadrado)</option></select></label>` : ""}
@@ -3491,19 +3562,21 @@ function edQuestion(W, si, qi, nq) {
 
 function edOptions(W, si, qi) {
   const q = W.secoes[si].perguntas[qi]; const p = `secoes.${si}.perguntas.${qi}`; const os = q.o || [];
-  return `<div class="ed-opts"><div class="ed-opts-head"><b>Opções</b><span class="row"><button class="btn sm ghost" data-add-all="${si}.${qi}">Adicionar todos os membros</button><button class="btn sm gold" data-add-o="${si}.${qi}">Adicionar opção</button></span></div>
+  return `<div class="ed-opts"><div class="ed-opts-head"><b>Opções</b><span class="row">${os.length > 1 ? `<button class="btn sm ghost" data-sort-o="${si}.${qi}" title="Ordenar as opções em ordem alfabética (clique de novo para inverter)">A→Z</button>` : ""}<button class="btn sm ghost" data-add-all="${si}.${qi}">Adicionar todos os membros</button><button class="btn sm gold" data-add-o="${si}.${qi}">Adicionar opção</button></span></div>
     <ul class="ed-list">${os.map((o, oi) => `<li class="ed-opt">
       ${o.vid && !o.img ? `<span class="ed-thumb">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>` : edThumb(o.img || (o.ref ? (W.membros.find(m => m.n === o.ref) || {}).foto : ""), o.l)}
       <div class="ed-opt-fields">
         <input class="field" data-bind="${p}.o.${oi}.l" value="${esc(o.l)}" maxlength="200" placeholder="Texto da opção" aria-label="Texto da opção">
         <div class="ed-opt-sub">
-          <input class="field sm" data-bind="${p}.o.${oi}.tag" value="${esc(o.tag || "")}" maxlength="30" placeholder="Detalhe (ex.: CE)" aria-label="Detalhe">
+          <input class="field sm" data-bind="${p}.o.${oi}.tag" value="${esc(o.tag || "")}" maxlength="80" placeholder="Detalhe (ex.: CE)" aria-label="Detalhe">
           <select class="field sm" data-bind="${p}.o.${oi}.ref" data-rerender="1" aria-label="Membro ligado"><option value="">Sem membro ligado</option>${W.membros.map(m => `<option ${o.ref === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>
         </div>
+        ${q.links ? `<input class="field sm ed-link" type="url" inputmode="url" data-bind="${p}.o.${oi}.link" value="${esc(o.link || "")}" maxlength="300" placeholder="Link (ex.: meusite.vercel.app)" aria-label="Link da opção">` : ""}
         ${(o.mais || []).length ? `<div class="ed-dump" aria-label="Dump da opção"><span class="muted" style="font-size:12px">Dump (${o.mais.length}/${DUMP_MAX}):</span>${o.mais.map((m, mi) => `<span class="ed-dump-i">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi}" aria-label="Tirar esta mídia do dump">✕</button></span>`).join("")}</div>` : ""}
       </div>
       <span class="row ed-opt-actions">
         <label class="btn sm ghost filebtn">${o.img || o.vid ? "Trocar mídia" : "Foto ou vídeo"}<input type="file" accept="image/*,video/*,audio/*" data-media="${p}.o.${oi}" hidden></label>
+        <button type="button" class="btn sm ghost" data-imgsearch="${p}.o.${oi}" title="Sugestões de imagens da internet para esta opção">🔎 Buscar imagem</button>
         ${o.img || o.vid ? `<label class="btn sm ghost filebtn">+ Dump<input type="file" accept="image/*,video/*,audio/*" multiple data-mais="${p}.o.${oi}" hidden></label>` : ""}
         ${o.img || o.vid ? `<button class="btn sm ghost" data-noimg="${p}.o.${oi}">${o.vid ? "Tirar mídia" : "Tirar foto"}</button>` : ""}
         ${arrowBtns("o", `${si}.${qi}`, oi, oi === 0 ? 0 : oi === os.length - 1 ? "last" : 1)}
@@ -3528,6 +3601,7 @@ function edValidate(W) {
         if (ls.length < 2) errs.push(`"${name}": precisa de pelo menos 2 opções.`);
         if (ls.some(l => !l)) errs.push(`"${name}": há opção sem texto.`);
         if (new Set(ls).size !== ls.length) errs.push(`"${name}": há opções repetidas.`);
+        if (q.links && (q.o || []).some(o => o.link && String(o.link).trim() && !linkHref(o.link))) errs.push(`"${name}": há um link inválido.`);
         if (q.tipo === "pick" && !(q.n >= 1 && q.n <= ls.length)) errs.push(`"${name}": "quantos escolher" deve ficar entre 1 e ${ls.length}.`);
       }
     });
@@ -3545,7 +3619,8 @@ function edClean(W) {
       ["nota", "premioTxt", "emoji"].forEach(k => { if (!q[k] || !String(q[k]).trim()) delete q[k]; else if (k === "emoji") q[k] = String(q[k]).trim(); });
       if (q.premio === "" || q.premio == null || isNaN(q.premio)) delete q.premio;
       if (q.tipo === "single" || q.tipo === "pick") {
-        q.o.forEach(o => { o.l = o.l.trim(); if (!o.tag) delete o.tag; if (!o.ref) delete o.ref; if (!o.img) delete o.img; });
+        q.o.forEach(o => { o.l = o.l.trim(); if (!o.tag) delete o.tag; if (!o.ref) delete o.ref; if (!o.img) delete o.img; if (q.links && o.link && linkHref(o.link)) o.link = String(o.link).trim(); else delete o.link; });
+        if (!q.links) delete q.links;
         q.o.forEach(o => {
           if (!Array.isArray(o.mais)) { delete o.mais; return; }
           o.mais = o.mais.filter(m => m && (m.img || m.vid)).slice(0, DUMP_MAX);
@@ -3553,7 +3628,7 @@ function edClean(W) {
           if (!o.mais.length) delete o.mais;
         });
         if (q.alias) { Object.keys(q.alias).forEach(k => { if (!q.o.some(o => o.l === q.alias[k]) || q.o.some(o => o.l === k)) delete q.alias[k]; }); if (!Object.keys(q.alias).length) delete q.alias; }
-      } else { delete q.o; delete q.ind; delete q.n; delete q.premio; delete q.premioTxt; delete q.alias; delete q.fotos; }
+      } else { delete q.o; delete q.links; delete q.ind; delete q.n; delete q.premio; delete q.premioTxt; delete q.alias; delete q.fotos; }
       if (q.tipo !== "pick") delete q.n;
       if (q.tipo !== "single" || !q.mm || (q.o || []).length < 3) delete q.mm;
       if (!q.opcional) delete q.opcional;
@@ -3641,6 +3716,21 @@ function bindEditor(body) {
     W.secoes[+b.dataset.addQ].perguntas.push(q); ED.open[q.id] = true; markDirty(); rerender();
     setTimeout(() => { const el = $("#edq-" + CSS.escape(q.id)); el?.scrollIntoView({ behavior: "smooth", block: "center" }); $("input", el)?.select(); }, 50);
   }));
+  $$("[data-dup-q]").forEach(b => b.addEventListener("click", () => {
+    const [si, qi] = b.dataset.dupQ.split(".").map(Number); const src = W.secoes[si].perguntas[qi];
+    const q = clone(src); q.id = uid("cat"); delete q.alias; delete q.num; delete q.sec;
+    const base = String(src.t || "Categoria").replace(/ \(cópia( \d+)?\)$/, ""); let n = 1, t = `${base} (cópia)`;
+    const all = W.secoes.flatMap(x => x.perguntas.map(y => y.t)); while (all.includes(t)) t = `${base} (cópia ${++n})`;
+    q.t = t; W.secoes[si].perguntas.splice(qi + 1, 0, q); ED.open[q.id] = true; markDirty(); rerender();
+    setTimeout(() => { const el = $("#edq-" + CSS.escape(q.id)); el?.scrollIntoView({ behavior: "smooth", block: "center" }); $("input", el)?.select(); }, 50);
+    toast("Categoria duplicada. Troque o título e salve.");
+  }));
+  $$("[data-sort-o]").forEach(b => b.addEventListener("click", () => {
+    const [si, qi] = b.dataset.sortO.split(".").map(Number); const q = W.secoes[si].perguntas[qi];
+    const cmp = (a, c) => String(a.l).localeCompare(String(c.l), "pt-BR", { sensitivity: "base", numeric: true });
+    const asc = [...q.o].sort(cmp); const already = asc.every((o, i) => o === q.o[i]);
+    q.o = already ? asc.reverse() : asc; markDirty(); rerender(); toast(already ? "Opções em ordem Z→A" : "Opções em ordem A→Z");
+  }));
   $$("[data-toggle-q]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.toggleQ; ED.open[id] = !ED.open[id]; rerender(); }));
   $$("[data-del-q]").forEach(b => armed(b, "Confirmar", () => { const [si, qi] = b.dataset.delQ.split(".").map(Number); W.secoes[si].perguntas.splice(qi, 1); markDirty(); rerender(); }));
   $$("[data-move-q]").forEach(sel => sel.addEventListener("change", () => {
@@ -3691,6 +3781,19 @@ function bindEditor(body) {
     if (ok) toast(`${pl(ok, "mídia adicionada", "mídias adicionadas")} ao dump${files.length > room ? ` (limite de ${DUMP_MAX})` : ""}${lastErr ? ", mas alguma falhou" : ""}. Lembre de salvar.`); else edUpErr(lastErr);
   }));
   $$("[data-nomais]").forEach(b => b.addEventListener("click", () => { const o = getPath(W, b.dataset.nomais); o.mais.splice(+b.dataset.mi, 1); if (!o.mais.length) delete o.mais; markDirty(); rerender(); }));
+  $$("[data-imgsearch]").forEach(b => b.addEventListener("click", () => {
+    const path = b.dataset.imgsearch, o = getPath(W, path), q = getPath(W, path.replace(/\.o\.\d+$/, ""));
+    openImgSearch({ query: o.l || "", portrait: q.fotos === "portrait" || (!q.o.some(x => x.img) && q.o.every(x => x.ref)), hasMedia: !!(o.img || o.vid), dumpFull: (o.mais || []).length >= DUMP_MAX,
+      done: async (data, alvo) => {
+        const r = await api("upimg", { method: "POST", auth: true, body: { data } });
+        if (!r.ok) { toast("Não consegui salvar a imagem. Tente de novo."); return false; }
+        const key = "up:" + r.data.id;
+        if (alvo === "dump") { o.mais = Array.isArray(o.mais) ? o.mais : []; o.mais.push({ img: key }); }
+        else { delete o.vid; delete o.vtipo; o.img = key; }
+        if (!q.fotos) q.fotos = "shot";
+        markDirty(); rerender(); toast(alvo === "dump" ? "Imagem adicionada ao dump. Lembre de salvar." : "Imagem colocada na opção. Lembre de salvar."); return true;
+      } });
+  }));
   $$("[data-media]").forEach(inp => inp.addEventListener("change", async () => {
     const f = inp.files[0]; if (!f) return;
     const lbl = inp.closest("label"); const old = lbl.firstChild.textContent; lbl.firstChild.textContent = "Enviando…";
@@ -3708,6 +3811,146 @@ function bindEditor(body) {
     try { const key = await uploadImage(f, { square: !!inp.dataset.square }); setPath(W, inp.dataset.upload, key); markDirty(); rerender(); toast("Foto enviada. Lembre de salvar."); }
     catch { toast("Não consegui enviar a foto. Tente outra imagem."); lbl.firstChild.textContent = old; }
   }));
+}
+
+/* =====================================================================
+   BUSCA DE IMAGENS + RECORTE (editor do formulário)
+   ===================================================================== */
+const readBlobURL = b => new Promise((ok, fail) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = fail; fr.readAsDataURL(b); });
+function overlay(cls, html) {
+  const el = document.createElement("div"); el.className = "ovl " + cls; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+  el.innerHTML = `<div class="ovl-box">${html}</div>`; document.body.appendChild(el); document.body.classList.add("ovl-open");
+  const close = () => { el.remove(); if (!$(".ovl")) document.body.classList.remove("ovl-open"); };
+  el.addEventListener("click", e => { if (e.target === el) close(); });
+  return { el, close };
+}
+async function fetchImageData(url) {
+  const r = await api("imgfetch", { method: "POST", auth: true, body: { url } });
+  if (!r.ok || !r.data.data) throw new Error(r.data && r.data.error || "falhou");
+  return r.data.data;
+}
+function openImgSearch(opts) {
+  const { el, close: close0 } = overlay("imgs", `
+    <div class="ovl-head"><b>Buscar imagem</b><button class="btn sm" data-x>Fechar ✕</button></div>
+    <form class="imgs-form" autocomplete="off"><input class="field" name="q" value="${esc(opts.query)}" placeholder="O que procurar" aria-label="Busca"><button class="btn gold">Buscar</button></form>
+    <div class="imgs-tools"><a class="btn sm ghost" id="imgs-google" target="_blank" rel="noopener">Abrir no Google Imagens ↗</a><button type="button" class="btn sm ghost" id="imgs-paste">Colar imagem copiada</button><span class="muted">ou cole o endereço de uma imagem na busca</span></div>
+    <p class="muted imgs-status" aria-live="polite"></p>
+    <div class="imgs-grid"></div>`);
+  let closed = false;
+  const close = () => { closed = true; document.removeEventListener("paste", onPaste, true); document.removeEventListener("keydown", onKey, true); close0(); };
+  const st = $(".imgs-status", el), grid = $(".imgs-grid", el), inp = $("[name=q]", el);
+  const setG = () => { $("#imgs-google", el).href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(inp.value.trim()); };
+  setG(); inp.addEventListener("input", setG);
+  const pick = async (data) => {
+    if (closed) return;
+    const res = await openCropper(data, opts);
+    if (res && !closed) { const ok = await opts.done(res.data, res.alvo); if (ok) close(); }
+  };
+  const fromUrl = async (url, th) => {
+    st.textContent = "Baixando a imagem…";
+    try { await pick(await fetchImageData(url)); st.textContent = ""; }
+    catch (e) {
+      if (th && th !== url) { try { const d = await fetchImageData(th); st.textContent = "A imagem original não deixou baixar; usei a versão menor."; await pick(d); return; } catch {} }
+      st.textContent = e.message === "grande_demais" ? "Essa imagem é grande demais para baixar (mais de 3 MB). Escolha outra." : "Esse site não deixou baixar a imagem. Escolha outra ou copie e cole.";
+    }
+  };
+  const search = async () => {
+    const q = inp.value.trim(); if (!q) return;
+    if (/^https?:\/\/\S+$/i.test(q)) return fromUrl(q);
+    st.textContent = "Buscando…"; grid.innerHTML = "";
+    const r = await api("imgsearch", { method: "POST", auth: true, body: { q } });
+    if (closed) return;
+    if (!r.ok) { st.textContent = r.status === 429 ? "Muitas buscas seguidas. Espere uns minutos." : "Não consegui buscar agora. Use \"Abrir no Google Imagens\" e cole a imagem aqui."; return; }
+    const items = r.data.items || [];
+    if (!items.length) { st.textContent = "Nada encontrado. Tente outras palavras ou use o Google Imagens e cole a imagem aqui."; return; }
+    st.textContent = `${items.length} sugestões (${r.data.fonte}). Toque numa para ajustar.`;
+    grid.innerHTML = items.map((x, i) => `<button type="button" class="imgs-it" data-i="${i}" title="${esc(x.t || "")}"><img src="${esc(x.th || x.img)}" alt="${esc(x.t || "")}" loading="lazy" referrerpolicy="no-referrer">${x.w && x.h ? `<span>${x.w}×${x.h}</span>` : ""}</button>`).join("");
+    $$(".imgs-it img", grid).forEach(im => im.addEventListener("error", () => im.closest(".imgs-it").remove()));
+    $$(".imgs-it", grid).forEach(b => b.addEventListener("click", () => { const x = items[+b.dataset.i]; fromUrl(x.img, x.th); }));
+  };
+  $(".imgs-form", el).addEventListener("submit", e => { e.preventDefault(); search(); });
+  $("[data-x]", el).addEventListener("click", close);
+  const onPaste = async e => {
+    if (closed || $(".ovl.crop")) return;
+    const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type));
+    if (f) { e.preventDefault(); pick(await readBlobURL(f)); return; }
+    const t = (e.clipboardData?.getData("text") || "").trim();
+    if (/^https?:\/\/\S+$/i.test(t) && e.target !== inp) { e.preventDefault(); fromUrl(t); }
+  };
+  const onKey = e => { if (e.key === "Escape" && !$(".ovl.crop")) close(); };
+  document.addEventListener("paste", onPaste, true); document.addEventListener("keydown", onKey, true);
+  $("#imgs-paste", el).addEventListener("click", async () => {
+    try {
+      const its = await navigator.clipboard.read();
+      for (const it of its) { const t = it.types.find(x => /^image\//.test(x)); if (t) { pick(await readBlobURL(await it.getType(t))); return; } }
+      const txt = (await navigator.clipboard.readText()).trim(); if (/^https?:\/\//i.test(txt)) return fromUrl(txt);
+      st.textContent = "Não achei imagem copiada. No Google, toque e segure a imagem e escolha \"Copiar imagem\".";
+    } catch { st.textContent = "O navegador não deixou ler a área de transferência. Use Ctrl+V (no computador) depois de copiar a imagem."; }
+  });
+  inp.focus(); inp.select();
+  if (opts.query.trim()) search();
+}
+// recorte: arrastar para enquadrar, zoom pela barra (ou roda do mouse / pinça), formatos prontos
+function openCropper(src, opts = {}) {
+  return new Promise(resolve => {
+    const { el, close: close0 } = overlay("crop", `
+      <div class="ovl-head"><b>Ajustar imagem</b><button class="btn sm" data-x>Cancelar</button></div>
+      <div class="crop-ratios" role="group" aria-label="Formato">${[["full", "Imagem inteira"], ["4:3", "Print 4:3"], ["1:1", "Quadrado"], ["16:9", "16:9"], ["3:4", "Retrato"]].map(([k, l]) => `<button type="button" class="chipbtn sm" data-r="${k}">${l}</button>`).join("")}</div>
+      <div class="crop-stage"><canvas></canvas></div>
+      <label class="crop-zoom">Zoom <input type="range" min="1" max="4" step="0.01" value="1"></label>
+      <p class="muted crop-hint">Arraste a imagem para enquadrar.</p>
+      <div class="row crop-actions">${opts.hasMedia ? `<button class="btn" data-ok="principal">Trocar a principal</button>${opts.dumpFull ? "" : `<button class="btn gold" data-ok="dump">+ Adicionar ao dump</button>`}` : `<button class="btn gold" data-ok="principal">Usar esta imagem</button>`}</div>`);
+    let done = false;
+    const close = v => { if (done) return; done = true; document.removeEventListener("keydown", key, true); close0(); resolve(v); };
+    const key = e => { if (e.key === "Escape") { e.stopPropagation(); close(null); } };
+    document.addEventListener("keydown", key, true);
+    $("[data-x]", el).addEventListener("click", () => close(null));
+    el.addEventListener("click", e => { if (e.target === el) close(null); }, true);
+    const cv = $("canvas", el), ctx = cv.getContext("2d"), zr = $("input[type=range]", el);
+    const im = new Image();
+    let ratio = opts.portrait ? "1:1" : "full", Wv = 0, Hv = 0, s0 = 1, z = 1, ox = 0, oy = 0;
+    const scale = () => s0 * z;
+    const clamp = () => { const sc = scale(); ox = Math.min(0, Math.max(Wv - im.width * sc, ox)); oy = Math.min(0, Math.max(Hv - im.height * sc, oy)); };
+    const draw = () => { const dpr = Math.min(2, devicePixelRatio || 1); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#0f0e10"; ctx.fillRect(0, 0, Wv, Hv); ctx.drawImage(im, ox, oy, im.width * scale(), im.height * scale()); };
+    const layout = () => {
+      const a = ratio === "full" ? im.width / im.height : (([x, y]) => x / y)(ratio.split(":").map(Number));
+      const maxW = Math.min(620, innerWidth - 48), maxH = Math.max(200, innerHeight * .52);
+      Wv = maxW; Hv = Wv / a; if (Hv > maxH) { Hv = maxH; Wv = Hv * a; }
+      Wv = Math.round(Wv); Hv = Math.round(Hv);
+      const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Wv * dpr; cv.height = Hv * dpr; cv.style.width = Wv + "px"; cv.style.height = Hv + "px";
+      s0 = Math.max(Wv / im.width, Hv / im.height); z = 1; zr.value = 1;
+      ox = (Wv - im.width * s0) / 2; oy = (Hv - im.height * s0) / 2;
+      zr.disabled = ratio === "full"; $(".crop-hint", el).textContent = ratio === "full" ? "A imagem entra inteira, sem cortes." : "Arraste a imagem para enquadrar e use o zoom para aproximar.";
+      $$("[data-r]", el).forEach(b => b.classList.toggle("on", b.dataset.r === ratio));
+      draw();
+    };
+    const zoomTo = (nz, cx = Wv / 2, cy = Hv / 2) => { if (ratio === "full") return; nz = Math.max(1, Math.min(4, nz)); const px = (cx - ox) / scale(), py = (cy - oy) / scale(); z = nz; ox = cx - px * scale(); oy = cy - py * scale(); clamp(); zr.value = z; draw(); };
+    $$("[data-r]", el).forEach(b => b.addEventListener("click", () => { ratio = b.dataset.r; layout(); }));
+    zr.addEventListener("input", () => zoomTo(+zr.value));
+    cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomTo(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    const pts = new Map(); let last = null, pinch = null;
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z }; } });
+    cv.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; zoomTo(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d); return; }
+      if (ratio === "full" || !last) return; ox += e.clientX - last[0]; oy += e.clientY - last[1]; last = [e.clientX, e.clientY]; clamp(); draw();
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; last = pts.size ? [...pts.values()][0] : null; };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    $$("[data-ok]", el).forEach(b => b.addEventListener("click", () => {
+      const sc = scale(), sx = -ox / sc, sy = -oy / sc, sw = Wv / sc, sh = Hv / sc;
+      const k = Math.min(1, 1100 / Math.max(sw, sh));
+      const out = document.createElement("canvas"); out.width = Math.max(1, Math.round(sw * k)); out.height = Math.max(1, Math.round(sh * k));
+      const c2 = out.getContext("2d"); c2.fillStyle = "#0f0e10"; c2.fillRect(0, 0, out.width, out.height); c2.drawImage(im, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      let q = .86, url = out.toDataURL("image/jpeg", q);
+      while (url.length > 850000 && q > .5) { q -= .08; url = out.toDataURL("image/jpeg", q); }
+      b.disabled = true; b.textContent = "Salvando…";
+      close({ data: url, alvo: b.dataset.ok });
+    }));
+    im.onload = layout;
+    im.onerror = () => { toast("Não consegui abrir essa imagem."); close(null); };
+    im.src = src;
+  });
 }
 
 /* =====================================================================
@@ -4996,6 +5239,8 @@ async function renderNominees() {
           <div class="chips">${prizeText(q) ? `<span class="chip">${esc(prizeText(q))}</span>` : ""}${q.tipo === "pick" ? `<span class="chip grey">Time de ${q.n}</span>` : ""}<span class="chip grey">${pl(q.o.length, "indicado", "indicados")}</span></div></div></header>
         <ul class="cp-noms ${q.o.some(o => o.img || o.vid) ? "pics" : ""}">${q.o.map((o, oi) => { const ph = optPhoto(o), nm = optMedia(o).length;
           const txt = `<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}${nm > 1 ? ` <span class="tag">· ${nm} mídias</span>` : ""}</span>`;
+          const lk = linkA(optLink(q, o), "opt-link cp-link");
+          if (lk) return `<li class="cp-haslink">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}<span class="cp-lt">${txt}${lk}</span></li>`;
           if (nm) return `<li class="cp-media"><button type="button" class="cp-open" data-cpq="${esc(q.id)}" data-i="${oi}" aria-label="Ver em tela cheia: ${esc(o.l)}"><span class="cp-th">${o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy" class="shot">` : `<span class="cp-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${o.vid ? `<span class="cp-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}<span class="cp-zoom" aria-hidden="true">${ICON.zoom}</span></span>${txt}</button></li>`;
           return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" class="${o.img ? "shot" : "face"}">` : ""}${txt}</li>`; }).join("")}</ul>
       </article>`).join("")}</div>`).join("")}
