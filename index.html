@@ -1180,6 +1180,9 @@ body.ovl-open{overflow:hidden}
 @media (max-width:600px){ .cp-noms[data-cols] > li{flex-basis:calc((100% - (var(--cols-m) - 1) * 8px) / var(--cols-m))} }
 .cp-noms.pics[data-cols]{flex-direction:row}
 .cp-noms.pics[data-cols] li{width:auto}
+.mm-tag{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:3px 10px;border-radius:999px;font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;color:var(--pink-soft);background:rgba(255,61,141,.14);border:1px solid rgba(255,61,141,.4);white-space:nowrap}
+.cp-card h3 .mm-tag{font-size:11px;padding:2px 8px;margin-left:8px}
+.mm-media.mini .mm-letter{font-size:22px}
 </style>
 </head>
 <body>
@@ -1686,7 +1689,7 @@ async function useInvite(tok) {
   if (!(r.ok && r.data && r.data.name)) { if (r.status === 404 && INVITE.tok === tok) forgetInvite(); return { ok: false, status: r.status }; }
   const name = r.data.name;
   // convite de outra pessoa neste aparelho: começa um voto do zero
-  if (V.name && V.name !== name) { V = { name, other: false, a: {}, step: 0 }; const sent = LS.get(K.sent); if (sent && sent.name !== name) LS.del(K.sent); }
+  if (V.name && V.name !== name) { V = { name, other: false, a: {}, mm: {}, step: 0 }; const sent = LS.get(K.sent); if (sent && sent.name !== name) LS.del(K.sent); }
   V.name = name; saveDraft();
   INVITE.tok = tok; INVITE.name = name; LS.set(K.invite, { tok, name });
   return { ok: true, name };
@@ -1981,7 +1984,18 @@ function renderLocked() {
   </section></main>`;
   startCountdown(() => { if (view === "votar") renderVote(); }, "abre");
 }
+// categoria em mata-mata só fica respondida com o mata-mata feito até o fim (descarta escolha antiga, de antes do mata-mata)
+function mmSanitize() {
+  let mudou = false;
+  PERGUNTAS.filter(mmOn).forEach(q => {
+    if (V.a[q.id] == null) return;
+    const st = mmState(q), R = st && mmRun(st);
+    if (!(R && R.champ === V.a[q.id])) { delete V.a[q.id]; mudou = true; }
+  });
+  if (mudou) saveDraft();
+}
 function renderVote() {
+  mmSanitize();
   const st = voteState();
   if (st === "carregando") { app.innerHTML = `${topbar()}<main class="wrap"><p class="muted" style="margin-top:40px">Carregando…</p></main>`; return; }
   if (st === "fora") return renderOffline();
@@ -2056,7 +2070,6 @@ function renderQuestion(q) {
   const v = V.a[q.id];
   const chips = [];
   if (prizeText(q)) chips.push(`<span class="chip">${esc(prizeText(q))}</span>`);
-  if (mmOn(q)) chips.push(`<span class="chip pink">Mata-mata</span>`);
   if (q.ind) chips.push(`<span class="chip grey">Conta pro ranking</span>`);
   if (q.opcional) chips.push(`<span class="chip grey">Opcional</span>`);
   let inner = "";
@@ -2097,7 +2110,7 @@ function renderQuestion(q) {
   }
   return `<section class="q ${isAnswered(q) ? "answered" : ""}" id="q-${q.id}">
     <div class="q-head"><div class="q-n">${q.num}.</div><div>
-      <h3 class="q-title" id="t-${q.id}">${esc(q.t)}${q.opcional ? "" : `<span class="req" aria-label="obrigatória">*</span>`}</h3>
+      <h3 class="q-title" id="t-${q.id}">${esc(q.t)}${q.opcional ? "" : `<span class="req" aria-label="obrigatória">*</span>`}${mmOn(q) ? `<span class="mm-tag">🥊 Mata-mata</span>` : ""}</h3>
       ${chips.length ? `<div class="chips">${chips.join("")}</div>` : ""}
       ${q.nota ? `<div class="q-note">${esc(q.nota)}</div>` : ""}
     </div></div>
@@ -2222,6 +2235,7 @@ function mmPairBlock(q) {
 }
 const mmLabels = q => { const k = mmPairBlock(q); return q.o.filter(o => !k || norm(o.ref || o.l) !== k).map(o => o.l); };
 function mmState(q) {
+  if (!V.mm || typeof V.mm !== "object") V.mm = {};
   const labels = mmLabels(q);
   const st = V.mm[q.id];
   const ok = st && Array.isArray(st.ord) && Array.isArray(st.picks) && st.ord.length === labels.length && new Set(st.ord).size === labels.length && st.ord.every(l => labels.includes(l));
@@ -2323,6 +2337,7 @@ function mmSync(q) {
   updateMeta();
 }
 function mmStart(q) {
+  if (!V.mm || typeof V.mm !== "object") V.mm = {};
   V.mm[q.id] = { ord: mmShuffle(mmLabels(q)), picks: [] };
   delete V.a[q.id]; mmSync(q); mmDraw(q, true);
   const card = $("#q-" + q.id); if (card) scrollToEl(card);
@@ -5828,7 +5843,7 @@ async function renderNominees() {
     <nav class="carpet-nav" aria-label="Blocos">${secs.map(x => `<button type="button" class="chipbtn" data-sec="${esc(x.sec.id)}">${esc(x.sec.nome)}</button>`).join("")}</nav>
     ${secs.map(({ sec, qs }) => `<div class="section-title" id="cp-${esc(sec.id)}"><h2>${esc(sec.nome)}</h2><span class="line"></span></div>
       <div class="carpet-grid">${qs.map(q => `<article class="cp-card">
-        <header><span class="cp-emoji" aria-hidden="true">${esc(catEmoji(q))}</span><div><h3>${esc(q.t)}</h3>
+        <header><span class="cp-emoji" aria-hidden="true">${esc(catEmoji(q))}</span><div><h3>${esc(q.t)}${mmOn(q) ? `<span class="mm-tag">🥊 Mata-mata</span>` : ""}</h3>
           <div class="chips">${prizeText(q) ? `<span class="chip">${esc(prizeText(q))}</span>` : ""}${q.tipo === "pick" ? `<span class="chip grey">Time de ${q.n}</span>` : ""}<span class="chip grey">${pl(q.o.length, "indicado", "indicados")}</span></div></div></header>
         <ul class="cp-noms ${q.o.some(o => o.img || o.vid) ? "pics" : ""}" data-cols style="--cols:${(() => { const n = q.o.length; if (q.o.some(o => optLink(q, o))) return balCols(n, [1, 2]); if (q.o.some(o => o.img || o.vid)) return balCols(n, [2, 3]); return balCols(n, q.o.some(o => o.l.length > 24) ? [2, 3] : [3, 4]); })()};--cols-m:${q.o.some(o => o.img || o.vid || optLink(q, o) || o.l.length > 24) ? 1 : 2}">${q.o.map((o, oi) => { const ph = optPhoto(o), nm = optMedia(o).length;
           const txt = `<span>${esc(o.l)}${o.tag ? ` <span class="tag">${esc(o.tag)}</span>` : ""}${nm > 1 ? ` <span class="tag">· ${nm} mídias</span>` : ""}</span>`;
