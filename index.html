@@ -1150,6 +1150,17 @@ body.ovl-open{overflow:hidden}
   .mm-go{display:inline-block;margin:6px 10px 10px;padding:6px 14px;font-size:12px}
   .mm-view-tag{left:5px;bottom:5px;padding:3px 7px;font-size:11px}
 }
+.ed-warn{margin-top:6px;font-size:12.5px;color:#ffc46b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mm-card.one-img{position:relative}
+.mm-card .mm-zoom1{position:absolute;left:8px;top:8px;z-index:2}
+@media (max-width:560px){.mm-card .mm-zoom1{left:6px;top:6px;width:30px;height:30px}}
+@media (max-width:560px){
+  .mm-card:not(.has-media) .mm-pick{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:stretch}
+  .mm-card:not(.has-media) .mm-pick .mm-media{grid-row:1 / 3;width:128px;height:100%;min-height:96px;aspect-ratio:auto}
+  .mm-card:not(.has-media) .mm-pick .mm-media.portrait{width:96px;min-height:96px}
+  .mm-card:not(.has-media) .mm-lbl{align-self:end;padding:10px 10px 0}
+  .mm-card:not(.has-media) .mm-go{justify-self:start;align-self:start}
+}
 </style>
 </head>
 <body>
@@ -2220,11 +2231,13 @@ function mmMedia(q, o, cls = "") {
 function mmCard(q, l, side) {
   const i = q.o.findIndex(o => o.l === l), o = q.o[i], nm = optMedia(o).length;
   // foto/vídeo: tocar na mídia ABRE a mídia (não vota); o voto é no texto / botão "Escolher"
-  const hasMedia = !!(o.img || o.vid);
-  const ver = o.vid && nm < 2 ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : nm > 1 ? `Ver ${nm} mídias` : "Ampliar";
-  return `<div class="mm-card ${hasMedia ? "has-media" : ""}" data-side="${side}">
-    ${hasMedia ? `<button type="button" class="mm-view" data-mmzoom="${i}" aria-label="${esc(ver)}: ${esc(l)}">${mmMedia(q, o)}<span class="mm-view-tag" aria-hidden="true">${o.vid && nm < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom} ${esc(ver)}</span></button>` : ""}
-    <button type="button" class="mm-pick" data-mm="${esc(l)}" aria-label="Escolher: ${esc(l)}">${hasMedia ? "" : mmMedia(q, o)}<span class="mm-lbl">${esc(l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${duoTag(o)}</span><span class="mm-go">Escolher</span></button>
+  // uma foto só: tocar na foto VOTA (a lupa no canto amplia). Vídeo ou dump (várias mídias): tocar ABRE a mídia.
+  const hasMedia = !!(o.img || o.vid), viewer = !!o.vid || nm > 1;
+  const ver = o.vid && nm < 2 ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : `Ver ${nm} mídias`;
+  return `<div class="mm-card ${viewer ? "has-media" : hasMedia ? "one-img" : ""}" data-side="${side}">
+    ${viewer ? `<button type="button" class="mm-view" data-mmzoom="${i}" aria-label="${esc(ver)}: ${esc(l)}">${mmMedia(q, o)}<span class="mm-view-tag" aria-hidden="true">${o.vid && nm < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.dump} ${esc(ver)}</span></button>` : ""}
+    ${!viewer && hasMedia ? `<button type="button" class="zoom mm-zoom1" data-mmzoom="${i}" aria-label="Ampliar foto: ${esc(l)}">${ICON.zoom}</button>` : ""}
+    <button type="button" class="mm-pick" data-mm="${esc(l)}" aria-label="Escolher: ${esc(l)}">${viewer ? "" : mmMedia(q, o)}<span class="mm-lbl">${esc(l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${duoTag(o)}</span><span class="mm-go">Escolher</span></button>
     ${linkA(optLink(q, o), "opt-link mm-link")}
   </div>`;
 }
@@ -2236,9 +2249,9 @@ function mmHTML(q) {
     const n = mmLabels(q).length;
     return `<div class="mm-intro">
       ${clash ? `<p class="pair-note bad">Seu campeão aqui era ${esc(v)}, que agora é o seu voto em "${esc(QMAP[PAIR[q.id]].t)}". Refaça o mata-mata.</p>` : ""}
-      <p>🥊 ${n} na disputa, ${n - 1} ${n - 1 === 1 ? "duelo" : "duelos"}. Em cada duelo, toque no melhor dos dois: quem perde sai, quem ganha segue até sobrar o seu campeão. A chave é sorteada para cada votante.</p>
+
       <div class="mm-strip">${q.o.map((o, i) => `<button type="button" class="mm-mini" data-mmzoom="${i}" title="${esc(o.l)}" aria-label="Ver: ${esc(o.l)}">${mmMedia(q, o, "mini")}</button>`).join("")}</div>
-      <button type="button" class="btn pink" data-mmstart>Começar o mata-mata</button></div>`;
+      <button type="button" class="btn pink" data-mmstart>Começar votação</button></div>`;
   }
   const R = mmRun(st);
   if (R.champ) return mmChampHTML(q, R.champ, R.vice, R);
@@ -2255,7 +2268,7 @@ function mmChampHTML(q, l, vice, R) {
     <div class="mm-champ-txt"><div class="mm-badge gold">🏆 Seu campeão</div><b class="mm-champ-l">${esc(l)}</b>${linkA(optLink(q, o))}
       ${vice ? `<span class="muted">Vice: ${esc(vice)}</span>` : ""}
       ${beat.length ? `<span class="mm-beat">Eliminou: ${beat.map(esc).join(" · ")}</span>` : ""}
-      <span class="row"><button type="button" class="btn sm ghost" data-mmreset>Refazer o mata-mata</button></span></div>
+      <span class="row"><button type="button" class="btn sm ghost" data-mmreset>Refazer votação</button></span></div>
   </div>`;
 }
 let mmBusy = false;
@@ -2441,7 +2454,7 @@ function openLightbox(q, i, opts = {}) {
       <div class="cap">${esc(o.l)}${o.of > 1 ? `<div class="lb-dots" aria-label="Mídia ${o.k + 1} de ${o.of}">${Array.from({ length: o.of }, (_, d) => `<span class="${d === o.k ? "on" : ""}"></span>`).join("")}</div>` : ""}<div class="muted" style="font-size:13px;margin-top:4px">${o.of > 1 ? `Mídia ${o.k + 1} de ${o.of} · ` : ""}Opção ${optN(o.idx)} de ${nOpts} · ${esc(q.t)}</div></div>
       ${canVote ? `<div class="row"><button class="btn ${chosen ? "" : "pink"}" data-vote>${chosen ? "Seu voto" : "Votar nesta"}</button></div>` : ""}
       ${opts.pick ? `<div class="row"><button class="btn pink" data-mmpick>Escolher esta no duelo</button></div>` : ""}`;
-    if (o.vid) loadPubMedia(o.vid).then(url => { const box = $(".lb-media", el); if (!box || items[pos] !== o) return; box.innerHTML = o.vtipo === "audio" ? `<div class="rp-audbox"><span class="rp-ic">🎧</span><audio src="${url}" controls autoplay></audio></div>` : `<video src="${url}" controls autoplay playsinline></video>`; }).catch(() => { const box = $(".lb-media", el); if (box) box.innerHTML = `<p class="muted">Não consegui carregar a mídia.</p>`; });
+    if (o.vid) loadPubMedia(o.vid).then(url => { const box = $(".lb-media", el); if (!box || items[pos] !== o) return; box.innerHTML = o.vtipo === "audio" ? `<div class="rp-audbox"><span class="rp-ic">🎧</span><audio src="${url}" controls autoplay></audio></div>` : `<video src="${url}" controls autoplay playsinline></video>`; const md = $("video,audio", box); md && md.play && md.play().catch(() => { md.muted = true; md.play().catch(() => {}); }); }).catch(() => { const box = $(".lb-media", el); if (box) box.innerHTML = `<p class="muted">Não consegui carregar a mídia.</p>`; });
     const img = $("img", el);
     const fit = () => { const nw = img.naturalWidth || 300, nh = img.naturalHeight || 300; const s = Math.min(innerWidth * .94 / nw, innerHeight * .72 / nh, 3.2); img.style.width = Math.round(nw * s) + "px"; img.style.height = Math.round(nh * s) + "px"; };
     if (img && !o.vid) img.complete ? fit() : img.addEventListener("load", fit);
@@ -2938,14 +2951,19 @@ async function renderAdmin() {
   $("#adm-year").addEventListener("change", e => { A.year = e.target.value || null; refreshAdmin(); });
   $("#reload")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); await loadData(); RP.loaded = false; refreshAdmin(); e.target.disabled = false; toast("Atualizado"); });
   if (!A.loaded) { await loadData(); if (view !== "admin") return; }
-  if (owner) { await migrate511(); await migrate512(); await migrate513(); await migrate510(); }
+  if (owner) { await migrate511(); await migrate512(); await migrate513(); await migrate510(); await migrate516(); }
   refreshAdmin(); startPoll();
 }
+// ajustes automáticos do formulário: ficam marcados no próprio formulário salvo (vale para qualquer aparelho),
+// para nunca rodarem de novo e desfazerem o que o criador mudou à mão
+const migId = flag => String(flag).split(":mig").pop();
+const migDone = flag => !!LS.get(flag) || (CFG.migs || []).includes(migId(flag));
+const markMig = (c, ...flags) => { c.migs = [...new Set([...(c.migs || []), ...flags.map(migId)])]; };
 // v5.11, uma vez só: no "Melhor projeto", o link que estava no campo Detalhe vira link de verdade (clicável)
 async function migrate511() {
   const flag = EDITION_ID + ":mig511";
-  if (!API.on || LS.get(flag) || !CFG.savedAt) return;
-  const c = clone(CFG); delete c.savedAt;
+  if (!API.on || migDone(flag) || !CFG.savedAt) return;
+  const c = clone(CFG); delete c.savedAt; markMig(c, flag);
   const q = c.secoes.flatMap(x => x.perguntas || []).find(x => norm(x.t || "") === "melhor projeto");
   if (!q || q.links) { LS.set(flag, 1); return; }
   q.links = true;
@@ -2998,9 +3016,9 @@ function applyForm2026(c) {
 }
 async function migrate512() {
   const flag = EDITION_ID + ":mig512";
-  if (!API.on || !API.apiNova || LS.get(flag) || !CFG.savedAt) return;
+  if (!API.on || !API.apiNova || migDone(flag) || !CFG.savedAt) return;
   if (voteState() !== "aguardando") { LS.set(flag, 1); return; }
-  const c = clone(CFG); delete c.savedAt;
+  const c = clone(CFG); delete c.savedAt; markMig(c, flag);
   const feito = applyForm2026(c);
   const tf = c.secoes.flatMap(x => x.perguntas || []).find(q => norm(q.t).startsWith("time mais fudido"));
   if (tf && (tf.o || []).some(o => o.img && !o.imgOrig)) { try { if (await cutoutQuestion(tf)) feito.push("escudos"); } catch {} }
@@ -3037,9 +3055,9 @@ function applyPremios2026(c) {
 }
 async function migrate513() {
   const flag = EDITION_ID + ":mig514";
-  if (!API.on || !API.apiNova || LS.get(flag) || !CFG.savedAt) return;
+  if (!API.on || !API.apiNova || migDone(flag) || !CFG.savedAt) return;
   if (voteState() !== "aguardando") { LS.set(flag, 1); return; }
-  const c = clone(CFG); delete c.savedAt;
+  const c = clone(CFG); delete c.savedAt; markMig(c, flag);
   const n = applyPremios2026(c);
   if (!n) { LS.set(flag, 1); return; }
   const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, setBase: true } });
@@ -3048,12 +3066,53 @@ async function migrate513() {
   await refreshStatus();
   toast("Premiação atualizada (total ≈ R$ 40). Confira no editor.");
 }
+// membros citados num texto, na ordem em que aparecem (usa os apelidos: "baiano" → Ueslei, "mica" → Micael…)
+function membersInText(text) {
+  const t = " " + norm(text).replace(/[^a-z0-9]+/g, " ") + " "; const found = [];
+  MEMBROS.forEach(m => { let at = Infinity; (RP_ALIAS[m] || [norm(m).replace(/[^a-z0-9]+/g, " ")]).forEach(a => { const i = t.indexOf(" " + a + " "); if (i >= 0 && i < at) at = i; }); if (at < Infinity) found.push([at, m]); });
+  return found.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+// liga às opções os membros citados no texto (só preenche o que está vazio). "Diego e Micael …" vira dupla.
+function linkMembers(c) {
+  const feitos = [];
+  c.secoes.filter(sec => sec.id !== "avaliacao" && sec.id !== "membros").forEach(sec => (sec.perguntas || []).forEach(q => {
+    if (!["single", "pick", undefined].includes(q.tipo) || !(q.o || []).length) return;
+    q.o.forEach(o => {
+      if (o.ref) return;
+      const ms = membersInText(o.l); if (!ms.length) return;
+      o.ref = ms[0];
+      const dupla = ms[1] && new RegExp("^\\s*\\S+\\s+(e|&)\\s+\\S+").test(norm(o.l)) && membersInText(norm(o.l).split(/\s+(?:e|&)\s+/)[1].split(" ")[0]).includes(ms[1]);
+      if (dupla) o.ref2 = ms[1];
+      feitos.push(`${q.t}: ${o.l} → ${dupla ? ms[0] + " e " + ms[1] : ms[0]}`);
+    });
+  }));
+  return feitos;
+}
+// v5.16, uma vez só (antes de a votação abrir): mata-mata só nas categorias mais importantes e membros ligados às opções
+const MM_2026 = ["personalidade", "momento", "melhor-jogo", "@pior jogo", "engracado", "burro", "mais-bosta", "membro-ano"];
+async function migrate516() {
+  const flag = EDITION_ID + ":mig516";
+  if (!API.on || !API.apiNova || migDone(flag) || !CFG.savedAt) return;
+  if (voteState() !== "aguardando") { LS.set(flag, 1); return; }
+  const c = clone(CFG); delete c.savedAt;
+  markMig(c, flag, EDITION_ID + ":mig510b", EDITION_ID + ":mig511", EDITION_ID + ":mig512", EDITION_ID + ":mig514");
+  const all = c.secoes.flatMap(x => x.perguntas || []);
+  const find = key => key.startsWith("@") ? all.find(q => norm(q.t).startsWith(key.slice(1))) : all.find(q => q.id === key);
+  const keep = new Set(MM_2026.map(find).filter(Boolean));
+  all.forEach(q => { if (keep.has(q)) { if ((q.tipo || "single") === "single" && (q.o || []).length >= 3) q.mm = true; } else delete q.mm; });
+  const feitos = linkMembers(c);
+  const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, setBase: true } });
+  if (!r.ok) return;
+  LS.set(flag, 1); ED.work = null; API.cfgBaseAt = r.data.baseAt || API.cfgBaseAt; ED.linked = feitos;
+  await refreshStatus();
+  toast(`Mata-mata ajustado${feitos.length ? ` e ${pl(feitos.length, "opção ligada", "opções ligadas")} ao membro citado` : ""}. Confira no editor.`);
+}
 // v5.10, uma vez só: o formulário já salvo pelo criador vira o "original" e o "Melhor momento" passa a ser mata-mata
 async function migrate510() {
   const flag = EDITION_ID + ":mig510b";
-  if (!API.on || !API.apiNova || LS.get(flag)) return;   // só com o servidor (api/labum.js) atualizado
+  if (!API.on || !API.apiNova || migDone(flag)) return;   // só com o servidor (api/labum.js) atualizado
   if (!CFG.savedAt || API.cfgBaseAt) { LS.set(flag, 1); return; }
-  const c = clone(CFG); delete c.savedAt;
+  const c = clone(CFG); delete c.savedAt; markMig(c, flag);
   const q = c.secoes.flatMap(x => x.perguntas || []).find(x => x.id === "momento");
   if (q && q.mm === undefined && (q.tipo || "single") === "single" && (q.o || []).length >= 3) q.mm = true;
   const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, setBase: true } });
@@ -3749,6 +3808,7 @@ function renderEditor(body) {
     <div class="ed-bar ${ED.dirty ? "dirty" : ""}" id="ed-bar"><span id="ed-state">${ED.dirty ? "Alterações não salvas" : "Tudo salvo"}</span>
       <span class="row"><button class="btn sm ghost" id="ed-discard" ${ED.dirty ? "" : "disabled"}>Descartar</button><button class="btn sm gold" id="ed-save" ${ED.dirty ? "" : "disabled"}>Salvar alterações</button></span></div>
     ${API.on && !API.apiNova ? `<div class="note-strip" role="alert" style="margin:0 0 12px"><b>O servidor do site está desatualizado.</b> Só o index.html foi atualizado: suba também a pasta <b>api</b> (arquivo api/labum.js) desta versão, junto com sw.js e 404.html. Sem isso, a busca de imagens e o "formulário original" não funcionam.</div>` : ""}
+    ${ED.linked && ED.linked.length ? `<div class="note-strip" style="margin:0 0 12px"><b>Membros ligados automaticamente às opções (confira):</b><br>${ED.linked.map(esc).join("<br>")}<br><button class="btn sm" id="ed-linked-ok" style="margin-top:8px">Entendi</button></div>` : ""}
     ${ED.errors.length ? `<div class="note-strip ed-errors" role="alert"><b>Corrija antes de salvar:</b><br>${ED.errors.map(esc).join("<br>")}</div>` : ""}
     ${nVotes ? `<div class="note-strip" style="margin:0 0 12px">Já existem ${pl(nVotes, "voto", "votos")}. Renomear opções é seguro: os votos acompanham o nome novo. Apagar uma opção ou uma categoria faz os votos dela deixarem de contar. Os nomes dos membros ficam travados enquanto houver votos.</div>` : ""}
     <div class="ed-tabs" role="tablist">${tabs.map(([k, l]) => `<button class="chipbtn ${ED.view === k ? "on" : ""}" data-edview="${k}" role="tab" aria-selected="${ED.view === k}">${l}</button>`).join("")}</div>
@@ -3818,7 +3878,8 @@ function edQuestion(W, si, qi, nq) {
   const q = W.secoes[si].perguntas[qi]; const p = `secoes.${si}.perguntas.${qi}`;
   const tipo = q.tipo || "single"; const opt = tipo === "single" || tipo === "pick";
   const open = !!ED.open[q.id];
-  const summary = `${TIPOS.find(t => t[0] === tipo)[1]}${opt ? ` · ${(q.o || []).length} opções` : ""}${prizeText(q) ? ` · ${prizeText(q)}` : ""}${q.mm ? " · mata-mata" : ""}${q.ind ? " · ranking" : ""}${q.opcional ? " · opcional" : ""}`;
+  const semDono = opt && (q.premio || q.ind || q.premioTxt) ? (q.o || []).filter(o => !o.ref && (membersInText(o.l).length || (q.o || []).some(x => x.ref))).length : 0;
+  const summary = `${semDono ? `⚠ ${semDono} sem membro ligado · ` : ""}${TIPOS.find(t => t[0] === tipo)[1]}${opt ? ` · ${(q.o || []).length} opções` : ""}${prizeText(q) ? ` · ${prizeText(q)}` : ""}${q.mm ? " · mata-mata" : ""}${q.ind ? " · ranking" : ""}${q.opcional ? " · opcional" : ""}`;
   const pos = qi === 0 ? 0 : qi === nq - 1 ? "last" : 1;
   return `<li class="ed-q ${open ? "open" : ""}" id="edq-${esc(q.id)}">
     <div class="ed-q-head"><button class="ed-q-title" data-toggle-q="${esc(q.id)}" aria-expanded="${open}"><b>${esc(q.t || "Sem título")}</b><span class="muted">${esc(summary)}</span></button>
@@ -3859,6 +3920,9 @@ function edOptions(W, si, qi) {
           <select class="field sm" data-bind="${p}.o.${oi}.ref" data-rerender="1" aria-label="Membro ligado"><option value="">Sem membro ligado</option>${W.membros.map(m => `<option ${o.ref === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>
           ${o.ref ? `<select class="field sm" data-bind="${p}.o.${oi}.ref2" data-rerender="1" aria-label="Segundo membro" title="Se a opção ganhar, o prêmio é dividido entre os dois e os dois ganham o troféu"><option value="">+ 2º membro (opcional)</option>${W.membros.filter(m => m.n !== o.ref).map(m => `<option ${o.ref2 === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
         </div>
+        ${(() => { if (o.ref || !o.l) return ""; const sug = membersInText(o.l); const conta = q.premio || q.ind || q.premioTxt;
+          if (!sug.length && !(conta && (q.o || []).some(x => x.ref))) return "";
+          return `<div class="ed-warn">⚠ Sem membro ligado${conta ? ": se vencer, o prêmio e o troféu não vão para ninguém" : ""}.${sug.length ? ` <button type="button" class="btn sm ghost" data-link-sug="${p}.o.${oi}" data-m="${esc(sug[0])}">Ligar a ${esc(sug[0])}</button>` : ""}</div>`; })()}
         ${q.links ? `<input class="field sm ed-link" type="url" inputmode="url" data-bind="${p}.o.${oi}.link" value="${esc(o.link || "")}" maxlength="300" placeholder="Link (ex.: meusite.vercel.app)" aria-label="Link da opção">` : ""}
         ${(o.mais || []).length ? `<div class="ed-dump" aria-label="Dump da opção"><span class="muted" style="font-size:12px">Dump (${o.mais.length}/${DUMP_MAX}):</span>${o.mais.map((m, mi) => `<span class="ed-dump-i">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi}" aria-label="Tirar esta mídia do dump">✕</button></span>`).join("")}</div>` : ""}
       </div>
@@ -4023,6 +4087,8 @@ function bindEditor(body) {
     const [si, qi] = b.dataset.uncutq.split(".").map(Number); const q = W.secoes[si].perguntas[qi];
     q.o.forEach(o => { if (o.imgOrig) { o.img = o.imgOrig; delete o.imgOrig; } }); q.fotos = "shot"; markDirty(); rerender(); toast("Fotos originais de volta. Lembre de salvar.");
   }));
+  $$("[data-link-sug]").forEach(b => b.addEventListener("click", () => { const o = getPath(W, b.dataset.linkSug); o.ref = b.dataset.m; markDirty(); rerender(); }));
+  $("#ed-linked-ok")?.addEventListener("click", () => { ED.linked = null; rerender(); });
   $$("[data-sort-o]").forEach(b => b.addEventListener("click", () => {
     const [si, qi] = b.dataset.sortO.split(".").map(Number); const q = W.secoes[si].perguntas[qi];
     const cmp = (a, c) => String(a.l).localeCompare(String(c.l), "pt-BR", { sensitivity: "base", numeric: true });
