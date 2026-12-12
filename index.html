@@ -3387,8 +3387,8 @@ function refreshAdmin() {
         <label class="switch"><input type="checkbox" id="demo" ${A.demo ? "checked" : ""}> Usar votos de simulação</label></div>
       <div class="panel"><h3>Exportar</h3><p class="muted">Copia os dados para colar numa planilha ou guardar de backup.</p>
         <div class="row"><button class="btn" id="exp-csv">Copiar tabela (CSV)</button><button class="btn" id="exp-json">Copiar backup (JSON)</button></div></div>
-      ${API.on ? `<div class="panel danger"><h3>Começar do zero</h3><p class="muted">Apaga todos os votos e os resultados publicados (por exemplo, para a edição do ano que vem). O formulário, os membros e os administradores continuam. Faça o backup acima antes.</p>
-        <div class="row"><label class="sr" for="wipe-txt">Digite APAGAR</label><input class="field" id="wipe-txt" placeholder="Digite APAGAR" style="max-width:200px" autocomplete="off"><button class="btn" id="wipe" disabled>Apagar todos os votos</button></div></div>`
+      ${API.on ? `<div class="panel danger"><h3>Começar do zero</h3><p class="muted">Apaga todos os votos e os resultados desta edição (inclusive do Hall da Fama e da página ao vivo) e a votação volta para <b>aguardando início</b>. O formulário, os membros, os convites, os administradores e as datas de abertura e encerramento continuam. Faça o backup acima antes.</p>
+        <div class="row"><label class="sr" for="wipe-txt">Digite APAGAR</label><input class="field" id="wipe-txt" placeholder="Digite APAGAR" style="max-width:200px" autocomplete="off"><button class="btn" id="wipe" disabled>Zerar votação</button></div></div>`
       : `<div class="panel"><h3>Limpar</h3><p class="muted">Apaga os votos por código guardados neste navegador.</p>
         <div class="row"><button class="btn" id="clear-imp">Apagar votos importados</button></div></div>`}`;
     const pub = async () => { const r = await publishResults(); if (r) { await copy(resultsUrl(), "Resultados publicados. Link copiado!"); refreshAdmin(); } };
@@ -3407,7 +3407,11 @@ function refreshAdmin() {
     $("#wipe")?.addEventListener("click", async e => {
       e.target.disabled = true;
       const r = await api("wipe", { method: "POST", auth: true, body: { confirm: "APAGAR" } });
-      if (r.ok) { API.published = false; LS.del(K.cer); toast("Todos os votos foram apagados"); await loadData(); } else toast("Não consegui apagar. Tente de novo.");
+      if (r.ok) {
+        API.published = false; LS.del(K.cer); LS.del(K.sent); LS.del(K.draft);
+        V = { name: V.name, other: false, a: {}, mm: {}, step: 0 }; HALL_STATE.extra = null; HALL_STATE.arch = null;
+        await refreshStatus(); await loadData(); toast("Votação zerada: tudo pronto para começar de novo");
+      } else toast("Não consegui zerar. Tente de novo.");
       refreshAdmin();
     });
     if ($("#clear-imp")) armed($("#clear-imp"), "Clique de novo para confirmar", () => { A.imported = []; LS.set(K.imported, []); refreshAdmin(); toast("Votos importados apagados."); });

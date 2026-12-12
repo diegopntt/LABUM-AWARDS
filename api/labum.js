@@ -520,8 +520,15 @@ module.exports = async (req, res) => {
     if (a === "delvote" && req.method === "POST") { await redis("HDEL", K("votes"), String(body.key || "")); return send(200, { ok: true }); }
     if (a === "wipe" && req.method === "POST") {
       if (body.confirm !== "APAGAR") return send(400, { error: "confirmacao" });
-      await redis("DEL", K("votes")); await redis("DEL", K("results")); await redis("DEL", K("results-oculto")); await redis("DEL", LIVE);
-      return send(200, { ok: true });
+      // começar do zero: votos, resultados (inclusive o desta edição no Hall) e a votação volta a "aguardando início".
+      // Formulário, membros, convites, administradores, datas e abertura automática continuam.
+      await redis("DEL", K("votes"), K("results"), K("results-oculto"), LIVE);
+      const cfg = parse(await redis("GET", K("config")));
+      const ano = String((cfg && cfg.ano) || "").replace(/[^0-9a-z-]/gi, "").slice(0, 12);
+      if (ano) { await redis("HDEL", ARCH, ano); await redis("HDEL", ARCH_HIDDEN, ano); }
+      const st = await settings(); st.started = false; st.closed = false; st.closedAt = null;
+      await redis("SET", K("settings"), JSON.stringify(st));
+      return send(200, { ok: true, ...pubSettings(st) });
     }
     if (a === "settings" && req.method === "POST") {
       const st = await settings();
