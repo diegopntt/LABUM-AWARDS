@@ -3330,6 +3330,26 @@ async function resizeImage(file, { max = 1100, square = false } = {}) {
   while (url.length > 850000 && q > .5) { q -= .08; url = cv.toDataURL("image/jpeg", q); }
   return url;
 }
+// foto, vídeo ou áudio de uma opção do formulário: foto vai direto; vídeo/áudio vai para o repositório
+// da edição (liberado para os votantes) e a capa do vídeo vira a foto da opção
+async function edUploadMedia(file, onProg) {
+  const tipo = rpTipoOf(file.type || "", file.name || "");
+  if (tipo === "imagem") return { img: await uploadImage(file) };
+  if (tipo !== "video" && tipo !== "audio") throw new Error("tipo");
+  if (file.size > RP_MAX) throw new Error("grande");
+  const ano = String(CFG.ano);
+  const f = file.type ? file : new File([file], file.name, { type: tipo === "video" ? "video/mp4" : "audio/mpeg" });
+  const id = await rpUpload({ titulo: (file.name || "Mídia do formulário").replace(/\.[a-z0-9]+$/i, "").slice(0, 140), cat: "" }, f, onProg, ano);
+  const pub = await api("repoupd", { method: "POST", auth: true, body: { ano, id, publico: true, status: "usado", usadoEm: "Formulário" } });
+  if (!pub.ok) throw new Error("publico");
+  const out = { vid: `${ano}:${id}`, vtipo: tipo };
+  if (tipo === "video") {
+    const cap = await videoThumb(f, 1000);
+    if (cap) { const up = await api("upimg", { method: "POST", auth: true, body: { data: cap } }); if (up.ok) out.img = "up:" + up.data.id; }
+  }
+  return out;
+}
+const edUpErr = e => toast(e && e.message === "grande" ? `Arquivo grande demais (máximo ${Math.round(RP_MAX / 1048576)} MB). Corte ou comprima o vídeo e tente de novo.` : e && e.message === "cheio" ? "O repositório está cheio. Apague arquivos antigos na aba Repositório." : e && e.message === "tipo" ? "Esse tipo de arquivo não vale aqui: use foto, vídeo ou áudio." : "Não consegui enviar. Tente de novo.");
 async function uploadImage(file, opts) {
   const data = await resizeImage(file, opts);
   const r = await api("upimg", { method: "POST", auth: true, body: { data } });
@@ -3454,7 +3474,7 @@ function edOptions(W, si, qi) {
   const q = W.secoes[si].perguntas[qi]; const p = `secoes.${si}.perguntas.${qi}`; const os = q.o || [];
   return `<div class="ed-opts"><div class="ed-opts-head"><b>Opções</b><span class="row"><button class="btn sm ghost" data-add-all="${si}.${qi}">Adicionar todos os membros</button><button class="btn sm gold" data-add-o="${si}.${qi}">Adicionar opção</button></span></div>
     <ul class="ed-list">${os.map((o, oi) => `<li class="ed-opt">
-      ${edThumb(o.img || (o.ref ? (W.membros.find(m => m.n === o.ref) || {}).foto : ""), o.l)}
+      ${o.vid && !o.img ? `<span class="ed-thumb">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>` : edThumb(o.img || (o.ref ? (W.membros.find(m => m.n === o.ref) || {}).foto : ""), o.l)}
       <div class="ed-opt-fields">
         <input class="field" data-bind="${p}.o.${oi}.l" value="${esc(o.l)}" maxlength="200" placeholder="Texto da opção" aria-label="Texto da opção">
         <div class="ed-opt-sub">
@@ -3464,9 +3484,9 @@ function edOptions(W, si, qi) {
         ${(o.mais || []).length ? `<div class="ed-dump" aria-label="Dump da opção"><span class="muted" style="font-size:12px">Dump (${o.mais.length}/${DUMP_MAX}):</span>${o.mais.map((m, mi) => `<span class="ed-dump-i">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi}" aria-label="Tirar esta mídia do dump">✕</button></span>`).join("")}</div>` : ""}
       </div>
       <span class="row ed-opt-actions">
-        <label class="btn sm ghost filebtn">${o.img ? "Trocar foto" : "Foto"}<input type="file" accept="image/*" data-upload="${p}.o.${oi}.img" hidden></label>
-        ${o.img || o.vid ? `<label class="btn sm ghost filebtn">+ Dump<input type="file" accept="image/*" multiple data-mais="${p}.o.${oi}" hidden></label>` : ""}
-        ${o.img ? `<button class="btn sm ghost" data-noimg="${p}.o.${oi}">Tirar foto</button>` : ""}
+        <label class="btn sm ghost filebtn">${o.img || o.vid ? "Trocar mídia" : "Foto ou vídeo"}<input type="file" accept="image/*,video/*,audio/*" data-media="${p}.o.${oi}" hidden></label>
+        ${o.img || o.vid ? `<label class="btn sm ghost filebtn">+ Dump<input type="file" accept="image/*,video/*,audio/*" multiple data-mais="${p}.o.${oi}" hidden></label>` : ""}
+        ${o.img || o.vid ? `<button class="btn sm ghost" data-noimg="${p}.o.${oi}">${o.vid ? "Tirar mídia" : "Tirar foto"}</button>` : ""}
         ${arrowBtns("o", `${si}.${qi}`, oi, oi === 0 ? 0 : oi === os.length - 1 ? "last" : 1)}
         <button class="icon-btn" data-del-o="${si}.${qi}.${oi}" aria-label="Remover opção">✕</button>
       </span></li>`).join("") || `<li class="muted">Nenhuma opção ainda.</li>`}</ul></div>`;
@@ -3622,7 +3642,7 @@ function bindEditor(body) {
     markDirty(); rerender(); toast(added ? `${added} membro(s) adicionado(s)` : "Todos os membros já estão na lista");
   }));
   $$("[data-del-o]").forEach(b => b.addEventListener("click", () => { const [si, qi, oi] = b.dataset.delO.split(".").map(Number); W.secoes[si].perguntas[qi].o.splice(oi, 1); markDirty(); rerender(); }));
-  $$("[data-noimg]").forEach(b => b.addEventListener("click", () => { delete getPath(W, b.dataset.noimg).img; markDirty(); rerender(); }));
+  $$("[data-noimg]").forEach(b => b.addEventListener("click", () => { const o = getPath(W, b.dataset.noimg); delete o.img; delete o.vid; delete o.vtipo; markDirty(); rerender(); }));
   // mover para cima/baixo
   $$("[data-move]").forEach(b => b.addEventListener("click", () => {
     const d = +b.dataset.d; let arr, i;
@@ -3642,12 +3662,27 @@ function bindEditor(body) {
     if (room <= 0) { toast(`Cada opção aceita até ${DUMP_MAX} mídias no dump.`); return; }
     const lbl = inp.closest("label"); lbl.firstChild.textContent = "Enviando…";
     let ok = 0;
-    for (const f of files.slice(0, room)) { try { o.mais.push({ img: await uploadImage(f) }); ok++; lbl.firstChild.textContent = `Enviando ${ok}…`; } catch {} }
+    let lastErr = null;
+    for (const f of files.slice(0, room)) {
+      try { o.mais.push(await edUploadMedia(f, (i, n) => { lbl.firstChild.textContent = `Enviando ${ok + 1}… ${Math.round(i / n * 100)}%`; })); ok++; lbl.firstChild.textContent = `Enviando ${ok}…`; }
+      catch (e) { lastErr = e; }
+    }
     if (!o.mais.length) delete o.mais;
     markDirty(); rerender();
-    toast(ok ? `${pl(ok, "foto adicionada", "fotos adicionadas")} ao dump${files.length > room ? ` (limite de ${DUMP_MAX})` : ""}. Lembre de salvar.` : "Não consegui enviar as fotos.");
+    if (ok) toast(`${pl(ok, "mídia adicionada", "mídias adicionadas")} ao dump${files.length > room ? ` (limite de ${DUMP_MAX})` : ""}${lastErr ? ", mas alguma falhou" : ""}. Lembre de salvar.`); else edUpErr(lastErr);
   }));
   $$("[data-nomais]").forEach(b => b.addEventListener("click", () => { const o = getPath(W, b.dataset.nomais); o.mais.splice(+b.dataset.mi, 1); if (!o.mais.length) delete o.mais; markDirty(); rerender(); }));
+  $$("[data-media]").forEach(inp => inp.addEventListener("change", async () => {
+    const f = inp.files[0]; if (!f) return;
+    const lbl = inp.closest("label"); const old = lbl.firstChild.textContent; lbl.firstChild.textContent = "Enviando…";
+    try {
+      const m = await edUploadMedia(f, (i, n) => { lbl.firstChild.textContent = `Enviando… ${Math.round(i / n * 100)}%`; });
+      const o = getPath(W, inp.dataset.media);
+      delete o.img; delete o.vid; delete o.vtipo; Object.assign(o, m);
+      const q = getPath(W, inp.dataset.media.replace(/\.o\.\d+$/, "")); if (q && !q.fotos) q.fotos = "shot";
+      markDirty(); rerender(); toast(`${m.vid ? (m.vtipo === "audio" ? "Áudio" : "Vídeo") : "Foto"} enviado. Lembre de salvar.`);
+    } catch (e) { edUpErr(e); lbl.firstChild.textContent = old; }
+  }));
   $$("[data-upload]").forEach(inp => inp.addEventListener("change", async () => {
     const f = inp.files[0]; if (!f) return;
     const lbl = inp.closest("label"); const old = lbl.firstChild.textContent; lbl.firstChild.textContent = "Enviando…";
@@ -3755,7 +3790,7 @@ const RP_ICON = { imagem: "🖼️", video: "🎬", audio: "🎧", texto: "💬"
 const rpCats = () => PERGUNTAS.filter(q => q !== yesNoQ()).map(q => q.t);
 const rpSize = n => !n ? "0 KB" : n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const rpDate = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
-const rpTipoOf = mime => /^image\//.test(mime) ? "imagem" : /^video\//.test(mime) ? "video" : /^audio\//.test(mime) ? "audio" : "arquivo";
+const rpTipoOf = (mime, nome = "") => !mime && /\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(nome) ? "video" : !mime && /\.(mp3|m4a|ogg|opus|wav|aac)$/i.test(nome) ? "audio" : /^image\//.test(mime) ? "imagem" : /^video\//.test(mime) ? "video" : /^audio\//.test(mime) ? "audio" : "arquivo";
 
 // ---------- membros citados e categoria sugerida (a partir do texto) ----------
 const RP_ALIAS = { "Alpha": ["alpha", "presida", "gayriok"], "Ueslei": ["ueslei", "uesley", "baiano", "wizzard"], "Micael": ["micael", "mica", "mvt", "mvbosta"], "Diego": ["diego", "diegop"],
@@ -3941,14 +3976,14 @@ async function canvasFrom(src, max, type = "image/jpeg", q = .8) {
   cv.getContext("2d").drawImage(src, 0, 0, cv.width, cv.height);
   return cv.toDataURL(type, q);
 }
-async function videoThumb(file) {
+async function videoThumb(file, max = 420) {
   const url = URL.createObjectURL(file);
   try {
     const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
     await new Promise((ok, fail) => { v.onloadeddata = ok; v.onerror = fail; setTimeout(fail, 6000); });
     v.currentTime = Math.min(1, (v.duration || 2) / 3);
     await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 2500); });
-    return await canvasFrom(v, 420, "image/jpeg", .72);
+    return await canvasFrom(v, max, "image/jpeg", max > 420 ? .82 : .72);
   } catch { return ""; } finally { URL.revokeObjectURL(url); }
 }
 // prepara um arquivo para envio: prints grandes são reduzidos (mantendo leitura), o resto vai como está
@@ -3964,22 +3999,23 @@ async function rpPrepare(file) {
   } else if (tipo === "video") thumb = await videoThumb(file);
   return { tipo, blob, thumb, mime: blob.type || file.type || "application/octet-stream", nome: file.name || "colado.png" };
 }
-async function rpUpload(meta, file, setProg) {
+async function rpUpload(meta, file, setProg, ano = RP.ano) {
   const p = file ? await rpPrepare(file) : null;
   if (p && p.blob.size > RP_MAX) throw new Error("grande");
   const b64 = p ? (await readDataURL(p.blob)).split(",")[1] : "";
   const chunks = p ? Math.max(1, Math.ceil(b64.length / RP_CHUNK)) : 0;
-  const r = await api("repoadd", { method: "POST", auth: true, body: { ano: RP.ano, ...meta, tipo: p ? p.tipo : "texto", mime: p ? p.mime : "", nome: p ? p.nome : "", size: p ? p.blob.size : 0, chunks, thumb: p ? p.thumb : "" } });
+  const r = await api("repoadd", { method: "POST", auth: true, body: { ano, ...meta, tipo: p ? p.tipo : "texto", mime: p ? p.mime : "", nome: p ? p.nome : "", size: p ? p.blob.size : 0, chunks, thumb: p ? p.thumb : "" } });
   if (!r.ok) throw new Error(r.data && r.data.error === "repositorio_cheio" ? "cheio" : r.status === 413 ? "grande" : "add");
   for (let i = 0; i < chunks; i++) {
     let ok = false;
     for (let t = 0; t < 3 && !ok; t++) {
-      const c = await api("repochunk", { method: "POST", auth: true, body: { ano: RP.ano, id: r.data.id, i, data: b64.slice(i * RP_CHUNK, (i + 1) * RP_CHUNK) } });
+      const c = await api("repochunk", { method: "POST", auth: true, body: { ano, id: r.data.id, i, data: b64.slice(i * RP_CHUNK, (i + 1) * RP_CHUNK) } });
       ok = c.ok; if (!ok) await new Promise(x => setTimeout(x, 800));
     }
     if (!ok) throw new Error("chunk");
     setProg && setProg(i + 1, chunks);
   }
+  return r.data.id;
 }
 
 function rpOpen(it) {
