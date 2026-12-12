@@ -131,6 +131,39 @@ async function voteList() {
   return out;
 }
 
+// ---------- busca de imagens para o editor (só o criador) ----------
+// A API oficial do Google Imagens não aceita mais cadastros novos, então a busca tenta, em ordem:
+// DuckDuckGo Imagens, Bing Imagens e Wikimedia Commons (as duas primeiras sem chave, pelo mesmo caminho do navegador).
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const tfetch = (u, o = {}, ms = 6000) => fetch(u, { ...o, signal: AbortSignal.timeout(ms) });
+const htmlDec = t => t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+async function ddgImages(q) {
+  const h = await tfetch("https://duckduckgo.com/?" + new URLSearchParams({ q, iax: "images", ia: "images" }), { headers: { "user-agent": UA, "accept-language": "pt-BR,pt;q=0.9" } }).then(r => r.text());
+  const m = /vqd[=:]\s*["']?([\d-]{8,})/.exec(h); if (!m) throw new Error("vqd");
+  const r = await tfetch("https://duckduckgo.com/i.js?" + new URLSearchParams({ l: "br-pt", o: "json", q, vqd: m[1], f: ",,,,,", p: "1" }), { headers: { "user-agent": UA, referer: "https://duckduckgo.com/", accept: "application/json" } });
+  const j = await r.json();
+  return (j.results || []).map(x => ({ img: x.image, th: x.thumbnail, t: x.title, w: x.width, h: x.height, src: x.url }));
+}
+async function bingImages(q) {
+  const h = await tfetch("https://www.bing.com/images/async?" + new URLSearchParams({ q, first: "0", count: "40", mmasync: "1", setlang: "pt-BR" }), { headers: { "user-agent": UA, "accept-language": "pt-BR,pt;q=0.9" } }).then(r => r.text());
+  const out = [];
+  for (const mm of h.matchAll(/\sm="(\{[^"]+\})"/g)) { try { const j = JSON.parse(htmlDec(mm[1])); if (j.murl) out.push({ img: j.murl, th: j.turl || j.murl, t: j.t || "", src: j.purl || "" }); } catch {} }
+  return out;
+}
+async function commonsImages(q) {
+  const u = "https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", generator: "search", gsrsearch: q, gsrnamespace: "6", gsrlimit: "30", prop: "imageinfo", iiprop: "url|size", iiurlwidth: "400", format: "json", origin: "*" });
+  const j = await tfetch(u, { headers: { "user-agent": "LabumAwards/1.0 (site de premiacao entre amigos)" } }).then(r => r.json());
+  return Object.values((j.query && j.query.pages) || {}).map(p => { const ii = (p.imageinfo || [])[0] || {}; return { img: ii.url, th: ii.thumburl || ii.url, t: String(p.title || "").replace(/^File:/, ""), w: ii.width, h: ii.height, src: ii.descriptionurl }; }).filter(x => x.img && /\.(jpe?g|png|webp|gif)$/i.test(x.img));
+}
+// só endereços públicos (evita usar o servidor para acessar rede interna)
+function publicUrl(raw) {
+  let u; try { u = new URL(String(raw || "")); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const h = u.hostname.toLowerCase();
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || /^\[/.test(h) || /^(0|10|127)\./.test(h) || /^169\.254\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^\d+$/.test(h)) return null;
+  return u;
+}
+
 async function session(req) {
   const h = req.headers.authorization || "";
   const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
@@ -171,11 +204,11 @@ module.exports = async (req, res) => {
   try {
     // ---------- público ----------
     if (a === "status") {
-      const [st, keys, cfg, pub, live] = await Promise.all([settings(), redis("HKEYS", K("votes")), redis("GET", K("config")), redis("EXISTS", K("results")), redis("GET", LIVE)]);
+      const [st, keys, cfg, pub, live, baseAt] = await Promise.all([settings(), redis("HKEYS", K("votes")), redis("GET", K("config")), redis("EXISTS", K("results")), redis("GET", LIVE), redis("GET", K("config-base-at"))]);
       // quem já votou, como código (o site compara com os nomes dos membros para colorir as fotos)
       const voted = (keys || []).map(k => sha(EDITION + ":" + k).slice(0, 12));
       const lv = parse(live);
-      return send(200, { ok: true, configured: true, ...pubSettings(st), ownerReady: !!(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD), count: voted.length, voted, published: !!pub, live: lv ? lv.t : null, config: parse(cfg) });
+      return send(200, { ok: true, configured: true, ...pubSettings(st), ownerReady: !!(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD), count: voted.length, voted, published: !!pub, live: lv ? lv.t : null, config: parse(cfg), cfgBaseAt: baseAt ? +baseAt : null });
     }
     if (a === "img") {
       const id = String(req.query.id || "").replace(/[^a-z0-9]/g, "").slice(0, 40);
@@ -410,6 +443,30 @@ module.exports = async (req, res) => {
     if (s.role !== "owner") return send(403, { error: "so_criador" });
 
     // ---------- só o criador ----------
+    if (a === "imgsearch" && req.method === "POST") {
+      const q = String(body.q || "").replace(/\s+/g, " ").trim().slice(0, 120);
+      if (!q) return send(400, { error: "vazio" });
+      if (await tooMany(K("rl:img:" + s.user), 60, 600)) return send(429, { error: "muitas_buscas" });
+      // as três fontes em paralelo, com prazo curto (a função da Vercel tem limite de tempo); vale a primeira da lista que trouxer resultado
+      const fontes = [["DuckDuckGo", ddgImages], ["Bing", bingImages], ["Wikimedia Commons", commonsImages]];
+      const res = await Promise.all(fontes.map(([, fn]) => Promise.race([fn(q).catch(() => []), new Promise(ok => setTimeout(() => ok([]), 6500))])));
+      for (let i = 0; i < fontes.length; i++) {
+        const seen = new Set();
+        const items = (res[i] || []).filter(x => x.img && /^https?:/.test(x.img) && !seen.has(x.img) && seen.add(x.img)).slice(0, 40);
+        if (items.length) return send(200, { ok: true, fonte: fontes[i][0], items });
+      }
+      return send(200, { ok: true, fonte: null, items: [] });
+    }
+    if (a === "imgfetch" && req.method === "POST") {
+      const u = publicUrl(body.url); if (!u) return send(400, { error: "endereco_invalido" });
+      let r; try { r = await tfetch(u.href, { headers: { "user-agent": UA, accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8", referer: u.origin + "/" }, redirect: "follow" }, 10000); } catch { return send(502, { error: "nao_baixou" }); }
+      if (!r.ok) return send(502, { error: "nao_baixou", status: r.status });
+      const ct = String(r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (!/^image\/(jpeg|jpg|png|webp|gif|avif)$/.test(ct)) return send(415, { error: "nao_e_imagem" });
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length > 3 * 1024 * 1024) return send(413, { error: "grande_demais" });   // a resposta da Vercel tem limite de 4,5 MB
+      return send(200, { ok: true, data: `data:${ct === "image/jpg" ? "image/jpeg" : ct};base64,${buf.toString("base64")}` });
+    }
     if (a === "import" && req.method === "POST") {
       let novos = 0, atual = 0, ign = 0;
       const cfg = parse(await redis("GET", K("config")));
@@ -495,8 +552,20 @@ module.exports = async (req, res) => {
       if (body.reset) {
         const S = stateOf(await settings());
         if (S.started && !S.closed) return send(409, { error: "votacao_aberta" });   // os votos são conferidos contra o formulário salvo
+        // "original" = o formulário que o criador marcou como original; sem marcação, o do código
+        const base = await redis("GET", K("config-base"));
+        if (base) { await redis("SET", K("config"), base); return send(200, { ok: true, reset: true, config: parse(base) }); }
         await redis("DEL", K("config")); return send(200, { ok: true, reset: true });
       }
+      if (body.setBase && !body.config) {
+        // marca o formulário salvo agora como o "original" (Restaurar original volta para ele)
+        const cur = await redis("GET", K("config"));
+        if (!cur) { await redis("DEL", K("config-base"), K("config-base-at")); return send(200, { ok: true, baseAt: null }); }
+        const t = Date.now();
+        await redis("SET", K("config-base"), cur); await redis("SET", K("config-base-at"), String(t));
+        return send(200, { ok: true, baseAt: t });
+      }
+      if (body.clearBase) { await redis("DEL", K("config-base"), K("config-base-at")); return send(200, { ok: true, baseAt: null }); }
       const c = body.config;
       if (!c || typeof c !== "object" || !Array.isArray(c.secoes) || !Array.isArray(c.membros)) return send(400, { error: "config_invalida" });
       const txt = JSON.stringify({ ...c, savedAt: Date.now() });
@@ -509,6 +578,7 @@ module.exports = async (req, res) => {
         if (sumiu.length) return send(409, { error: "membros_travados", nomes: sumiu });
       }
       await redis("SET", K("config"), txt);
+      if (body.setBase) { const t = Date.now(); await redis("SET", K("config-base"), txt); await redis("SET", K("config-base-at"), String(t)); return send(200, { ok: true, baseAt: t }); }
       return send(200, { ok: true });
     }
     if (a === "upimg" && req.method === "POST") {

@@ -1555,7 +1555,7 @@ async function refreshStatus() {
   const r = await api("status");
   if (!(r.ok && r.data && r.data.configured)) return false;
   API.on = true; applyVoteState(r.data); API.ownerReady = !!r.data.ownerReady; API.count = r.data.count; API.published = !!r.data.published; API.live = r.data.live || null;
-  API.votedCodes = new Set(Array.isArray(r.data.voted) ? r.data.voted : []); API.cfgBaseAt = r.data.cfgBaseAt || null;
+  API.votedCodes = new Set(Array.isArray(r.data.voted) ? r.data.voted : []); API.cfgBaseAt = r.data.cfgBaseAt || null; API.apiNova = "cfgBaseAt" in r.data;
   const cfg = r.data.config;
   if (cfg && Array.isArray(cfg.secoes)) { if (JSON.stringify(cfg) !== JSON.stringify(CFG)) { applyConfig(cfg); LS.set(K.cfg, cfg); } }
   else if (CFG !== DEFAULT_CFG) { applyConfig(DEFAULT_CFG); LS.del(K.cfg); }
@@ -2782,15 +2782,15 @@ async function migrate511() {
 }
 // v5.10, uma vez só: o formulário já salvo pelo criador vira o "original" e o "Melhor momento" passa a ser mata-mata
 async function migrate510() {
-  const flag = EDITION_ID + ":mig510";
-  if (!API.on || LS.get(flag)) return;
+  const flag = EDITION_ID + ":mig510b";
+  if (!API.on || !API.apiNova || LS.get(flag)) return;   // só com o servidor (api/labum.js) atualizado
   if (!CFG.savedAt || API.cfgBaseAt) { LS.set(flag, 1); return; }
   const c = clone(CFG); delete c.savedAt;
   const q = c.secoes.flatMap(x => x.perguntas || []).find(x => x.id === "momento");
   if (q && q.mm === undefined && (q.tipo || "single") === "single" && (q.o || []).length >= 3) q.mm = true;
   const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, setBase: true } });
-  if (!r.ok) return;
-  API.cfgBaseAt = r.data.baseAt || Date.now(); LS.set(flag, 1); ED.work = null;
+  if (!r.ok || !r.data.baseAt) return;
+  API.cfgBaseAt = r.data.baseAt; LS.set(flag, 1); ED.work = null;
   await refreshStatus();
 }
 
@@ -3463,13 +3463,14 @@ function renderEditor(body) {
   body.innerHTML = `
     <div class="ed-bar ${ED.dirty ? "dirty" : ""}" id="ed-bar"><span id="ed-state">${ED.dirty ? "Alterações não salvas" : "Tudo salvo"}</span>
       <span class="row"><button class="btn sm ghost" id="ed-discard" ${ED.dirty ? "" : "disabled"}>Descartar</button><button class="btn sm gold" id="ed-save" ${ED.dirty ? "" : "disabled"}>Salvar alterações</button></span></div>
+    ${API.on && !API.apiNova ? `<div class="note-strip" role="alert" style="margin:0 0 12px"><b>O servidor do site está desatualizado.</b> Só o index.html foi atualizado: suba também a pasta <b>api</b> (arquivo api/labum.js) desta versão, junto com sw.js e 404.html. Sem isso, a busca de imagens e o "formulário original" não funcionam.</div>` : ""}
     ${ED.errors.length ? `<div class="note-strip ed-errors" role="alert"><b>Corrija antes de salvar:</b><br>${ED.errors.map(esc).join("<br>")}</div>` : ""}
     ${nVotes ? `<div class="note-strip" style="margin:0 0 12px">Já existem ${pl(nVotes, "voto", "votos")}. Renomear opções é seguro: os votos acompanham o nome novo. Apagar uma opção ou uma categoria faz os votos dela deixarem de contar. Os nomes dos membros ficam travados enquanto houver votos.</div>` : ""}
     <div class="ed-tabs" role="tablist">${tabs.map(([k, l]) => `<button class="chipbtn ${ED.view === k ? "on" : ""}" data-edview="${k}" role="tab" aria-selected="${ED.view === k}">${l}</button>`).join("")}</div>
     <div id="ed-body">${ED.view === "membros" ? edMembers(W) : ED.view === "geral" ? edGeneral(W) : edForm(W)}</div>
     <div class="panel ed-reset"><h3>Formulário original</h3>
       <p class="muted">${API.cfgBaseAt ? `O original é o formulário que você marcou em ${esc(fmtWhen(new Date(API.cfgBaseAt).toISOString()))}.` : "O original é o formulário que veio no código desta edição."} "Restaurar original" desfaz as edições salvas depois disso.</p>
-      <div class="row"><button class="btn sm" id="ed-setbase" ${ED.dirty || !CFG.savedAt ? "disabled" : ""}>Tornar o salvo o original</button><button class="btn sm" id="ed-reset">Restaurar original</button></div>
+      <div class="row"><button class="btn sm" id="ed-setbase" ${ED.dirty || !CFG.savedAt || !API.apiNova ? "disabled" : ""}>Tornar o salvo o original</button><button class="btn sm" id="ed-reset" ${API.apiNova ? "" : "disabled"}>Restaurar original</button></div>
       ${ED.dirty ? `<p class="muted" style="margin:8px 0 0">Salve as alterações antes de marcar como original.</p>` : ""}</div>`;
   bindEditor(body);
   window.scrollTo(0, y);
@@ -3851,7 +3852,7 @@ function openImgSearch(opts) {
     try { await pick(await fetchImageData(url)); st.textContent = ""; }
     catch (e) {
       if (th && th !== url) { try { const d = await fetchImageData(th); st.textContent = "A imagem original não deixou baixar; usei a versão menor."; await pick(d); return; } catch {} }
-      st.textContent = e.message === "grande_demais" ? "Essa imagem é grande demais para baixar (mais de 3 MB). Escolha outra." : "Esse site não deixou baixar a imagem. Escolha outra ou copie e cole.";
+      st.textContent = e.message === "acao_desconhecida" ? "O servidor do site está numa versão antiga: suba também o arquivo api/labum.js." : e.message === "grande_demais" ? "Essa imagem é grande demais para baixar (mais de 3 MB). Escolha outra." : "Esse site não deixou baixar a imagem. Escolha outra ou copie e cole.";
     }
   };
   const search = async () => {
@@ -3860,7 +3861,7 @@ function openImgSearch(opts) {
     st.textContent = "Buscando…"; grid.innerHTML = "";
     const r = await api("imgsearch", { method: "POST", auth: true, body: { q } });
     if (closed) return;
-    if (!r.ok) { st.textContent = r.status === 429 ? "Muitas buscas seguidas. Espere uns minutos." : "Não consegui buscar agora. Use \"Abrir no Google Imagens\" e cole a imagem aqui."; return; }
+    if (!r.ok) { st.textContent = r.status === 429 ? "Muitas buscas seguidas. Espere uns minutos." : r.status === 404 ? "O servidor do site está numa versão antiga: suba também o arquivo api/labum.js desta versão. Enquanto isso, use \"Abrir no Google Imagens\" e cole a imagem aqui." : r.status === 401 ? "Sua sessão expirou. Entre de novo no painel." : `Não consegui buscar agora (erro ${r.status || "de conexão"}). Use "Abrir no Google Imagens" e cole a imagem aqui.`; return; }
     const items = r.data.items || [];
     if (!items.length) { st.textContent = "Nada encontrado. Tente outras palavras ou use o Google Imagens e cole a imagem aqui."; return; }
     st.textContent = `${items.length} sugestões (${r.data.fonte}). Toque numa para ajustar.`;
