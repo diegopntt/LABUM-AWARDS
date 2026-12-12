@@ -1118,7 +1118,11 @@ body.ovl-open{overflow:hidden}
 .curtain.open .c-l{transform:translateX(-102%) scaleX(.7)}
 .curtain.open .c-r{transform:translateX(102%) scaleX(.7)}
 .curtain.open .c-top{transform:translateY(-110%)}
+.how-hidden{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin:26px 0 0}
+#como .btn{margin-left:10px;flex:none}
 .champ-art{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.duo{display:inline-flex;vertical-align:middle;margin-left:6px}.duo .duo-av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid var(--panel-2);font-size:9px}.duo .duo-av + .duo-av{margin-left:-7px}
+.opt.member .duo{margin:0 4px 0 0}.opt.member .duo .duo-av{width:34px;height:34px}.opt.member .duo .duo-av + .duo-av{margin-left:-12px}
 </style>
 </head>
 <body>
@@ -1437,7 +1441,10 @@ const optPhoto = o => o ? (imgSrc(o.img) || (optRef(o) ? memberPhoto(optRef(o)) 
 // todas as mídias de uma opção: a principal (foto ou vídeo) + o "dump" (o.mais, até 10 extras)
 const DUMP_MAX = 10;
 const optMedia = o => !o ? [] : [...(o.img || o.vid ? [{ img: o.img, vid: o.vid, vtipo: o.vtipo }] : []), ...(Array.isArray(o.mais) ? o.mais.filter(m => m && (m.img || m.vid)) : [])];
-const optFace = o => optRef(o) ? memberPhoto(optRef(o)) : "";           // foto do membro (rosto)
+const optFace = o => optRef(o) ? memberPhoto(optRef(o)) : "";
+// membros citados numa opção (até dois: ref e ref2). Prêmio de uma opção com dois membros é dividido entre eles.
+const optRefs = o => !o ? [] : [...new Set([o.ref, o.ref2].filter(r => r && MEMB && MEMB.has(r)))];
+const duoTag = o => optRefs(o).length > 1 ? `<span class="duo" title="Dois membros: o prêmio é dividido">${optRefs(o).map(m => avatar(m, "duo-av")).join("")}</span>` : "";           // foto do membro (rosto)
 function avatar(name, cls = "av") {
   const src = memberPhoto(name);
   if (src) return `<img class="${cls} photo" src="${src}" alt="" loading="lazy">`;
@@ -1820,13 +1827,13 @@ function renderHome() {
     </div>
     <div class="note-strip">${API.hidePrizes ? "A premiação desta edição ainda será revelada." : "Lembrando que o ranking é feito pelo número de premiações nas categorias individuais!"}</div>
 
-    <div class="section-title" id="como"><h2>Como funciona</h2><span class="line"></span></div>
+    ${CFG.semComoFunciona ? (isOwnerRole() ? `<p class="muted how-hidden">"Como funciona" está oculto para os visitantes. <button class="btn sm ghost" id="how-toggle">Mostrar de novo</button></p>` : "") : `    <div class="section-title" id="como"><h2>Como funciona</h2><span class="line"></span>${isOwnerRole() ? `<button class="btn sm ghost" id="how-toggle" title="Só você vê este botão">Ocultar seção</button>` : ""}</div>
     <div class="how">
       <div class="how-i"><span class="how-n num">1</span><div><h3>Quem vota</h3><p>Os ${nm} membros da LABUM. Cada um recebe da organização um <b>convite pessoal</b>, um link só seu, e vota uma vez. Não repasse o seu: quem tiver o link vota no seu lugar.</p></div></div>
       <div class="how-i"><span class="how-n num">2</span><div><h3>Até quando</h3><p>${end ? `Até ${esc(fmtOpens(end))}.` : "Até a organização encerrar a votação."} Mudou de ideia? Dá para alterar o voto quantas vezes quiser até lá: vale o último envio.</p></div></div>
       <div class="how-i"><span class="how-n num">3</span><div><h3>A revelação</h3><p>Os vencedores são revelados na cerimônia, ao vivo na call, e quem estiver no celular acompanha em <a href="#ao-vivo">Ao vivo</a>. Depois, os resultados ficam publicados aqui e no Hall da Fama.</p></div></div>
       <div class="how-i"><span class="how-n num">4</span><div><h3>Quem vê o quê</h3><p>Todo mundo vê quem já votou e quem falta. A apuração fica fechada até a votação encerrar: antes disso, ninguém do grupo vê parcial.</p></div></div>
-    </div>
+    </div>`}
 
     <div class="section-title" id="regras"><h2>Regras</h2><span class="line"></span></div>
     <div class="rules">${CFG.regras.map(r => `<div class="rule"><div>${escR(r)}</div></div>`).join("")}</div>
@@ -1846,6 +1853,13 @@ function renderHome() {
   $("#showcode")?.addEventListener("click", () => go("enviado"));
   $("#install")?.addEventListener("click", installApp);
   $("#retry-home")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); if (view === "") renderHome(); });
+  $("#how-toggle")?.addEventListener("click", async e => {
+    e.target.disabled = true;
+    const c = clone(CFG); delete c.savedAt; if (c.semComoFunciona) delete c.semComoFunciona; else c.semComoFunciona = true;
+    const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c } });
+    if (!r.ok) { e.target.disabled = false; toast("Não consegui salvar. Entre no painel e tente de novo."); return; }
+    await refreshStatus(); toast(c.semComoFunciona ? "\"Como funciona\" oculto para todos" : "\"Como funciona\" de volta na página inicial"); if (view === "") renderHome();
+  });
   if (state === "aguardando") startCountdown(() => { if (view === "") renderHome(); }, "abre");
   else if (state === "aberta" && end) startCountdown(() => { if (view === "") renderHome(); }, "fecha");
 }
@@ -1996,7 +2010,8 @@ function renderQuestion(q) {
       q.o.map((o, i) => {
         const on = sel.includes(o.l);
         const ref = optRef(o);
-        const body = `${!o.img && ref ? avatar(ref) : ""}<span class="lbl">${esc(o.l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</span><span class="check">${ICON.check}</span>`;
+        const duo = optRefs(o).length > 1;
+        const body = `${!o.img && ref ? (duo ? duoTag(o) : avatar(ref)) : ""}<span class="lbl">${esc(o.l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${o.img && duo ? duoTag(o) : ""}</span><span class="check">${ICON.check}</span>`;
         if (o.img || o.vid) return `<div class="opt-wrap">
             <button type="button" class="opt pic" role="${role}" aria-checked="${on}" data-q="${q.id}" data-v="${esc(o.l)}" ${full && !on ? "disabled" : ""}><span class="thumb">${o.img ? `<img src="${esc(imgSrc(o.img))}" alt="" loading="lazy">` : `<span class="thumb-ic">${o.vtipo === "audio" ? "🎧" : "🎬"}</span>`}${o.vid ? `<span class="thumb-play" aria-hidden="true">${o.vtipo === "audio" ? "♪" : "▶"}</span>` : ""}${optMedia(o).length > 1 ? `<span class="thumb-dump" aria-hidden="true">${ICON.dump} ${optMedia(o).length}</span>` : ""}</span>${body}</button>
             <button type="button" class="zoom" data-zoom="${q.id}" data-i="${i}" aria-label="${optMedia(o).length > 1 ? `Ver as ${optMedia(o).length} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(o.l)}">${o.vid && optMedia(o).length < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button>${linkA(optLink(q, o))}</div>`;
@@ -2636,7 +2651,7 @@ function breakSingleTies(R, votes) {
     if (r.mmVice && keep(x => r.mmVice.get(x.l) || 0)) via = TIE_RULES[5];
     if (!via && r.mmWins && keep(x => r.mmWins.get(x.l) || 0)) via = TIE_RULES[6];
     // 1) neutros
-    const mems = new Set(cand.map(memberOf).filter(Boolean).map(norm));
+    const mems = new Set(cand.flatMap(x => optRefs(x.o).length ? optRefs(x.o) : [memberOf(x)]).filter(Boolean).map(norm));
     if (mems.size) {
       let cnt = null;
       if (named) { cnt = new Map(cand.map(x => [x.l, 0])); votes.forEach(v => { if (mems.has(norm(v.n || ""))) return; const a = v.a[q.id]; if (cnt.has(a)) cnt.set(a, cnt.get(a) + 1); }); }
@@ -2692,10 +2707,11 @@ function ranking(R) {
   const P = new Map();
   const get = n => { if (!P.has(n)) P.set(n, { nome: n, premios: 0, grana: 0, votos: 0, top: 0, cats: [] }); return P.get(n); };
   PERGUNTAS.filter(q => q.ind && hasOpts(q)).forEach(q => {
-    const r = R[q.id]; const who = x => optRef(x.o) || x.l;
-    r.rows.forEach(x => { get(who(x)).votos += x.n; });
+    const r = R[q.id]; const who = x => { const rs = optRefs(x.o); return rs.length ? rs : [optRef(x.o) || x.l]; };
+    r.rows.forEach(x => who(x).forEach(m => { get(m).votos += x.n; }));
     const share = q.tipo === "pick" ? (q.premio || 0) : (q.premio || 0) / Math.max(1, r.winners.length);
-    r.winners.forEach(w => { const p = get(who(w)); p.premios++; p.grana += share; p.top = Math.max(p.top, q.premio || 0); p.cats.push(q.t + (r.tie ? " (empate)" : "")); });
+    // opção com dois membros: os dois ganham o troféu e o dinheiro é dividido
+    r.winners.forEach(w => { const ms = who(w); ms.forEach(m => { const p = get(m); p.premios++; p.grana += share / ms.length; p.top = Math.max(p.top, q.premio || 0); p.cats.push(q.t + (r.tie ? " (empate)" : "") + (ms.length > 1 ? " (em dupla)" : "")); }); });
   });
   // troféus → valor ganho → votos recebidos → categoria mais valiosa vencida → sorteio fixo
   const sd = n => { let h = 2166136261; for (const ch of EDITION_ID + "rank" + n) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -2717,7 +2733,7 @@ function payouts(R, rk) {
     const valor = q.premio || 0;
     if (valor) {
       const share = q.tipo === "pick" ? valor : valor / r.winners.length;
-      r.winners.forEach(w => { const m = optRef(w.o) || (MEMB.has(w.l) ? w.l : firstMember(w.l)); if (m) add(m, q.t, share); else semDono.push(`${q.t}: ${w.l} (${brl(share)})`); });
+      r.winners.forEach(w => { const ms = optRefs(w.o); if (ms.length > 1) { ms.forEach(m => add(m, q.t + " (dividido)", share / ms.length)); return; } const m = optRef(w.o) || (MEMB.has(w.l) ? w.l : firstMember(w.l)); if (m) add(m, q.t, share); else semDono.push(`${q.t}: ${w.l} (${brl(share)})`); });
     } else if (q.premioTxt) {
       // prêmio fixo escrito no texto, como "R$ 0,10 para Biel"
       const v = moneyIn(q.premioTxt), para = /para\s+(.+)$/i.exec(q.premioTxt); const m = para && firstMember(para[1]);
@@ -2877,7 +2893,7 @@ async function renderAdmin() {
   $("#adm-year").addEventListener("change", e => { A.year = e.target.value || null; refreshAdmin(); });
   $("#reload")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); await loadData(); RP.loaded = false; refreshAdmin(); e.target.disabled = false; toast("Atualizado"); });
   if (!A.loaded) { await loadData(); if (view !== "admin") return; }
-  if (owner) { await migrate511(); await migrate512(); await migrate510(); }
+  if (owner) { await migrate511(); await migrate512(); await migrate513(); await migrate510(); }
   refreshAdmin(); startPoll();
 }
 // v5.11, uma vez só: no "Melhor projeto", o link que estava no campo Detalhe vira link de verdade (clicável)
@@ -2948,6 +2964,44 @@ async function migrate512() {
   LS.set(flag, 1); ED.work = null; API.cfgBaseAt = r.data.baseAt || API.cfgBaseAt;
   await refreshStatus();
   if (feito.length) toast("Formulário 2026 ajustado (ordem, prêmios, emojis, mata-mata e banners). Confira no editor.");
+}
+// v5.14, uma vez só (e só antes de a votação abrir): premiação total ≈ R$ 40. Categorias ×~1,2 sobre a tabela de R$ 30
+// (de 5 em 5 centavos; as que podem ter dupla ficam em múltiplos de 10 centavos) e premiação geral R$ 12 / 6 / 3.
+const PREMIOS_2026 = {
+  "momento": 2.00, "melhor-msg": 1.80, "@melhor projeto": 1.60, "pior-msg": 1.40,
+  "squad-ff": 0.05, "lineup-lol": 0.10, "melhor-ff": 0.20, "pior-ff": 0.05, "melhor-lol": 0.25, "pior-lol": 0.10, "melhor-cr": 0.25, "@pior player valorant": 0.10,
+  "apostador": 0.20, "nordestino": 0.20, "vagabundo": 0.20, "sudestino": 0.25, "clubista": 0.25, "tesao": 0.25,
+  "@membro mais politizado": 0.30, "trabalhador": 0.30, "toxico": 0.30, "bicha": 0.50, "mais-doente": 0.50, "insuportavel": 0.50,
+  "engracado": 0.60, "burro": 0.70, "mais-bosta": 1.20, "membro-ano": 3.80
+};
+const PREMIOS_TXT_2026 = {
+  "desaura": "R$ 0,50 para Biel, obviamente",
+  "squad-ff": "R$ 0,05 para cada um dos quatro mais votados",
+  "lineup-lol": "R$ 0,10 para cada um dos cinco mais votados",
+  "vagabundo": "R$ 0,20 + vídeos motivacionais do El Gato no PV para acordar"
+};
+const GERAL_2026 = ["R$ 12,00", "R$ 6,00", "R$ 3,00"];
+function applyPremios2026(c) {
+  const all = c.secoes.flatMap(x => x.perguntas || []);
+  const find = key => key.startsWith("@") ? all.find(q => norm(q.t).startsWith(key.slice(1))) : all.find(q => q.id === key);
+  let n = 0;
+  Object.entries(PREMIOS_2026).forEach(([k, v]) => { const q = find(k); if (q && +q.premio !== v) { q.premio = v; n++; } });
+  Object.entries(PREMIOS_TXT_2026).forEach(([k, t]) => { const q = find(k); if (q && q.premioTxt !== t && (q.premioTxt == null || /R\$/.test(q.premioTxt))) { q.premioTxt = t; n++; } });
+  (c.premiacaoGeral || []).slice(0, 3).forEach((g, i) => { if (g.dinheiro !== GERAL_2026[i]) { g.dinheiro = GERAL_2026[i]; n++; } });
+  return n;
+}
+async function migrate513() {
+  const flag = EDITION_ID + ":mig514";
+  if (!API.on || !API.apiNova || LS.get(flag) || !CFG.savedAt) return;
+  if (voteState() !== "aguardando") { LS.set(flag, 1); return; }
+  const c = clone(CFG); delete c.savedAt;
+  const n = applyPremios2026(c);
+  if (!n) { LS.set(flag, 1); return; }
+  const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, setBase: true } });
+  if (!r.ok) return;
+  LS.set(flag, 1); ED.work = null; API.cfgBaseAt = r.data.baseAt || API.cfgBaseAt;
+  await refreshStatus();
+  toast("Premiação atualizada (total ≈ R$ 40). Confira no editor.");
 }
 // v5.10, uma vez só: o formulário já salvo pelo criador vira o "original" e o "Melhor momento" passa a ser mata-mata
 async function migrate510() {
@@ -3281,7 +3335,7 @@ function buildResultsPayload() {
   const cats = PERGUNTAS.filter(q => hasOpts(q) && q !== yq).map(q => {
     const r = R[q.id];
     return { id: q.id, t: q.t, sec: q.sec, tipo: q.tipo, n: q.n || 1, premio: prizeText(q), total: r.total, tie: r.tie, tieNote: r.tieNote || (r.tieBreak ? `Empate entre ${r.tieBreak.empatados.join(", ")}: desempate por ${r.tieBreak.via}.` : undefined), winners: r.winners.map(w => w.l),
-      rows: r.rows.map(x => ({ l: x.l, n: x.n, ref: optRef(x.o) || undefined, img: x.o.img || undefined })) };
+      rows: r.rows.map(x => ({ l: x.l, n: x.n, ref: optRef(x.o) || undefined, ref2: optRefs(x.o)[1] || undefined, img: x.o.img || undefined })) };
   });
   return {
     t: Date.now(), ano: CFG.ano, edicao: CFG.edicao, votos: votes.length,
@@ -3386,7 +3440,7 @@ function payloadToEd(P) {
   const ed = { ano: +P.ano || P.ano, respostas: P.votos, atual: String(P.ano) === String(CFG.ano), cats: [] };
   (P.cats || []).forEach(c => {
     const member = c.rows.every(x => x.ref) || c.tipo === "pick";
-    const win = c.winners.map(l => { const x = c.rows.find(r => r.l === l) || { n: 0 }; return { l, m: x.ref || null, v: x.n }; });
+    const win = c.winners.flatMap(l => { const x = c.rows.find(r => r.l === l) || { n: 0 }; return x.ref2 ? [{ l, m: x.ref, v: x.n }, { l, m: x.ref2, v: x.n }] : [{ l, m: x.ref || null, v: x.n }]; });
     ed.cats.push({ key: CUR_KEY[c.id] || c.id, t: c.t, team: c.tipo === "pick", member, tie: c.tie, total: c.total, winners: win, rows: c.rows.map(x => ({ l: x.l, m: x.ref || null, v: x.n })) });
   });
   if (P.aval) { ed.nota = P.aval.nota; if (P.aval.ind) ed.indicaria = { sim: P.aval.sim, total: P.aval.ind }; }
@@ -3654,6 +3708,7 @@ function edGeneral(W) {
       <label>Edição<input class="field" data-bind="edicao" value="${esc(W.edicao)}" maxlength="40"></label>
       <label>Instagram (sem @)<input class="field" data-bind="instagram" value="${esc(W.instagram)}" maxlength="40"></label>
     </div>
+    <label class="switch" style="margin:4px 0 10px"><input type="checkbox" data-bind="semComoFunciona" data-type="bool" ${W.semComoFunciona ? "checked" : ""}> Ocultar a seção "Como funciona" da página inicial</label>
     <label class="ed-l">Regras <span class="muted">(uma por linha)</span><textarea class="field" data-bind="regras" data-type="lines" rows="4">${esc((W.regras || []).join("\n"))}</textarea></label></div>
     <div class="panel"><h3>Premiação geral</h3>
     ${(W.premiacaoGeral || []).map((p, i) => `<div class="ed-prize"><div class="ed-grid">
@@ -3742,6 +3797,7 @@ function edOptions(W, si, qi) {
         <div class="ed-opt-sub">
           <input class="field sm" data-bind="${p}.o.${oi}.tag" value="${esc(o.tag || "")}" maxlength="80" placeholder="Detalhe (ex.: CE)" aria-label="Detalhe">
           <select class="field sm" data-bind="${p}.o.${oi}.ref" data-rerender="1" aria-label="Membro ligado"><option value="">Sem membro ligado</option>${W.membros.map(m => `<option ${o.ref === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>
+          ${o.ref ? `<select class="field sm" data-bind="${p}.o.${oi}.ref2" data-rerender="1" aria-label="Segundo membro" title="Se a opção ganhar, o prêmio é dividido entre os dois e os dois ganham o troféu"><option value="">+ 2º membro (opcional)</option>${W.membros.filter(m => m.n !== o.ref).map(m => `<option ${o.ref2 === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
         </div>
         ${q.links ? `<input class="field sm ed-link" type="url" inputmode="url" data-bind="${p}.o.${oi}.link" value="${esc(o.link || "")}" maxlength="300" placeholder="Link (ex.: meusite.vercel.app)" aria-label="Link da opção">` : ""}
         ${(o.mais || []).length ? `<div class="ed-dump" aria-label="Dump da opção"><span class="muted" style="font-size:12px">Dump (${o.mais.length}/${DUMP_MAX}):</span>${o.mais.map((m, mi) => `<span class="ed-dump-i">${m.img ? `<img src="${esc(imgSrc(m.img))}" alt="">` : `<span class="ed-dump-ic">${m.vtipo === "audio" ? "🎧" : "🎬"}</span>`}<button type="button" class="ed-dump-x" data-nomais="${p}.o.${oi}" data-mi="${mi}" aria-label="Tirar esta mídia do dump">✕</button></span>`).join("")}</div>` : ""}
@@ -3791,7 +3847,7 @@ function edClean(W) {
       ["nota", "premioTxt", "emoji"].forEach(k => { if (!q[k] || !String(q[k]).trim()) delete q[k]; else if (k === "emoji") q[k] = String(q[k]).trim(); });
       if (q.premio === "" || q.premio == null || isNaN(q.premio)) delete q.premio;
       if (q.tipo === "single" || q.tipo === "pick") {
-        q.o.forEach(o => { o.l = o.l.trim(); if (!o.tag) delete o.tag; if (!o.ref) delete o.ref; if (!o.img) { delete o.img; delete o.imgOrig; } if (q.links && o.link && linkHref(o.link)) o.link = String(o.link).trim(); else delete o.link; });
+        q.o.forEach(o => { o.l = o.l.trim(); if (!o.tag) delete o.tag; if (!o.ref) delete o.ref; if (!o.ref || !o.ref2 || o.ref2 === o.ref) delete o.ref2; if (!o.img) { delete o.img; delete o.imgOrig; } if (q.links && o.link && linkHref(o.link)) o.link = String(o.link).trim(); else delete o.link; });
         if (!q.links) delete q.links;
         q.o.forEach(o => {
           if (!Array.isArray(o.mais)) { delete o.mais; return; }
@@ -5030,6 +5086,7 @@ function catSlide(s) {
   const dumpImgs = q.tipo === "single" && !r.tie ? optMedia(wins[0].o).map(m => m.img).filter(Boolean).slice(0, 12) : [];
   if (dumpImgs.length > 1) media = `<div class="w-dump">${dumpImgs.map((k, j) => `<img class="w-img ${j ? "" : "on"}" src="${esc(imgSrc(k))}" alt="">`).join("")}<span class="w-dump-n">${ICON.dump} ${dumpImgs.length}</span></div>`;
   else if (q.tipo === "single" && !r.tie && wins[0].o.img) media = `<img class="w-img" src="${esc(imgSrc(wins[0].o.img))}" alt="">`;
+  else if (q.tipo === "single" && !r.tie && optRefs(wins[0].o).length > 1) media = `<div class="w-faces">${optRefs(wins[0].o).map(m => `<img src="${esc(memberPhoto(m))}" alt="">`).join("")}</div>`;
   else if (q.tipo === "single" && !r.tie && optFace(wins[0].o)) media = `<div class="w-face"><img src="${esc(optFace(wins[0].o))}" alt=""></div>`;
   else if (wins.some(w => optPhoto(w.o))) media = `<div class="w-faces ${wins.length > 4 ? "many" : ""}">${wins.map(w => optPhoto(w.o) ? `<img src="${esc(optPhoto(w.o))}" alt="">` : "").join("")}</div>`;
   const vt = q.tipo === "pick" || r.tie ? "" : `<span class="wv"><b class="num">${wins[0].n}</b> de ${pl(r.total, "voto", "votos")}</span><span class="wv-pct num">${pct(wins[0].n, r.total)}%</span>`;
