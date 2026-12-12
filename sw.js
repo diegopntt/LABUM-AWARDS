@@ -1,7 +1,7 @@
 // LABUM Awards — service worker: deixa o site instalável, abre a última versão mesmo sem internet
 // e guarda as fotos e vídeos do formulário para não precisar baixar de novo.
 // A página sempre tenta a rede primeiro, então atualizações na Vercel chegam na hora.
-const CACHE = "labum-v10";
+const CACHE = "labum-v12";
 const MEDIA = "labum-media-v1";      // fotos (a=img) e vídeos (a=pubmedia): o endereço muda quando a mídia muda
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(["/"])).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

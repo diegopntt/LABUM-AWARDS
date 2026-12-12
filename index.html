@@ -1123,6 +1123,33 @@ body.ovl-open{overflow:hidden}
 .champ-art{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .duo{display:inline-flex;vertical-align:middle;margin-left:6px}.duo .duo-av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid var(--panel-2);font-size:9px}.duo .duo-av + .duo-av{margin-left:-7px}
 .opt.member .duo{margin:0 4px 0 0}.opt.member .duo .duo-av{width:34px;height:34px}.opt.member .duo .duo-av + .duo-av{margin-left:-12px}
+
+/* mata-mata v2: mídia e voto separados */
+.mm-card{display:flex;flex-direction:column;background:var(--panel-2);border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.mm-card:hover{border-color:rgba(255,61,141,.6)}
+.mm-card .mm-pick{border:0;border-radius:0;background:none;height:auto;flex:1}
+.mm-card:has(.mm-link) .mm-pick{border-radius:0}
+.mm-card .mm-link{border:0;border-top:1px solid var(--line);margin:0;border-radius:0}
+.mm-view{all:unset;box-sizing:border-box;display:block;position:relative;cursor:zoom-in;width:100%}
+.mm-view:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.mm-view .mm-media{width:100%}
+.mm-view-tag{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(9,8,10,.82);color:#fff;font-size:12.5px;font-weight:800;border:1px solid rgba(255,255,255,.2)}
+.mm-view-tag svg{width:13px;height:13px}
+.mm-view:hover .mm-view-tag{background:var(--pink);border-color:var(--pink)}
+.mm-go{display:inline-block;margin:8px 12px 12px;padding:7px 16px;border-radius:999px;background:var(--pink);color:#fff;font-size:13px;letter-spacing:.04em}
+.mm-pick:hover .mm-go{filter:brightness(1.1)}
+.mm-card.win{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,185,76,.35)}
+.mm-card.win .mm-go{background:var(--gold);color:#1a1306}
+.mm-card.win .mm-pick{box-shadow:none}
+@media (max-width:560px){
+  .mm-card.has-media{flex-direction:row;flex-wrap:wrap}
+  .mm-card.has-media .mm-view{width:42%;flex:none}
+  .mm-card.has-media .mm-view .mm-media{height:100%;min-height:96px;aspect-ratio:auto}
+  .mm-card.has-media .mm-pick{flex:1;min-width:0;flex-direction:column;justify-content:center}
+  .mm-card.has-media .mm-link{width:100%}
+  .mm-go{display:inline-block;margin:6px 10px 10px;padding:6px 14px;font-size:12px}
+  .mm-view-tag{left:5px;bottom:5px;padding:3px 7px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -2085,7 +2112,13 @@ function bindVote() {
   });
   $("#inv-other")?.addEventListener("click", () => { forgetInvite(); V.name = ""; saveDraft(); renderVote(); });
   // perguntas
-  $$(".opt[data-q]").forEach(b => b.addEventListener("click", () => choose(b)));
+  $$(".opt[data-q]").forEach(b => b.addEventListener("click", e => {
+    // vídeo/áudio: tocar na miniatura (onde está o ▶) abre o player em vez de votar
+    const z = b.classList.contains("pic") && e.target.closest(".thumb") && $(".zoom", b.parentElement);
+    const q = QMAP[b.dataset.q], o = q && q.o[z ? +z.dataset.i : -1];
+    if (z && o && (o.vid || optMedia(o).length > 1)) { e.preventDefault(); openLightbox(q, +z.dataset.i); return; }
+    choose(b);
+  }));
   PERGUNTAS.filter(mmOn).forEach(q => { if ($("#mm-" + q.id)) mmBind(q); });
   Object.keys(PAIR).forEach(id => { if ($("#q-" + id)) pairUI(QMAP[id]); });
   $$(".zoom").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openLightbox(QMAP[b.dataset.zoom], +b.dataset.i); }));
@@ -2186,10 +2219,13 @@ function mmMedia(q, o, cls = "") {
 }
 function mmCard(q, l, side) {
   const i = q.o.findIndex(o => o.l === l), o = q.o[i], nm = optMedia(o).length;
-  return `<div class="mm-card" data-side="${side}">
-    <button type="button" class="mm-pick" data-mm="${esc(l)}">${mmMedia(q, o)}<span class="mm-lbl">${esc(l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}</span><span class="mm-go">Escolher</span></button>
+  // foto/vídeo: tocar na mídia ABRE a mídia (não vota); o voto é no texto / botão "Escolher"
+  const hasMedia = !!(o.img || o.vid);
+  const ver = o.vid && nm < 2 ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : nm > 1 ? `Ver ${nm} mídias` : "Ampliar";
+  return `<div class="mm-card ${hasMedia ? "has-media" : ""}" data-side="${side}">
+    ${hasMedia ? `<button type="button" class="mm-view" data-mmzoom="${i}" aria-label="${esc(ver)}: ${esc(l)}">${mmMedia(q, o)}<span class="mm-view-tag" aria-hidden="true">${o.vid && nm < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom} ${esc(ver)}</span></button>` : ""}
+    <button type="button" class="mm-pick" data-mm="${esc(l)}" aria-label="Escolher: ${esc(l)}">${hasMedia ? "" : mmMedia(q, o)}<span class="mm-lbl">${esc(l)}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${duoTag(o)}</span><span class="mm-go">Escolher</span></button>
     ${linkA(optLink(q, o), "opt-link mm-link")}
-    ${o.img || o.vid ? `<button type="button" class="zoom" data-mmzoom="${i}" aria-label="${nm > 1 ? `Ver as ${nm} mídias` : o.vid ? (o.vtipo === "audio" ? "Ouvir" : "Assistir") : "Ampliar foto"}: ${esc(l)}">${o.vid && nm < 2 ? (o.vtipo === "audio" ? "♪" : "▶") : ICON.zoom}</button>` : ""}
   </div>`;
 }
 function mmHTML(q) {
@@ -2197,10 +2233,10 @@ function mmHTML(q) {
   if (!st) {
     const clash = v && pairConflict(q, V.a) && mmPairBlock(q);
     if (v && !clash && q.o.some(o => o.l === v)) return mmChampHTML(q, v, null, null);
-    const n = mmLabels(q).length, blocked = q.o.length - n;
+    const n = mmLabels(q).length;
     return `<div class="mm-intro">
       ${clash ? `<p class="pair-note bad">Seu campeão aqui era ${esc(v)}, que agora é o seu voto em "${esc(QMAP[PAIR[q.id]].t)}". Refaça o mata-mata.</p>` : ""}
-      <p>🥊 ${n} na disputa, ${n - 1} ${n - 1 === 1 ? "duelo" : "duelos"}${blocked ? ` (sem ${esc(V.a[PAIR[q.id]])}, que já é seu voto em "${esc(QMAP[PAIR[q.id]].t)}")` : ""}. Em cada duelo, toque no melhor dos dois: quem perde sai, quem ganha segue até sobrar o seu campeão. A chave é sorteada para cada votante.</p>
+      <p>🥊 ${n} na disputa, ${n - 1} ${n - 1 === 1 ? "duelo" : "duelos"}. Em cada duelo, toque no melhor dos dois: quem perde sai, quem ganha segue até sobrar o seu campeão. A chave é sorteada para cada votante.</p>
       <div class="mm-strip">${q.o.map((o, i) => `<button type="button" class="mm-mini" data-mmzoom="${i}" title="${esc(o.l)}" aria-label="Ver: ${esc(o.l)}">${mmMedia(q, o, "mini")}</button>`).join("")}</div>
       <button type="button" class="btn pink" data-mmstart>Começar o mata-mata</button></div>`;
   }
@@ -2628,9 +2664,17 @@ async function fetchNeutral() {
    4) força na edição: mais votos somando todas as categorias individuais (quando as opções são membros)
    5) sorteio (sempre o mesmo resultado para os mesmos empatados) */
 const TIE_RULES = ["voto dos neutros", "categoria espelho", "campeão da edição anterior", "força na edição", "sorteio", "vice no mata-mata", "duelos vencidos no mata-mata"];
-const memberOf = x => optRef(x.o) || (MEMB && MEMB.has(x.l) ? x.l : null);
+// QUEM É O DONO DE UMA OPÇÃO (mesma regra para ranking, Pix, Hall, cartas e desempates):
+// membros ligados no editor (até dois) → o texto é o nome de um membro → o primeiro membro citado no texto → ninguém
+function optOwners(o, l = o && o.l) {
+  const rs = optRefs(o); if (rs.length) return rs;
+  if (MEMB && MEMB.has(l)) return [l];
+  const fm = typeof firstMember === "function" ? firstMember(l || "") : null;
+  return fm ? [fm] : [];
+}
+const memberOf = x => optOwners(x.o, x.l)[0] || null;
 function prevEditionWinners(qid) {
-  const key = (typeof CUR_KEY !== "undefined" && CUR_KEY[qid]) || qid;
+  const key = typeof hallKey === "function" ? hallKey(qid, (QMAP[qid] || {}).t) : qid;
   const eds = [...((typeof HALL !== "undefined" && HALL.editions) || [])];
   const arch = (typeof HALL_STATE !== "undefined" && HALL_STATE.arch) || {};
   Object.values(arch).forEach(P => { if (P && !eds.some(e => String(e.ano) === String(P.ano)) && typeof payloadToEd === "function") eds.push(payloadToEd(P)); });
@@ -2641,7 +2685,8 @@ function prevEditionWinners(qid) {
 function seededPick(arr, seed) { let h = 2166136261; for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return arr[(h >>> 0) % arr.length]; }
 function breakSingleTies(R, votes) {
   const tot = new Map();
-  PERGUNTAS.filter(q => q.ind && q.tipo === "single").forEach(q => R[q.id].rows.forEach(x => { const k = memberOf(x) || x.l; tot.set(k, (tot.get(k) || 0) + x.n); }));
+  PERGUNTAS.filter(q => q.ind && q.tipo === "single").forEach(q => R[q.id].rows.forEach(x => optOwners(x.o, x.l).forEach(k => tot.set(k, (tot.get(k) || 0) + x.n))));
+  const forca = x => { const ow = optOwners(x.o, x.l); return ow.length ? Math.max(...ow.map(k => tot.get(k) || 0)) : 0; };
   const named = votes.some(v => v.n);
   PERGUNTAS.filter(q => q.tipo === "single" && hasOpts(q)).forEach(q => {
     const r = R[q.id]; if (!r.tie || r.winners.length < 2) return;
@@ -2651,8 +2696,8 @@ function breakSingleTies(R, votes) {
     if (r.mmVice && keep(x => r.mmVice.get(x.l) || 0)) via = TIE_RULES[5];
     if (!via && r.mmWins && keep(x => r.mmWins.get(x.l) || 0)) via = TIE_RULES[6];
     // 1) neutros
-    const mems = new Set(cand.flatMap(x => optRefs(x.o).length ? optRefs(x.o) : [memberOf(x)]).filter(Boolean).map(norm));
-    if (mems.size) {
+    const mems = new Set(cand.flatMap(x => optOwners(x.o, x.l)).map(norm));
+    if (!via && mems.size) {
       let cnt = null;
       if (named) { cnt = new Map(cand.map(x => [x.l, 0])); votes.forEach(v => { if (mems.has(norm(v.n || ""))) return; const a = v.a[q.id]; if (cnt.has(a)) cnt.set(a, cnt.get(a) + 1); }); }
       else if (A.neutral && A.neutral[q.id]) cnt = new Map(Object.entries(A.neutral[q.id]));
@@ -2664,9 +2709,9 @@ function breakSingleTies(R, votes) {
       if (keep(oppN, Math.min)) via = TIE_RULES[1];
     }
     // 3) campeão da edição anterior (só se um dos empatados venceu)
-    if (!via) { const prev = new Set(prevEditionWinners(q.id).map(norm)); const champs = cand.filter(x => prev.has(norm(memberOf(x) || x.l))); if (champs.length === 1) { cand = champs; via = TIE_RULES[2]; } }
+    if (!via) { const prev = new Set(prevEditionWinners(q.id).map(norm)); const champs = cand.filter(x => prev.has(norm(x.l)) || optOwners(x.o, x.l).some(m => prev.has(norm(m)))); if (champs.length === 1) { cand = champs; via = TIE_RULES[2]; } }
     // 4) força na edição
-    if (!via && keep(x => tot.get(memberOf(x) || x.l) || 0)) via = TIE_RULES[3];
+    if (!via && keep(forca)) via = TIE_RULES[3];
     // 5) sorteio
     if (!via) { cand = [seededPick([...cand].sort((a, b) => a.l.localeCompare(b.l, "pt")), EDITION_ID + q.id + cand.map(x => x.l).sort().join("|"))]; via = TIE_RULES[4]; }
     r.winners = [cand[0]]; r.tie = false; r.tieBreak = { via, empatados };
@@ -2677,12 +2722,12 @@ function breakSingleTies(R, votes) {
 // somando todas as categorias individuais; se ainda empatar, ordem alfabética.
 function breakPickTies(R) {
   const tot = new Map();
-  PERGUNTAS.filter(q => q.ind && q.tipo === "single").forEach(q => R[q.id].rows.forEach(x => { const k = optRef(x.o) || x.l; tot.set(k, (tot.get(k) || 0) + x.n); }));
+  PERGUNTAS.filter(q => q.ind && q.tipo === "single").forEach(q => R[q.id].rows.forEach(x => optOwners(x.o, x.l).forEach(k => tot.set(k, (tot.get(k) || 0) + x.n))));
   PERGUNTAS.filter(q => q.tipo === "pick").forEach(q => {
     const r = R[q.id]; if (!r.tie) return;
     const cut = Math.min(...r.winners.map(x => x.n));
     const sure = r.winners.filter(x => x.n > cut), tied = r.winners.filter(x => x.n === cut);
-    const key = x => tot.get(optRef(x.o) || x.l) || 0;
+    const key = x => Math.max(0, ...optOwners(x.o, x.l).map(k => tot.get(k) || 0));
     const sd = x => { let h = 2166136261; for (const ch of EDITION_ID + q.id + x.l) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
     tied.sort((a, b) => key(b) - key(a) || sd(a) - sd(b));
     const free = q.n - sure.length, take = tied.slice(0, free), out = tied.slice(free);
@@ -2707,7 +2752,7 @@ function ranking(R) {
   const P = new Map();
   const get = n => { if (!P.has(n)) P.set(n, { nome: n, premios: 0, grana: 0, votos: 0, top: 0, cats: [] }); return P.get(n); };
   PERGUNTAS.filter(q => q.ind && hasOpts(q)).forEach(q => {
-    const r = R[q.id]; const who = x => { const rs = optRefs(x.o); return rs.length ? rs : [optRef(x.o) || x.l]; };
+    const r = R[q.id]; const who = x => optOwners(x.o, x.l);   // opção sem membro dono não entra no ranking
     r.rows.forEach(x => who(x).forEach(m => { get(m).votos += x.n; }));
     const share = q.tipo === "pick" ? (q.premio || 0) : (q.premio || 0) / Math.max(1, r.winners.length);
     // opção com dois membros: os dois ganham o troféu e o dinheiro é dividido
@@ -2733,11 +2778,11 @@ function payouts(R, rk) {
     const valor = q.premio || 0;
     if (valor) {
       const share = q.tipo === "pick" ? valor : valor / r.winners.length;
-      r.winners.forEach(w => { const ms = optRefs(w.o); if (ms.length > 1) { ms.forEach(m => add(m, q.t + " (dividido)", share / ms.length)); return; } const m = optRef(w.o) || (MEMB.has(w.l) ? w.l : firstMember(w.l)); if (m) add(m, q.t, share); else semDono.push(`${q.t}: ${w.l} (${brl(share)})`); });
+      r.winners.forEach(w => { const ms = optOwners(w.o, w.l); if (!ms.length) { semDono.push(`${q.t}: ${w.l} (${brl(share)})`); return; } ms.forEach(m => add(m, q.t + (ms.length > 1 ? " (dividido)" : ""), share / ms.length)); });
     } else if (q.premioTxt) {
       // prêmio fixo escrito no texto, como "R$ 0,10 para Biel"
       const v = moneyIn(q.premioTxt), para = /para\s+(.+)$/i.exec(q.premioTxt); const m = para && firstMember(para[1]);
-      if (v && m) add(m, q.t, v);
+      if (v && m) add(m, q.t, v); else if (v) semDono.push(`${q.t}: ${q.premioTxt}`);
     }
   });
   CFG.premiacaoGeral.forEach((g, i) => { const p = rk[i]; const v = moneyIn(g.dinheiro); if (p && v) { add(p.nome, `Premiação geral (${g.pos})`, v); const x = P.get(p.nome); x.cats -= v; x.geral += v; } });
@@ -3334,8 +3379,8 @@ function buildResultsPayload() {
   const sq = scaleQ(), yq = yesNoQ();
   const cats = PERGUNTAS.filter(q => hasOpts(q) && q !== yq).map(q => {
     const r = R[q.id];
-    return { id: q.id, t: q.t, sec: q.sec, tipo: q.tipo, n: q.n || 1, premio: prizeText(q), total: r.total, tie: r.tie, tieNote: r.tieNote || (r.tieBreak ? `Empate entre ${r.tieBreak.empatados.join(", ")}: desempate por ${r.tieBreak.via}.` : undefined), winners: r.winners.map(w => w.l),
-      rows: r.rows.map(x => ({ l: x.l, n: x.n, ref: optRef(x.o) || undefined, ref2: optRefs(x.o)[1] || undefined, img: x.o.img || undefined })) };
+    return { id: q.id, t: q.t, sec: q.sec, tipo: q.tipo, n: q.n || 1, ind: !!q.ind, premio: prizeText(q), total: r.total, tie: r.tie, tieNote: r.tieNote || (r.tieBreak ? `Empate entre ${r.tieBreak.empatados.join(", ")}: desempate por ${r.tieBreak.via}.` : undefined), winners: r.winners.map(w => w.l),
+      rows: r.rows.map(x => { const ow = optOwners(x.o, x.l); return { l: x.l, n: x.n, ref: ow[0] || undefined, ref2: ow[1] || undefined, img: x.o.img || undefined }; }) };
   });
   return {
     t: Date.now(), ano: CFG.ano, edicao: CFG.edicao, votos: votes.length,
@@ -3431,6 +3476,17 @@ async function renderResults() {
 const HALL_GLORY = new Set(["membro-do-ano", "revelacao", "nordestino", "sudestino", "engracado", "trabalhador", "apostador", "squad-ff", "lineup-lol", "melhor-ff", "melhor-lol", "melhor-cr"]);
 const HALL_SHAME = new Set(["mais-bosta", "burro", "insuportavel", "vagabundo", "pior-internet", "mais-morto", "toxico", "pior-ff", "pior-lol", "pior-cr", "funcao-inutil", "pior-pe", "mais-doente"]);
 const CUR_KEY = { "membro-ano": "membro-do-ano" };
+// chave da categoria no Hall da Fama (a mesma categoria em anos diferentes precisa ter a mesma chave)
+function hallKey(id, t) {
+  if (CUR_KEY[id]) return CUR_KEY[id];
+  const nt = norm(t || "");
+  if (/valorant/.test(nt) && /^(melhor|pior) /.test(nt)) return nt.startsWith("melhor") ? "melhor-player-valorant" : "pior-player-valorant";   // o id melhor-cr era do Clash Royale
+  if (/^melhor projeto/.test(nt)) return "projetos";
+  if (/^cat-/.test(id)) return nt.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || id;   // categoria criada no editor: chave pelo título
+  return id;
+}
+const hallGlory = (k, t) => HALL_GLORY.has(k) || (!HALL_SHAME.has(k) && /^melhor /.test(norm(t || "")));
+const hallShame = (k, t) => HALL_SHAME.has(k) || (!HALL_GLORY.has(k) && /^pior /.test(norm(t || "")));
 // campeão do ranking geral definido pelo grupo quando houve empate
 const HALL_CHAMP = { 2022: "Enzo", 2024: "Ueslei" };
 const HALL_STATE = { year: null, extra: null };
@@ -3439,9 +3495,11 @@ const HALL_STATE = { year: null, extra: null };
 function payloadToEd(P) {
   const ed = { ano: +P.ano || P.ano, respostas: P.votos, atual: String(P.ano) === String(CFG.ano), cats: [] };
   (P.cats || []).forEach(c => {
-    const member = c.rows.every(x => x.ref) || c.tipo === "pick";
+    // conta troféu no Hall o que contou no ranking da edição (categorias "Conta pro ranking") ou tem só membros como opção
+    // edições publicadas por esta versão dizem se a categoria contou no ranking (ind); as antigas, pelo tipo das opções
+    const member = typeof c.ind === "boolean" ? c.ind : (c.rows.every(x => x.ref) || c.tipo === "pick");
     const win = c.winners.flatMap(l => { const x = c.rows.find(r => r.l === l) || { n: 0 }; return x.ref2 ? [{ l, m: x.ref, v: x.n }, { l, m: x.ref2, v: x.n }] : [{ l, m: x.ref || null, v: x.n }]; });
-    ed.cats.push({ key: CUR_KEY[c.id] || c.id, t: c.t, team: c.tipo === "pick", member, tie: c.tie, total: c.total, winners: win, rows: c.rows.map(x => ({ l: x.l, m: x.ref || null, v: x.n })) });
+    ed.cats.push({ key: hallKey(c.id, c.t), t: c.t, team: c.tipo === "pick", member, tie: c.tie, total: c.total, winners: win, rows: c.rows.map(x => ({ l: x.l, m: x.ref || null, m2: x.ref2 || null, v: x.n })) });
   });
   if (P.aval) { ed.nota = P.aval.nota; if (P.aval.ind) ed.indicaria = { sim: P.aval.sim, total: P.aval.ind }; }
   // ranking exatamente como foi anunciado na cerimônia (mesmo critério de desempate)
@@ -3451,7 +3509,9 @@ function payloadToEd(P) {
 async function hallData() {
   const H = clone(HALL);
   // edições publicadas pelo site (arquivo) e a atual publicada entram como mais edições, se ainda não estiverem no histórico
-  if (!HALL_STATE.arch && API.on) { const r = await api("archives"); HALL_STATE.arch = r.ok ? r.data.archives || {} : {}; }
+  // sempre busca de novo depois de 1 minuto (resultados publicados ou atualizados aparecem sem recarregar a página)
+  if (HALL_STATE.t && Date.now() - HALL_STATE.t > 60000) { HALL_STATE.arch = null; HALL_STATE.extra = null; }
+  if (!HALL_STATE.arch && API.on) { const r = await api("archives"); HALL_STATE.arch = r.ok ? r.data.archives || {} : {}; HALL_STATE.t = Date.now(); }
   if (!HALL_STATE.extra && API.on && API.published) {
     const r = await api("results");
     if (r.ok) HALL_STATE.extra = r.data.results;
@@ -3470,9 +3530,9 @@ async function hallData() {
       c.winners.forEach(w => {
         if (!w.m) return;
         const t = tro(w.m); t.total++; t.anos[ed.ano] = (t.anos[ed.ano] || 0) + 1;
-        if (HALL_GLORY.has(c.key)) t.glory++; else if (HALL_SHAME.has(c.key)) t.shame++;
+        if (hallGlory(c.key, c.t)) t.glory++; else if (hallShame(c.key, c.t)) t.shame++;
         t.cats.push({ ano: ed.ano, key: c.key, t: c.t, tie: c.tie && !c.decisao, v: w.v, total: c.total });
-        const x = per.get(w.m) || { p: 0, g: 0, s: 0 }; x.p++; if (HALL_GLORY.has(c.key)) x.g++; else if (HALL_SHAME.has(c.key)) x.s++; per.set(w.m, x);
+        const x = per.get(w.m) || { p: 0, g: 0, s: 0 }; x.p++; if (hallGlory(c.key, c.t)) x.g++; else if (hallShame(c.key, c.t)) x.s++; per.set(w.m, x);
       });
     });
     // empate em troféus: desempata por mais glória, depois menos vergonha, depois nome
@@ -5330,9 +5390,10 @@ const CARD_W = {
   "membro-do-ano": 8, "engracado": 3, "revelacao": 3, "trabalhador": 2.5, "melhor-ff": 2.5, "melhor-lol": 2.5, "melhor-cr": 2.5,
   "sudestino": 1.5, "nordestino": 1.5, "apostador": 1.5, "squad-ff": 1, "lineup-lol": 1, "clubista": .5, "tesao": .5, "bicha": .5,
   "mais-bosta": -4, "burro": -2.5, "insuportavel": -2, "toxico": -1.5, "vagabundo": -1.5, "pior-ff": -1.5, "pior-lol": -1.5, "pior-cr": -1.5,
-  "mais-doente": -1, "pior-pe": -1, "mais-morto": -1, "funcao-inutil": -1, "pior-internet": -.5
+  "mais-doente": -1, "pior-pe": -1, "mais-morto": -1, "funcao-inutil": -1, "pior-internet": -.5,
+  "melhor-player-valorant": 2.5, "pior-player-valorant": -1.5, "membro-mais-politizado": .5, "momento": 1, "projetos": 1
 };
-const catW = key => CARD_W[key] ?? (HALL_GLORY.has(key) ? 1.5 : HALL_SHAME.has(key) ? -1.5 : .5);
+const catW = key => CARD_W[key] ?? (hallGlory(key, key.replace(/-/g, " ")) ? 1.5 : hallShame(key, key.replace(/-/g, " ")) ? -1.5 : .5);
 // acima de 80 a nota cresce mais devagar (ninguém dispara), teto 95
 const ovrFrom = raw => Math.round(clampN(raw > 85 ? 85 + (raw - 85) * .6 : raw, 1, 95));
 const TRAPINHO = { min: -1, nome: "TRAPINHO", a: "#e9e2cf", b: "#9c9378", c: "#3d382b", glow: "rgba(156,147,120,.45)" };
@@ -5349,7 +5410,7 @@ function memberCardData(H, m, ano) {
   if (!ano) {
     const mda = t.cats.filter(c => c.key === "membro-do-ano").length;
     const champ = H.editions.filter(ed => (ed.ranking || [])[0]?.m === m).length;
-    const glory = t.cats.filter(c => HALL_GLORY.has(c.key)).length, shame = t.cats.filter(c => HALL_SHAME.has(c.key)).length;
+    const glory = t.cats.filter(c => hallGlory(c.key, c.t)).length, shame = t.cats.filter(c => hallShame(c.key, c.t)).length;
     const eds = new Set(t.cats.map(c => c.ano)).size;
     const ovr = ovrFrom(65 + t.cats.reduce((s, c) => s + catW(c.key), 0) + champ * 5);
     return { ovr, mda, sub: "CARREIRA", stats: [["Troféus", t.total], ["Membro do ano", mda], ["Ranking geral", champ], ["Positivos", glory], ["Negativos", shame], ["Edições premiado", eds]],
@@ -5357,12 +5418,12 @@ function memberCardData(H, m, ano) {
   }
   const ed = H.editions.find(e => String(e.ano) === String(ano)); if (!ed) return null;
   const won = ed.cats.filter(c => (c.member || c.team) && c.winners.some(w => w.m === m || w.l === m));
-  const votos = ed.cats.reduce((s, c) => s + (c.rows || []).filter(x => x.m === m || x.l === m).reduce((a, x) => a + x.v, 0), 0);
+  const votos = ed.cats.filter(c => c.member || c.team).reduce((s, c) => s + (c.rows || []).filter(x => x.m === m || x.m2 === m || (!x.m && x.l === m)).reduce((a, x) => a + x.v, 0), 0);
   const pos = (ed.ranking || []).findIndex(x => x.m === m) + 1;
   const mda = won.some(c => c.key === "membro-do-ano") ? 1 : 0;
-  const glory = won.filter(c => HALL_GLORY.has(c.key)).length, shame = won.filter(c => HALL_SHAME.has(c.key)).length;
+  const glory = won.filter(c => hallGlory(c.key, c.t)).length, shame = won.filter(c => hallShame(c.key, c.t)).length;
   const ovr = ovrFrom(65 + won.reduce((s, c) => s + catW(c.key) * 1.6, 0) + (pos === 1 ? 6 : pos === 2 ? 3 : pos === 3 ? 1.5 : 0));
-  const order = c => (c.key === "membro-do-ano" ? 0 : HALL_GLORY.has(c.key) ? 1 : HALL_SHAME.has(c.key) ? 3 : 2);
+  const order = c => (c.key === "membro-do-ano" ? 0 : hallGlory(c.key, c.t) ? 1 : hallShame(c.key, c.t) ? 3 : 2);
   return { ovr, mda, sub: String(ano), stats: [["Prêmios no ano", won.length], ["Posição no ranking", pos ? pos + "º" : "–"], ["Votos recebidos", votos], ["Membro do ano", mda ? "Sim" : "Não"], ["Positivos", glory], ["Negativos", shame]],
     titles: [...won].sort((a, b) => order(a) - order(b)).slice(0, 3).map(c => [c.t, c.tie && !c.decisao ? "empate" : `${(c.winners.find(w => w.m === m || w.l === m) || {}).v || ""} votos`]) };
 }
