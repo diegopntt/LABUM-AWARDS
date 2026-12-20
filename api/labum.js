@@ -97,16 +97,38 @@ function aliasOf(q, x) {
 const cfgQuestions = cfg => (cfg && Array.isArray(cfg.secoes) ? cfg.secoes : []).flatMap(s => s.perguntas || [])
   .map(q => ({ ...q, tipo: q.tipo || "single", o: (q.o || []).map(x => typeof x === "string" ? { l: x } : x) }));
 // dados do mata-mata de cada votante (vice e vitórias por opção): servem de critério de desempate
+// mata-mata: o aparelho manda a chave sorteada (ord) e as escolhas de cada duelo (picks);
+// o servidor refaz a chave inteira e tira dela o vice e as vitórias — nada disso é aceito pronto do aparelho
+function mmReplay(ord, picks) {
+  const n = ord.length; let S = 1; while (S < n) S *= 2;
+  const M = S / 2, k = n - M;
+  const real = new Set(Array.from({ length: k }, (_, j) => Math.floor(j * M / k)));
+  let p = 0, round = [];
+  for (let i = 0; i < M; i++) round.push(real.has(i) ? [ord[p++], ord[p++]] : [ord[p++]]);
+  const w = {}; let pi = 0, last = null;
+  for (;;) {
+    const win = [];
+    for (const g of round) {
+      if (g.length === 1) { win.push(g[0]); continue; }
+      const x = picks[pi++]; if (!g.includes(x)) return null;
+      w[x] = (w[x] || 0) + 1; win.push(x); last = g;
+    }
+    if (win.length === 1) { if (pi !== picks.length) return null; return { champ: win[0], vice: last ? (last[0] === win[0] ? last[1] : last[0]) : null, w }; }
+    round = []; for (let i = 0; i < win.length; i += 2) round.push(win.slice(i, i + 2));
+  }
+}
 function cleanMM(raw, cfg, a) {
   const out = {}; if (!raw || typeof raw !== "object") return out;
   for (const q of cfgQuestions(cfg)) {
     const x = raw[q.id]; if (!q.mm || q.tipo !== "single" || !x || typeof x !== "object" || typeof a[q.id] !== "string") continue;
+    if (!Array.isArray(x.ord) || !Array.isArray(x.picks) || x.ord.length > 64 || x.picks.length > 64) continue;
     const has = l => q.o.some(o => o.l === l);
-    const v = aliasOf(q, x.v);
-    const w = {}; let sum = 0, ok = true;
-    for (const [k, n] of Object.entries(x.w || {}).slice(0, 64)) { const l = aliasOf(q, k); if (!has(l) || !Number.isInteger(n) || n < 1 || n > 8) { ok = false; break; } w[l] = (w[l] || 0) + n; sum += n; }
-    if (!ok || sum > q.o.length - 1 || !(w[a[q.id]] >= Math.max(0, ...Object.values(w)))) continue;
-    out[q.id] = { ...(typeof v === "string" && has(v) && v !== a[q.id] ? { v } : {}), w };
+    const ord = x.ord.map(l => aliasOf(q, l)), picks = x.picks.map(l => aliasOf(q, l));
+    // a chave tem todas as opções (ou todas menos a já escolhida na dupla Melhor × Pior), sem repetir
+    if (!ord.every(l => typeof l === "string" && has(l)) || new Set(ord).size !== ord.length || ord.length < Math.max(2, q.o.length - 1)) continue;
+    const R = mmReplay(ord, picks);
+    if (!R || R.champ !== a[q.id]) continue;
+    out[q.id] = { ...(R.vice ? { v: R.vice } : {}), w: R.w };
   }
   return out;
 }
@@ -203,6 +225,53 @@ function stateOf(st, now = Date.now()) {
   const closedAt = st.closed ? (st.closedAt || null) : closed ? new Date(closes).toISOString() : null;
   return { started, closed, timeUp, closedAt };
 }
+const RP_ALIAS = { "Alpha": ["alpha", "presida", "gayriok"], "Ueslei": ["ueslei", "uesley", "baiano", "wizzard"], "Micael": ["micael", "mica", "mvt", "mvbosta"], "Diego": ["diego", "diegop"],
+  "Enzo": ["enzo", "enzola"], "Agrião": ["agriao", "agriola"], "Martins": ["martins", "martinhola"], "M1": ["m1"] };
+function optOwnersSrv(o, l, cfg) {
+  const rs = [o && o.ref, o && o.ref2].filter(Boolean); if (rs.length) return rs;
+  const membros = ((cfg && cfg.membros) || []).map(m => m.n);
+  if (membros.includes(l)) return [l];
+  const t = " " + norm(l || "").replace(/[^a-z0-9]+/g, " ") + " "; let best = null, at = Infinity;
+  membros.forEach(m => (RP_ALIAS[m] || [norm(m).replace(/[^a-z0-9]+/g, " ")]).forEach(a => { const i = t.indexOf(" " + a + " "); if (i >= 0 && i < at) { at = i; best = m; } }));
+  return best ? [best] : [];
+}
+// página ao vivo: só passa o formato que o telão manda, com textos e números conferidos
+// (categoria e opções precisam existir no formulário salvo: ninguém publica texto inventado lá)
+function cleanLive(lv, cfg) {
+  const str = (v, n = 200) => typeof v === "string" ? v.slice(0, n) : undefined;
+  const int = (v, max = 100000) => Number.isInteger(v) && v >= 0 && v <= max ? v : undefined;
+  const k = ["intro", "sec", "cat", "rank", "end"].includes(lv.k) ? lv.k : null; if (!k) return null;
+  const out = { k, ano: str(String(lv.ano || ""), 12), edicao: str(lv.edicao, 60) };
+  const membros = new Set(((cfg && cfg.membros) || []).map(m => m.n));
+  if (k === "sec") out.titulo = str(lv.titulo, 120);
+  if (k === "cat") {
+    const q = cfgQuestions(cfg).find(x => x.t === lv.cat); if (!q) return null;
+    const byL = new Map((q.o || []).map(o => [o.l, o]));
+    const opt = x => { const o = x && byL.get(x.l); return o ? { l: o.l, ref: membros.has(x.ref) ? x.ref : undefined, img: x.img && x.img === o.img ? o.img : undefined, n: int(x.n) } : null; };
+    Object.assign(out, { cat: q.t, emoji: str(lv.emoji, 16), pos: int(lv.pos, 999), of: int(lv.of, 999), secNome: str(lv.secNome, 80), premio: str(lv.premio, 120),
+      noms: (Array.isArray(lv.noms) ? lv.noms : []).slice(0, 30).map(opt).filter(Boolean), suspense: !!lv.suspense });
+    if (Array.isArray(lv.win)) Object.assign(out, { win: lv.win.slice(0, 12).map(opt).filter(Boolean), tie: !!lv.tie, pick: !!lv.pick, total: int(lv.total) });
+  }
+  if (k === "rank") out.pod = (Array.isArray(lv.pod) ? lv.pod : []).slice(0, 3).map(x => ({ pos: int(x.pos, 3), nome: membros.has(x.nome) ? x.nome : undefined, premios: int(x.premios, 999) })).filter(x => x.nome && x.pos);
+  return out;
+}
+const GRACE_MS = 30 * 60e3;                          // tolerância para quem estava no meio do voto quando deu o horário
+async function graceOf(name, S) {
+  if (!S.closed || !S.closedAt) return { ok: false };
+  const end = Date.parse(S.closedAt), b = +(await redis("HGET", K("began"), norm(name))) || 0;
+  if (!b || b >= end || Date.now() > end + GRACE_MS) return { ok: false };
+  if (await redis("HEXISTS", K("votes"), norm(name))) return { ok: false };
+  if (await redis("EXISTS", K("results"))) return { ok: false };
+  return { ok: true, until: end + GRACE_MS };
+}
+// quem começou antes do fim e ainda não enviou (só enquanto dura a tolerância)
+async function pendingVoters(S) {
+  if (!S.closed || !S.closedAt) return [];
+  const end = Date.parse(S.closedAt); if (Date.now() > end + GRACE_MS) return [];
+  const all = await redis("HGETALL", K("began")) || [], out = [];
+  for (let i = 0; i < all.length; i += 2) if (+all[i + 1] < end && !(await redis("HEXISTS", K("votes"), all[i]))) out.push(all[i]);
+  return out.length ? [{ keys: out, until: new Date(end + GRACE_MS).toISOString() }] : [];
+}
 const pubSettings = st => { const S = stateOf(st); return { closed: S.closed, started: S.started, closedAt: S.closedAt, opensAt: st.opensAt || null, closesAt: st.closesAt || null, autoOpen: !!st.autoOpen, hidePrizes: !!st.hidePrizes, now: Date.now() }; };
 const cleanDate = v => { if (v == null || v === "") return null; const d = new Date(String(v)); return isNaN(d) ? undefined : d.toISOString(); };
 
@@ -271,15 +340,29 @@ module.exports = async (req, res) => {
       const r = parse(await redis("GET", K("results")));
       return r ? send(200, { ok: true, results: r }) : send(404, { error: "nao_publicado" });
     }
+    // quem abriu o formulário com a votação aberta fica marcado: se o horário acabar no meio, ainda pode terminar
+    if (a === "begin" && req.method === "POST") {
+      const S = stateOf(await settings());
+      const lk = K("invtry:" + sha(ipOf(req)));
+      const name = await inviteName(body.invite);
+      if (!name) { if (await tooMany(lk, 30, 600)) return send(429, { error: "muitas_tentativas" }); return send(404, { error: "convite_invalido" }); }
+      if (S.started && !S.closed) await redis("HSETNX", K("began"), norm(name), String(Date.now()));
+      const b = +(await redis("HGET", K("began"), norm(name))) || null;
+      return send(200, { ok: true, name, began: b });
+    }
     if (a === "vote" && req.method === "POST") {
       const S = stateOf(await settings());
-      if (S.closed) return send(403, { error: "encerrada" });
       if (!S.started) return send(403, { error: "nao_iniciada" });
       if (JSON.stringify(body).length > 60000) return send(413, { error: "grande_demais" });
       // quem vota é quem tem o convite: o nome vem do servidor, nunca do aparelho
       const lk = K("invtry:" + sha(ipOf(req)));
       const name = await inviteName(body.invite);
       if (!name) { if (await tooMany(lk, 30, 600)) return send(429, { error: "muitas_tentativas" }); return send(403, { error: "convite_invalido" }); }
+      if (S.closed) {
+        // depois do fim só entra quem começou antes, ainda não tinha votado e está dentro da tolerância
+        const g = await graceOf(name, S);
+        if (!g.ok) return send(403, { error: "encerrada" });
+      }
       const v = cleanVote({ ...(body.vote || {}), n: name }, "site");
       if (!v) return send(400, { error: "voto_invalido" });
       const cfg = parse(await redis("GET", K("config")));
@@ -329,15 +412,17 @@ module.exports = async (req, res) => {
     // ---------- dados (criador: com nomes; admin: anônimos) ----------
     if (a === "data") {
       const [votes, st] = await Promise.all([voteList(), settings()]);
+      const pend = (await pendingVoters(stateOf(st)))[0] || null;
+      const pending = pend ? { until: pend.until, n: pend.keys.length, ...(s.role === "owner" ? { keys: pend.keys } : {}) } : null;
       if (s.role === "owner") {
         const adm = await redis("HGETALL", K("admins")); const admins = [];
         for (let i = 0; i < (adm || []).length; i += 2) { const x = parse(adm[i + 1]); if (x) admins.push({ user: adm[i], name: x.name, t: x.t }); }
-        return send(200, { role: s.role, name: s.name, ...pubSettings(st), admins, votes: votes.map(({ dev, ...v }) => v) });
+        return send(200, { role: s.role, name: s.name, ...pubSettings(st), admins, pending, votes: votes.map(({ dev, ...v }) => v) });
       }
       // admin convidado: a apuração só é liberada depois que a votação encerra (a surpresa fica para a cerimônia)
       if (!stateOf(st).closed) return send(200, { role: s.role, name: s.name, ...pubSettings(st), locked: true, count: votes.length, votes: [] });
       const anon = votes.map(v => [sha(EDITION + v.key), v.a, v.mm]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => ({ a: x[1], ...(x[2] ? { mm: x[2] } : {}) }));
-      return send(200, { role: s.role, name: s.name, ...pubSettings(st), votes: anon });
+      return send(200, { role: s.role, name: s.name, ...pubSettings(st), pending, votes: anon });
     }
 
     // desempate pelo "voto dos neutros": recontagem sem os votos dos empatados (só devolve contagens)
@@ -359,7 +444,8 @@ module.exports = async (req, res) => {
         const labels = [...new Set((it.labels || []).map(String))];
         if (top < 1 || tied.length < 2 || labels.length !== tied.length || !labels.every(l => tied.includes(l))) return;
         // membros dos empatados (opção ligada ao membro ou com o nome dele)
-        const mem = new Set(labels.map(l => { const o = q.o.find(x => x.l === l); return norm((o && o.ref) || l); }));
+        // mesma regra de dono da tela do criador: ligação (ref/ref2) → rótulo é um membro → primeiro membro citado no texto
+        const mem = new Set(labels.flatMap(l => optOwnersSrv(q.o.find(x => x.l === l), l, cfg)).map(norm));
         const c = Object.fromEntries(labels.map(l => [l, 0]));
         votes.forEach(v => { if (mem.has(norm(v.n || ""))) return; const x = val(v); if (x in c) c[x]++; });
         res[qid] = c;
@@ -373,7 +459,9 @@ module.exports = async (req, res) => {
       if (!lv) { await redis("DEL", LIVE); return send(200, { ok: true }); }
       // com a votação aberta (ensaio), nada vai para a página ao vivo
       if (!stateOf(await settings()).closed) return send(403, { error: "votacao_aberta" });
-      const txt = JSON.stringify({ ...lv, t: Date.now() });
+      const clean = cleanLive(lv, parse(await redis("GET", K("config"))));
+      if (!clean) return send(400, { error: "ao_vivo_invalido" });
+      const txt = JSON.stringify({ ...clean, t: Date.now() });
       if (txt.length > 20000) return send(413, { error: "grande_demais" });
       await redis("SET", LIVE, txt, "EX", 6 * 3600);
       return send(200, { ok: true });
@@ -522,7 +610,7 @@ module.exports = async (req, res) => {
       if (body.confirm !== "APAGAR") return send(400, { error: "confirmacao" });
       // começar do zero: votos, resultados (inclusive o desta edição no Hall) e a votação volta a "aguardando início".
       // Formulário, membros, convites, administradores, datas e abertura automática continuam.
-      await redis("DEL", K("votes"), K("results"), K("results-oculto"), LIVE);
+      await redis("DEL", K("votes"), K("results"), K("results-oculto"), LIVE, K("began"));
       const cfg = parse(await redis("GET", K("config")));
       const ano = String((cfg && cfg.ano) || "").replace(/[^0-9a-z-]/gi, "").slice(0, 12);
       if (ano) { await redis("HDEL", ARCH, ano); await redis("HDEL", ARCH_HIDDEN, ano); }
@@ -540,6 +628,8 @@ module.exports = async (req, res) => {
       if (body.closed === true) { st.closed = true; st.closedAt = new Date().toISOString(); }
       if (body.closed === false) { st.closed = false; st.closedAt = null; }
       const opening = body.started === true || body.closed === false || body.autoOpen === true;
+      // com os resultados publicados a votação não reabre (despublique antes, se precisar mesmo)
+      if ((body.started === true || body.closed === false) && await redis("EXISTS", K("results"))) return send(409, { error: "publicado" });
       // abrir exige o formulário salvo no servidor: é com ele que cada voto é conferido
       if (opening && !(await redis("EXISTS", K("config")))) return send(409, { error: "sem_formulario" });
       const S = stateOf(st);
@@ -632,6 +722,9 @@ module.exports = async (req, res) => {
       }
       const st = await settings(), S = stateOf(st);
       if (!S.closed) return send(409, { error: "votacao_aberta" });
+      // alguém ainda está terminando o voto dentro da tolerância: só publica se o criador confirmar
+      const pend = (await pendingVoters(S))[0];
+      if (pend && !body.force) return send(409, { error: "votos_pendentes", keys: pend.keys, until: pend.until });
       const results = { ...body.results };
       // ata da apuração: número de cédulas, datas e um lacre (impressão digital das cédulas)
       const votes = (await voteList()).sort((x, y) => x.key < y.key ? -1 : 1);
