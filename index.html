@@ -240,6 +240,12 @@ select.field{appearance:auto}
 .tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin:8px 0 18px;scrollbar-width:none}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .tab.on{color:var(--text);border-bottom-color:var(--pink)}
+.voters:not(.rm-on) [data-rm]{display:none}
+.reassign-wrap{margin-top:14px}.reassign-wrap>summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 18px}
+.subtab{background:var(--panel-2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13.5px;cursor:pointer}
+.subtab.on{color:var(--text);border-color:var(--pink);background:rgba(255,61,141,.1)}
+.subtab:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
 .tile .v{font-family:var(--display);font-size:40px;line-height:1.12;overflow-wrap:anywhere}
@@ -2686,12 +2692,15 @@ async function loadData() {
   if (!r.ok) { A.err = "Não consegui atualizar agora. Tentando de novo em instantes."; return false; }
   A.err = ""; A.loaded = true;
   A.locked = !!r.data.locked; if (A.locked) API.count = r.data.count;
-  const sig = JSON.stringify([r.data.pending, (r.data.votes || []).map(v => [v.key, v.t, v.n]), (r.data.admins || []).map(x => [x.user, x.name]), r.data.closed, r.data.started, r.data.opensAt, r.data.closesAt, r.data.autoOpen, r.data.hidePrizes, r.data.count]);
+  // "novos dados" = votos, administradores ou quem ainda está terminando; abrir/fechar pelo horário e datas só atualizam a tela em silêncio
+  const dsig = JSON.stringify([r.data.pending, (r.data.votes || []).map(v => [v.key, v.t, v.n]), (r.data.admins || []).map(x => [x.user, x.name]), r.data.count]);
+  const sig = JSON.stringify([dsig, r.data.closed, r.data.started, r.data.opensAt, r.data.closesAt, r.data.autoOpen, r.data.hidePrizes]);
   A.changed = A.sig !== undefined && sig !== A.sig; A.sig = sig;
+  A.newData = A.dsig !== undefined && dsig !== A.dsig; A.dsig = dsig;
   if (r.data.role !== "owner" && (A.changed || !A.neutral)) A.needNeutral = true;
   A.votes = (r.data.votes || []).map(v => ({ e: EDITION_ID, n: v.n || "", t: v.t || 0, a: v.a || {}, mm: v.mm || undefined, key: v.key, _src: v.src || "site" }));
   A.admins = r.data.admins || [];
-  A.pending = r.data.pending || null;
+  A.late = r.data.pending || null;      // quem começou antes do fim e ainda pode enviar
   applyVoteState(r.data);
   if (A.needNeutral) await fetchNeutral();
   return true;
@@ -2701,8 +2710,9 @@ function startPoll() {
   stopPoll();
   A.poll = setInterval(async () => {
     if (document.hidden) return;
-    if (await loadData() && A.changed) A.pending = true;
+    if (await loadData() && A.changed) { if (A.newData) A.pending = true; else A.quiet = true; }
     if (A.pending) applyPending();
+    else if (A.quiet && !userBusy()) { A.quiet = false; onData(); }
   }, 10000);
 }
 const userBusy = () => {
@@ -2984,7 +2994,7 @@ function votePanel(owner, votes) {
           ${st === "aguardando" ? `<a class="btn ghost" href="#votar">Ver prévia do formulário</a>` : ""}</div>
         <label class="switch" style="margin-top:12px"><input type="checkbox" id="vp-hide" ${API.hidePrizes ? "checked" : ""}> Ocultar premiações (valores e prêmios do pódio)</label></div>` : ""}
     </div>
-    ${st === "encerrada" && A.pending && A.pending.n ? `<p class="warn-line">⏳ ${A.pending.keys ? `<b>${esc(pendingNames(A.pending.keys).join(", "))}</b> ${A.pending.n > 1 ? "começaram" : "começou"}` : `<b>${A.pending.n}</b> ${A.pending.n > 1 ? "pessoas começaram" : "pessoa começou"}`} a votar antes do fim e ainda ${A.pending.n > 1 ? "podem" : "pode"} enviar até as <b>${hmOf(Date.parse(A.pending.until))}</b>. Espere antes de começar a cerimônia.</p>` : ""}
+    ${st === "encerrada" && A.late && A.late.n ? `<p class="warn-line">⏳ ${A.late.keys ? `<b>${esc(pendingNames(A.late.keys).join(", "))}</b> ${A.late.n > 1 ? "começaram" : "começou"}` : `<b>${A.late.n}</b> ${A.late.n > 1 ? "pessoas começaram" : "pessoa começou"}`} a votar antes do fim e ainda ${A.late.n > 1 ? "podem" : "pode"} enviar até as <b>${hmOf(Date.parse(A.late.until))}</b>. Espere antes de começar a cerimônia.</p>` : ""}
     ${st === "aberta" && falta.length ? `<div class="cobra"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b>Cobrar quem falta (${falta.length})</b><span class="cobra-faces">${falta.map(n => avatar(n, "vav")).join("")}</span></div>
       <textarea class="field sm" id="cobra-txt" rows="4" aria-label="Mensagem de cobrança">${esc(cobrancaMsg(falta))}</textarea>
       <div class="row" style="gap:8px"><a class="btn gold sm" id="cobra-wa" target="_blank" rel="noopener">Enviar no WhatsApp</a><button class="btn sm ghost" id="cobra-copy">Copiar mensagem</button><button class="btn sm ghost" id="cobra-new">Outra frase</button></div></div>` : ""}
@@ -3058,6 +3068,22 @@ function renderPastYear(body) {
   $("#past-back")?.addEventListener("click", () => { A.year = null; const s = $("#adm-year"); if (s) s.value = ""; refreshAdmin(); });
 }
 
+// publicar resultados + PDF (fica na Visão geral depois que a votação encerra)
+function pubPanel(real) {
+  return `${API.on ? `<div class="panel"><h3>Resultados públicos</h3>
+        <p class="muted">${API.published ? "Os resultados estão publicados. Qualquer pessoa com o link vê a contagem de votos de cada categoria (sem nomes de quem votou) e a ata da apuração." : "Depois da cerimônia, publique os resultados para o grupo ver a contagem de votos de cada categoria. Ninguém vê quem votou em quem."}</p>
+        ${voteState() !== "encerrada" ? `<p class="msg bad" style="margin:0 0 10px">Só dá para publicar com a votação encerrada.</p>` : ""}
+        <div class="row">${API.published ? `<button class="btn gold" id="pub-copy">Copiar link</button><button class="btn" id="pub-pdf">${ICON.down} Baixar PDF dos vencedores</button><button class="btn" id="pub-update" ${voteState() === "encerrada" ? "" : "disabled"}>Atualizar com os votos atuais</button><button class="btn" id="pub-off">Despublicar</button>` : `<button class="btn gold" id="pub-on" ${real.length && voteState() === "encerrada" ? "" : "disabled"}>Publicar resultados</button>`}</div>
+        ${API.published ? `<p class="muted" style="font-size:12.5px;margin:10px 0 0">Despublicar só esconde: os resultados saem do site e do Hall da Fama, mas ficam guardados. Publicar de novo traz tudo de volta, com os votos atuais.</p>` : ""}</div>` : ""}`;
+}
+function bindPubPanel() {
+    const pub = async () => { const r = await publishResults(); if (r) { await copy(resultsUrl(), "Resultados publicados. Link copiado!"); refreshAdmin(); } };
+    $("#pub-on")?.addEventListener("click", pub);
+    $("#pub-update")?.addEventListener("click", async () => { if (await publishResults()) toast("Resultados atualizados"); });
+    $("#pub-copy")?.addEventListener("click", () => copy(resultsUrl(), "Link copiado!"));
+    if ($("#pub-off")) armed($("#pub-off"), "Confirmar", async () => { const r = await api("publish", { method: "POST", auth: true, body: { results: null } }); if (r.ok) API.published = false; refreshAdmin(); });
+    $("#pub-pdf")?.addEventListener("click", async e => { const b = e.currentTarget; const r = await api("results"); if (!r.ok) { toast("Publique os resultados antes."); return; } downloadResultsPdf(r.data.results, b); });
+}
 /* ---- painel ---- */
 async function renderAdmin() {
   await whenApi();
@@ -3065,21 +3091,38 @@ async function renderAdmin() {
   const s = session();
   if (!s) { stopPoll(); app.innerHTML = gateHtml("admin"); bindGate(renderAdmin); return; }
   const owner = s.role === "owner";
-  const tabs = owner
-    ? [["geral", "Visão geral"], ...(API.on ? [["convites", "Convites"], ["repo", "Repositório"]] : []), ["categorias", "Categorias"], ["ranking", "Ranking geral"], ["respostas", "Respostas abertas"], ...(API.on ? [["editor", "Editar formulário"]] : []), ["importar", "Lançar códigos"], ...(API.on ? [["admins", "Administradores"]] : []), ["config", "Ferramentas"]]
-    : [["geral", "Visão geral"], ...(API.on ? [["repo", "Repositório"]] : []), ["categorias", "Categorias"], ["ranking", "Ranking geral"], ["respostas", "Respostas abertas"]];
+  // 4 abas no máximo, em ordem de importância; dentro delas, as seções
+  const groups = owner ? [
+    ["geral", "Visão geral", [["geral", "Votação"], ...(API.on ? [["convites", "Convites"]] : []), ["ranking", "Ranking e Pix"], ["categorias", "Categorias"], ["respostas", "Respostas abertas"]]],
+    ...(API.on ? [["editor", "Editar formulário", [["editor", ""]]]] : []),
+    ["config", "Ferramentas", [["config", "Ferramentas"], ...(API.on ? [["admins", "Administradores"]] : []), ["importar", "Lançar códigos"]]],
+    ...(API.on ? [["repo", "Repositório", [["repo", ""]]]] : [])
+  ] : [
+    ["geral", "Visão geral", [["geral", "Votação"], ["ranking", "Ranking"], ["categorias", "Categorias"], ["respostas", "Respostas abertas"]]],
+    ...(API.on ? [["repo", "Repositório", [["repo", ""]]]] : [])
+  ];
+  const tabs = groups.flatMap(g => g[2]);
   if (!tabs.some(t => t[0] === A.tab)) A.tab = "geral";
   app.innerHTML = `${topbar(`<span class="who-chip">${owner ? "Criador" : "Admin"}: ${esc(s.name)}</span><a class="btn sm pink" href="#cerimonia"><span class="hide-xs">Abrir cerimônia</span><span class="show-xs">Cerimônia</span></a><button class="btn sm ghost" id="logout">Sair</button>`, "max-width:1000px")}
   <main class="wrap" style="max-width:1000px"><div class="sec-head" style="padding-top:8px"><div class="kicker">Apuração</div><h2>${owner ? "Painel do criador" : "Painel do administrador"}</h2>
     <div class="row" style="justify-content:space-between"><p id="srcline" class="muted" aria-live="polite" style="margin:0"></p><span class="row" style="gap:8px"><label class="adm-year" id="adm-year-l">Edição <select class="field sm" id="adm-year" aria-label="Edição"><option value="">${esc(CFG.ano)} · atual</option></select></label>${API.on ? `<button class="btn sm ghost" id="reload">Atualizar</button>` : ""}</span></div></div>
-  <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab ${A.tab === k ? "on" : ""}" data-tab="${k}" role="tab" aria-selected="${A.tab === k}">${l}</button>`).join("")}</div>
+  <div id="adm-nav"></div>
   <div id="admin-body">${A.loaded ? "" : `<p class="muted">Carregando votos…</p>`}</div>
   <p class="who-foot">Conectado como <b>${owner ? "Criador" : "Admin"}: ${esc(s.name)}</b></p></main>`;
-  $$(".tab").forEach(t => t.addEventListener("click", () => {
-    if (A.tab === "editor" && t.dataset.tab !== "editor" && ED.dirty) { toast("Você tem alterações não salvas no formulário"); }
-    A.tab = t.dataset.tab; if (A.tab === "repo") RP.loaded = false; $$(".tab").forEach(x => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); }); refreshAdmin();
-  }));
-  $(".tab.on")?.scrollIntoView({ block: "nearest", inline: "center" });
+  A.lastSub = A.lastSub || {};
+  const drawNav = () => {
+    const g = groups.find(x => x[2].some(t => t[0] === A.tab)) || groups[0];
+    A.lastSub[g[0]] = A.tab;
+    $("#adm-nav").innerHTML = `<div class="tabs" role="tablist">${groups.map(([k, l]) => `<button class="tab ${g[0] === k ? "on" : ""}" data-top="${k}" role="tab" aria-selected="${g[0] === k}">${l}</button>`).join("")}</div>
+      ${g[2].length > 1 ? `<div class="subtabs" role="tablist" aria-label="${esc(g[1])}">${g[2].map(([k, l]) => `<button class="subtab ${A.tab === k ? "on" : ""}" data-tab="${k}" role="tab" aria-selected="${A.tab === k}">${l}</button>`).join("")}</div>` : ""}`;
+    const go = sec => {
+      if (A.tab === "editor" && sec !== "editor" && ED.dirty) toast("Você tem alterações não salvas no formulário");
+      A.tab = sec; if (A.tab === "repo") RP.loaded = false; drawNav(); refreshAdmin();
+    };
+    $$("#adm-nav [data-top]").forEach(t => t.addEventListener("click", () => { const gg = groups.find(x => x[0] === t.dataset.top); go(A.lastSub[gg[0]] || gg[2][0][0]); }));
+    $$("#adm-nav [data-tab]").forEach(t => t.addEventListener("click", () => go(t.dataset.tab)));
+  };
+  drawNav();
   $("#logout").addEventListener("click", logout);
   fillYears();
   $("#adm-year").addEventListener("change", e => { A.year = e.target.value || null; refreshAdmin(); });
@@ -3298,28 +3341,28 @@ function refreshAdmin() {
     const rk = ranking(R);
     const canRemove = v => !v._demo && (API.on ? !!v.key : v._src === "código");
     const faltam = MEMBROS.filter(mb => !votes.some(v => !v._demo && norm(v.n) === norm(mb)));
-    body.innerHTML = votePanel(owner, votes) + `
-      <div class="tiles">
+    body.innerHTML = votePanel(owner, votes) + (owner && API.on && voteState() === "encerrada" ? pubPanel(votes.filter(v => !v._demo)) : "") + `
+      ${voteState() === "encerrada" && votes.length ? `<div class="tiles">
         <div class="tile"><div class="v num">${votes.length}</div><div class="k">Votos</div></div>
         <div class="tile"><div class="v num">${nota && nota.avg != null ? nota.avg.toFixed(1).replace(".", ",") : "–"}</div><div class="k">Nota média da LABUM</div></div>
         <div class="tile"><div class="v num">${ind && ind.total ? pct(sim, ind.total) + "%" : "–"}</div><div class="k">Indicariam a LABUM</div></div>
-        <div class="tile"><div class="v">${rk[0] ? esc(rk[0].nome) : "–"}</div><div class="k">Líder do ranking${rk[0] ? ` · ${pl(rk[0].premios, "prêmio", "prêmios")}` : ""}</div></div>
-      </div>
-      ${owner ? `<div class="panel"><h3>Quem já votou</h3>
-        ${votes.length ? `<div class="voters">${votes.map(v => `<span class="voter">${MEMB.has(v.n) ? avatar(v.n, "vav") : ""}${esc(v.n)} <span class="src">${v._demo ? "teste" : esc(v._src)}</span>${canRemove(v) ? `<button title="Apagar este voto" aria-label="Apagar voto de ${esc(v.n)}" data-rm="${esc(v.key || norm(v.n))}">×</button>` : ""}</span>`).join("")}</div>
-          <p class="muted" style="margin:10px 0 0;font-size:13.5px">O × apaga o voto (clique duas vezes para confirmar). Útil para liberar um nome que alguém usou por engano.</p>`
+        <div class="tile"><div class="v">${rk[0] ? esc(rk[0].nome) : "–"}</div><div class="k">Líder do ranking${rk[0] ? `, ${pl(rk[0].premios, "prêmio", "prêmios")}` : ""}</div></div>
+      </div>` : ""}
+      ${owner ? `<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Quem já votou (${votes.filter(v => !v._demo).length} de ${MEMBROS.length})</h3>${votes.some(canRemove) ? `<button class="btn sm ghost" id="rm-toggle" aria-pressed="${!!A.rmOn}">${A.rmOn ? "Pronto" : "Apagar votos"}</button>` : ""}</div>
+        ${votes.length ? `<div class="voters ${A.rmOn ? "rm-on" : ""}" style="margin-top:12px">${votes.map(v => `<span class="voter">${MEMB.has(v.n) ? avatar(v.n, "vav") : ""}${esc(v.n)} <span class="src">${v._demo ? "teste" : esc(v._src)}</span>${canRemove(v) ? `<button title="Apagar este voto" aria-label="Apagar voto de ${esc(v.n)}" data-rm="${esc(v.key || norm(v.n))}">×</button>` : ""}</span>`).join("")}</div>
+          ${A.rmOn ? `<p class="muted" style="margin:10px 0 0;font-size:13.5px">Toque no × e confirme para apagar o voto daquela pessoa (ela pode votar de novo pelo convite).</p>` : ""}`
         : `<p class="muted">Ninguém votou ainda. ${API.on ? "Os votos aparecem aqui sozinhos." : `Cole os códigos recebidos em "Lançar códigos".`} Para ensaiar a cerimônia, ligue a simulação em "Ferramentas".</p>`}
-        ${API.on && votes.some(v => !v._demo && v.key) ? `<div class="reassign">
+        ${API.on && votes.some(v => !v._demo && v.key) ? `<details class="reassign-wrap"><summary>Corrigir o dono de um voto</summary><div class="reassign">
           <div><b>Alguém votou com o nome de outra pessoa?</b><span class="muted"> Passe o voto para o dono certo. Quem votou continua podendo alterar o voto pelo próprio aparelho, agora com o nome certo.</span></div>
           <div class="row"><label class="sr" for="ra-from">Voto de</label><select class="field sm" id="ra-from">${votes.filter(v => !v._demo && v.key).map(v => `<option value="${esc(v.key)}">Voto de ${esc(v.n)}</option>`).join("")}</select>
             <span class="muted">passa a ser de</span>
             <label class="sr" for="ra-to">Novo dono</label><select class="field sm" id="ra-to"></select>
             <button class="btn sm gold" id="ra-go">Trocar dono</button></div>
-          <div class="msg" id="ra-msg" aria-live="polite"></div></div>` : ""}
+          <div class="msg" id="ra-msg" aria-live="polite"></div></div></details>` : ""}
         ${faltam.length && votes.length ? `<div class="missing"><span class="muted">Ainda não votaram:</span> ${faltam.map(n => `<span class="voter ghosted">${avatar(n, "vav")}${esc(n)}</span>`).join("")}</div>` : ""}
       </div>` : `<div class="panel"><h3>Seus poderes</h3><p class="muted">Depois que a votação encerra, você vê os resultados de forma anônima e pode conduzir a cerimônia. Ver quem votou em quem, apagar ou lançar votos, editar o formulário, mudar datas, encerrar a votação e gerenciar administradores são exclusivos do criador.</p></div>`}
       <div class="row"><a class="btn pink" href="#cerimonia">Abrir cerimônia de revelação</a></div>`;
-    bindVotePanel(owner, votes);
+    bindVotePanel(owner, votes); bindPubPanel();
     // destino: todos menos o próprio dono do voto; quem já votou fica indisponível
     const raFill = () => {
       const sel = $("#ra-to"), from = $("#ra-from"); if (!sel || !from) return;
@@ -3344,8 +3387,9 @@ function refreshAdmin() {
       if (r.ok) { await loadData(); refreshAdmin(); toast(`Voto de ${fromName} agora é de ${to}`); }
       else { m.className = "msg bad"; m.textContent = r.status === 409 ? `${to} já tem um voto. Apague um dos dois antes de trocar.` : "Não consegui trocar agora. Tente de novo."; }
     });
+    $("#rm-toggle")?.addEventListener("click", () => { A.rmOn = !A.rmOn; refreshAdmin(); });
     $$("[data-rm]").forEach(b => { let on = false; b.addEventListener("click", async () => {
-      if (!on) { on = true; b.textContent = "apagar?"; b.style.color = "var(--pink-soft)"; return; }
+      if (!on) { on = true; b.textContent = "apagar este voto?"; b.style.color = "var(--pink-soft)"; return; }
       if (API.on) { b.disabled = true; const r = await api("delvote", { method: "POST", auth: true, body: { key: b.dataset.rm } }); if (!r.ok) toast("Não consegui apagar. Tente de novo."); await loadData(); }
       else { A.imported = A.imported.filter(v => norm(v.n) !== b.dataset.rm); LS.set(K.imported, A.imported); }
       refreshAdmin();
@@ -3468,15 +3512,6 @@ function refreshAdmin() {
   if (A.tab === "config" && owner) {
     const real = votes.filter(v => !v._demo);
     body.innerHTML = `
-      <div class="panel"><h3>Votação</h3>
-        ${API.on ? `<p class="muted" style="margin:0">Iniciar, encerrar, a data da contagem regressiva e ocultar premiações ficam no topo da <b>Visão geral</b>.</p>`
-          : `<p class="muted" style="margin:0">No modo sem servidor, basta parar de aceitar códigos.</p>`}
-      </div>
-      ${API.on ? `<div class="panel"><h3>Resultados públicos</h3>
-        <p class="muted">${API.published ? "Os resultados estão publicados. Qualquer pessoa com o link vê a contagem de votos de cada categoria (sem nomes de quem votou) e a ata da apuração." : "Depois da cerimônia, publique os resultados para o grupo ver a contagem de votos de cada categoria. Ninguém vê quem votou em quem."}</p>
-        ${voteState() !== "encerrada" ? `<p class="msg bad" style="margin:0 0 10px">Só dá para publicar com a votação encerrada.</p>` : ""}
-        <div class="row">${API.published ? `<button class="btn gold" id="pub-copy">Copiar link</button><button class="btn" id="pub-update" ${voteState() === "encerrada" ? "" : "disabled"}>Atualizar com os votos atuais</button><button class="btn" id="pub-off">Despublicar</button>` : `<button class="btn gold" id="pub-on" ${real.length && voteState() === "encerrada" ? "" : "disabled"}>Publicar resultados</button>`}</div>
-        ${API.published ? `<p class="muted" style="font-size:12.5px;margin:10px 0 0">Despublicar só esconde: os resultados saem do site e do Hall da Fama, mas ficam guardados. Publicar de novo traz tudo de volta, com os votos atuais.</p>` : ""}</div>` : ""}
       <div class="panel"><h3>Simulação</h3><p class="muted">Soma 12 votos aleatórios só na sua tela para ensaiar a cerimônia. Não são salvos, não entram nos resultados publicados e somem ao desligar.</p>
         <label class="switch"><input type="checkbox" id="demo" ${A.demo ? "checked" : ""}> Usar votos de simulação</label></div>
       <div class="panel"><h3>Exportar</h3><p class="muted">Copia os dados para colar numa planilha ou guardar de backup.</p>
@@ -3485,11 +3520,6 @@ function refreshAdmin() {
         <div class="row"><label class="sr" for="wipe-txt">Digite APAGAR</label><input class="field" id="wipe-txt" placeholder="Digite APAGAR" style="max-width:200px" autocomplete="off"><button class="btn" id="wipe" disabled>Zerar votação</button></div></div>`
       : `<div class="panel"><h3>Limpar</h3><p class="muted">Apaga os votos por código guardados neste navegador.</p>
         <div class="row"><button class="btn" id="clear-imp">Apagar votos importados</button></div></div>`}`;
-    const pub = async () => { const r = await publishResults(); if (r) { await copy(resultsUrl(), "Resultados publicados. Link copiado!"); refreshAdmin(); } };
-    $("#pub-on")?.addEventListener("click", pub);
-    $("#pub-update")?.addEventListener("click", async () => { if (await publishResults()) toast("Resultados atualizados"); });
-    $("#pub-copy")?.addEventListener("click", () => copy(resultsUrl(), "Link copiado!"));
-    if ($("#pub-off")) armed($("#pub-off"), "Confirmar", async () => { const r = await api("publish", { method: "POST", auth: true, body: { results: null } }); if (r.ok) API.published = false; refreshAdmin(); });
     $("#demo").addEventListener("change", e => { A.demo = e.target.checked; if (A.demo) A.demoVotes = makeDemo(); refreshAdmin(); });
     $("#exp-json").addEventListener("click", () => copy(JSON.stringify((API.on ? A.votes : A.imported).map(v => ({ e: v.e, n: v.n, t: v.t, a: v.a })), null, 1)));
     $("#exp-csv").addEventListener("click", () => {
@@ -3513,7 +3543,11 @@ function refreshAdmin() {
 }
 /* ---- convites pessoais (só o criador) ---- */
 const INV = { items: null };
-const inviteMsg = (n, tok) => `🏆 *LABUM Awards ${CFG.ano}*\n${n}, este é o seu convite pessoal para votar. Não passe para ninguém: quem tiver este link vota no seu lugar.\n${inviteLink(tok)}`;
+const inviteMsg = (n, tok) => {
+  const ab = API.opensAt ? new Date(API.opensAt) : null, fim = closesAtD();
+  const quando = ab && fim ? `\nA votação abre ${fmtWhen(ab.toISOString())} e encerra ${fmtWhen(fim.toISOString())}.` : fim ? `\nA votação encerra ${fmtWhen(fim.toISOString())}.` : "";
+  return `🏆 *LABUM Awards ${CFG.ano}*\nFala, ${n}! Este é o seu convite pessoal para votar. Não passe para ninguém: quem tiver este link vota no seu lugar.${quando}\n\n${inviteLink(tok)}`;
+};
 async function renderInvites(body) {
   $("#srcline").textContent = "Um link pessoal por membro: quem abre o link vota como aquele membro.";
   if (!INV.items) {
@@ -3532,7 +3566,7 @@ async function renderInvites(body) {
       <div class="row">${falta.length ? `<button class="btn gold" id="inv-all">Gerar ${pl(falta.length, "convite que falta", "convites que faltam")}</button>` : `<span class="status-pill ok">${ICON.checkDark.replace("#06210f", "#93e3b5")} Todos os ${MEMBROS.length} membros têm convite</span>`}</div></div>
     <div class="panel"><ul class="inv-list">${MEMBROS.map(n => { const x = by.get(n); return `<li>
       <span class="rk-name">${avatar(n, "vav")}<span><b>${esc(n)}</b>${voted.has(norm(n)) ? ` <span class="chip grey">já votou</span>` : ""}<br><span class="muted inv-link">${x ? esc(inviteLink(x.tok)) : "Sem convite ainda"}</span></span></span>
-      <span class="row">${x ? `<button class="btn sm gold" data-inv-copy="${esc(n)}">Copiar link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(n, x.tok))}">WhatsApp</a><button class="btn sm ghost" data-inv-new="${esc(n)}">Trocar link</button><button class="btn sm ghost" data-inv-del="${esc(n)}" title="Apaga o convite: o link para de funcionar">Excluir</button>` : `<button class="btn sm gold" data-inv-gen="${esc(n)}">Gerar convite</button>`}</span></li>`; }).join("")}</ul>
+      <span class="row">${x ? `<button class="btn sm gold" data-inv-msg="${esc(n)}">Copiar mensagem</button><button class="btn sm ghost" data-inv-copy="${esc(n)}">Copiar link</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(n, x.tok))}">WhatsApp</a><button class="btn sm ghost" data-inv-new="${esc(n)}">Trocar link</button><button class="btn sm ghost" data-inv-del="${esc(n)}" title="Apaga o convite: o link para de funcionar">Excluir</button>` : `<button class="btn sm gold" data-inv-gen="${esc(n)}">Gerar convite</button>`}</span></li>`; }).join("")}</ul>
       <p class="muted" style="font-size:12.5px;margin:10px 0 0">"Trocar link" invalida o antigo na hora e cria outro (use se alguém espalhou o link). "Excluir" apaga o convite sem criar outro: o link para de funcionar. Nos dois casos, o voto já feito continua valendo.</p></div>
     ${stale.length ? `<div class="panel"><h3>Convites sem membro</h3><p class="muted">De nomes que não estão mais na lista de membros: não servem para votar.</p><ul class="inv-list">${stale.map(x => `<li><b>${esc(x.name)}</b><button class="btn sm ghost" data-inv-del="${esc(x.name)}">Apagar</button></li>`).join("")}</ul></div>` : ""}`;
   const gen = async (names, fresh) => {
@@ -3544,6 +3578,7 @@ async function renderInvites(body) {
   $("#inv-all")?.addEventListener("click", e => { e.target.disabled = true; gen(falta, false); });
   $$("[data-inv-gen]").forEach(b => b.addEventListener("click", () => { b.disabled = true; gen([b.dataset.invGen], false); }));
   $$("[data-inv-new]").forEach(b => armed(b, "Confirmar troca", () => gen([b.dataset.invNew], true)));
+  $$("[data-inv-msg]").forEach(b => b.addEventListener("click", () => { const x = by.get(b.dataset.invMsg); if (x) copy(inviteMsg(x.name, x.tok), `Mensagem para ${x.name} copiada. É só colar no privado.`); }));
   $$("[data-inv-copy]").forEach(b => b.addEventListener("click", () => { const x = by.get(b.dataset.invCopy); if (x) copy(inviteLink(x.tok), `Link de ${x.name} copiado`); }));
   $$("[data-inv-del]").forEach(b => armed(b, "Confirmar exclusão", async () => { const r = await api("delinvite", { method: "POST", auth: true, body: { name: b.dataset.invDel } }); if (!r.ok) { toast("Não consegui excluir. Tente de novo."); return; } INV.items = INV.items.filter(x => x.name !== b.dataset.invDel); toast(`Convite de ${b.dataset.invDel} excluído`); renderInvites(body); }));
 }
@@ -3635,6 +3670,7 @@ async function renderResults() {
       <h1 class="title" style="font-size:clamp(54px,12vw,120px)"><span>Labum</span><span>Awards</span></h1>
       <div class="year"><i></i><span>${esc(P.ano)}</span><i></i></div>
       <p class="muted" style="margin:-12px 0 0">${pl(P.votos, "voto", "votos")} · ${P.cats.length} categorias · contagem anônima</p>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn gold" id="res-pdf">${ICON.down} Baixar PDF com todos os vencedores</button></div>
     </section>
     ${pod.length ? `<div class="section-title"><h2>Premiação geral</h2><span class="line"></span></div>
     ${ffPodium(pod.map(p => ({ m: p.nome, pos: (pod.indexOf(p) + 1) + "º", sub: pl(p.premios, "prêmio", "prêmios") })))}` : ""}
@@ -3668,6 +3704,7 @@ async function renderResults() {
     <div class="row" style="justify-content:center;margin-top:28px"><a class="btn gold" href="#hall">${ICON.trophy} Ver o Hall da Fama</a></div>
     <footer class="footer"><span>Publicado em ${new Date(P.t).toLocaleString("pt-BR")}. Ninguém vê em quem cada pessoa votou.</span><span>LABUM${REG} ${esc(P.ano)}</span></footer>
   </main>`;
+  $("#res-pdf")?.addEventListener("click", e => downloadResultsPdf(P, e.currentTarget));
   $$("[data-card]").forEach(b => b.addEventListener("click", async () => {
     const c = P.cats.find(x => x.id === b.dataset.card); if (!c) return;
     const q = { t: c.t, tipo: c.tipo, n: c.n, premioTxt: c.premio || "" };
@@ -5191,9 +5228,9 @@ function renderCeremonySetup() {
       <div class="st-cat" style="font-size:clamp(40px,min(7.5vw,10vh),112px)">Labum Awards ${esc(CFG.ano)}</div>
       <div class="setup">
         ${votes.length ? "" : `<p class="msg bad" style="margin-top:0">Ainda não há votos${isOwnerRole() ? ". Para ensaiar, ligue a simulação em Ferramentas" : ""}.</p>`}
-        ${open && owner ? `<div class="msg bad rehearse" style="margin-top:0"><b>A votação ainda está aberta.</b> O resultado pode mudar e nada aparece na página ao vivo. Encerre antes da cerimônia de verdade.
-          <div class="row" style="margin-top:10px;gap:10px"><button class="btn sm pink" id="cl-now">Encerrar votação agora</button><label class="switch"><input type="checkbox" id="rehearse" ${C.rehearse ? "checked" : ""}> Ensaiar mesmo assim</label></div></div>` : ""}
-        ${!open && A.pending && A.pending.n ? `<div class="msg bad" style="margin-top:0">⏳ ${A.pending.keys ? `<b>${esc(pendingNames(A.pending.keys).join(", "))}</b>` : `<b>${A.pending.n}</b> ${A.pending.n > 1 ? "pessoas" : "pessoa"}`} ainda ${A.pending.n > 1 ? "podem" : "pode"} enviar o voto até as <b>${hmOf(Date.parse(A.pending.until))}</b> (começou antes do fim). Espere antes de começar: o resultado ainda pode mudar.</div>` : ""}
+        ${open && owner ? `<div class="msg bad rehearse" style="margin-top:0">${voteState() === "aguardando" ? `<b>A votação ainda não começou.</b> ${API.autoOpen ? `Abre sozinha ${esc(fmtWhen(opensAt().toISOString()))}.` : "A abertura automática está desligada."} Aqui dá só para ensaiar: nada aparece na página ao vivo.` : `<b>A votação ainda está aberta.</b> O resultado pode mudar e nada aparece na página ao vivo. Encerre antes da cerimônia de verdade.`}
+          <div class="row" style="margin-top:10px;gap:10px">${voteState() === "aberta" ? `<button class="btn sm pink" id="cl-now">Encerrar votação agora</button>` : ""}<label class="switch"><input type="checkbox" id="rehearse" ${C.rehearse ? "checked" : ""}> Ensaiar mesmo assim</label></div></div>` : ""}
+        ${!open && A.late && A.late.n ? `<div class="msg bad" style="margin-top:0">⏳ ${A.late.keys ? `<b>${esc(pendingNames(A.late.keys).join(", "))}</b>` : `<b>${A.late.n}</b> ${A.late.n > 1 ? "pessoas" : "pessoa"}`} ainda ${A.late.n > 1 ? "podem" : "pode"} enviar o voto até as <b>${hmOf(Date.parse(A.late.until))}</b> (começou antes do fim). Espere antes de começar: o resultado ainda pode mudar.</div>` : ""}
         ${!open && API.on ? `<p class="st-help" style="margin:0 0 10px"><span class="live-dot"></span> O que aparecer no telão vai junto para a página <b>Ao vivo</b> (${esc(location.host)}/#ao-vivo), só depois de cada revelação.</p>` : ""}
         ${sv ? `<div class="resume"><div><b>Cerimônia em andamento</b><br><span class="muted">Parou em ${esc(svLabel)}.</span></div><button class="btn pink" id="resume">Continuar de onde parou</button></div>` : ""}
         <label for="ord">Ordem das categorias</label>
@@ -5307,7 +5344,7 @@ function drawSlide() {
   } else if (s.k === "cat") {
     inner = catSlide(s);
     btn = C.phase === 0 ? "Revelar vencedor" : "Próxima categoria";
-    if (C.phase === 2) extra = `<button class="btn sm ghost" id="st-bars">${C.bars ? "Esconder votos" : "Ver votos"}</button><button class="btn sm ghost" id="st-wa" title="Copiar o anúncio do vencedor para mandar no grupo">Copiar texto</button><button class="btn sm ghost" id="st-card" title="Baixar card do vencedor (post)">${ICON.down} Card</button><button class="btn sm ghost" id="st-pod" title="Baixar imagem com vencedor, 2º e 3º lugar">${ICON.down} Pódio</button>`;
+    if (C.phase === 2) extra = `<button class="btn sm ghost" id="st-bars">${C.bars ? "Esconder votos" : "Ver votos"}</button><button class="btn sm ghost" id="st-wa" title="Copiar o anúncio do vencedor para mandar no grupo">Copiar texto</button><button class="btn sm ghost" id="st-card" title="Baixar card do vencedor (post)">${ICON.down} Card</button>`;
   } else if (s.k === "aval") {
     const sq = scaleQ(), yq = yesNoQ();
     const nota = sq && C.R[sq.id], ind = yq && C.R[yq.id]; const sim = ind ? (ind.rows.find(r => r.l === "Sim")?.n || 0) : 0;
@@ -5332,7 +5369,6 @@ function drawSlide() {
   $("#st-next")?.addEventListener("click", advance);
   $("#st-bars")?.addEventListener("click", () => { C.bars = !C.bars; drawSlide(); });
   $("#st-wa")?.addEventListener("click", () => copy(catWhatsText(QMAP[s.qid], C.R[s.qid]), "Texto copiado. É só colar no grupo."));
-  $("#st-pod")?.addEventListener("click", async e => { const b = e.currentTarget; b.disabled = true; try { await downloadStageCard(QMAP[s.qid], C.R[s.qid]); } catch (err) { console.error(err); toast("Não consegui gerar a imagem."); } b.disabled = false; });
   $("#st-card")?.addEventListener("click", async e => { const b = e.currentTarget; b.disabled = true; try { await downloadCard(QMAP[s.qid], C.R[s.qid]); } catch (err) { console.error(err); toast("Não consegui gerar o card."); } b.disabled = false; });
   $("#st-pub")?.addEventListener("click", async e => { e.target.disabled = true; if (await publishResults()) await copy(resultsUrl(), "Resultados publicados. Link copiado!"); e.target.disabled = false; e.target.textContent = "Atualizar resultados e copiar link"; });
   if (s.k === "cat" && C.phase === 2 && C.runners) later(showRunners, C.fx ? 1500 : 0);
@@ -5650,107 +5686,152 @@ function catWhatsText(q, r) {
   const out = [`🏆 *${q.t.toUpperCase()}*`];
   if (q.tipo === "pick") r.winners.forEach(w => out.push(`✅ ${w.l} - ${v(w.n)}`));
   else {
-    r.winners.forEach(w => out.push(`🥇 ${w.l} - ${v(w.n)}`));
-    runnersUp(r).forEach((g, i) => g.items.forEach(x => out.push(`${i ? "🥉" : "🥈"} ${x.l} - ${v(x.n)}`)));
+    // empatados na mesma posição ficam na mesma linha: "🥈 Biel, Dan e Diego - 2 votos"
+    const names = xs => xs.length > 1 ? xs.slice(0, -1).map(x => x.l).join(", ") + " e " + xs[xs.length - 1].l : xs[0].l;
+    out.push(`🥇 ${names(r.winners)} - ${v(r.winners[0].n)}`);
+    runnersUp(r).forEach((g, i) => out.push(`${i ? "🥉" : "🥈"} ${names(g.items)} - ${v(g.n)}`));
   }
   if (r.tieBreak) out.push(`_Empate com ${r.tieBreak.empatados.filter(l => l !== r.winners[0].l).join(", ")}: desempate por ${r.tieBreak.via}._`);
   const pz = prizeLine(q, r); if (pz && !API.hidePrizes) out.push(`💰 ${pz}`);
   return out.join("\n");
 }
-/* ---- imagem da categoria no estilo do telão (1920 × 1080): vencedor em destaque, 2º e 3º no canto ---- */
-async function buildStageCard(q, r) {
-  const W = 1920, H = 1080, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const ctx = cv.getContext("2d");
-  try { await Promise.all([document.fonts.load("100px Anton"), document.fonts.load("700 40px 'Instrument Sans'")]); } catch {}
-  const DISPLAY = s => `${s}px Anton, Impact, "Arial Narrow", sans-serif`;
-  const BODY = (s, w = 700) => `${w} ${s}px "Instrument Sans", system-ui, sans-serif`;
-  const sp = v => { try { ctx.letterSpacing = v + "px"; } catch {} };
-  ctx.fillStyle = "#09080a"; ctx.fillRect(0, 0, W, H);
-  let g = ctx.createRadialGradient(W / 2, -160, 40, W / 2, -160, 1100); g.addColorStop(0, "rgba(232,185,76,.32)"); g.addColorStop(1, "rgba(232,185,76,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (const x of [0, W]) { g = ctx.createRadialGradient(x, H + 80, 20, x, H + 80, 760); g.addColorStop(0, "rgba(255,61,141,.22)"); g.addColorStop(1, "rgba(255,61,141,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  ctx.strokeStyle = "rgba(232,185,76,.45)"; ctx.lineWidth = 2; roundRect(ctx, 30, 30, W - 60, H - 60, 26); ctx.stroke();
-  ctx.textBaseline = "alphabetic";
-  // topo: logo e edição à esquerda
-  try { const lg = await loadImage(IMGS.logo); ctx.drawImage(lg, 70, 62, 76, 76); } catch {}
-  ctx.textAlign = "left"; ctx.font = DISPLAY(34); ctx.fillStyle = "#fbf8f3"; sp(5); ctx.fillText(`LABUM AWARDS ${CFG.ano}`, 166, 104);
-  ctx.font = BODY(19); ctx.fillStyle = "#e8b94c"; sp(4); ctx.fillText(String(CFG.edicao).toUpperCase(), 168, 134); sp(1);
-  const groups = runnersUp(r), side = groups.length > 0;
-  const cx = side ? 700 : W / 2, colW = side ? 1180 : 1500;
-  // categoria
-  ctx.textAlign = "center";
-  const title = String(q.t).toUpperCase();
-  const cat = fitText(ctx, title, { font: DISPLAY, max: 84, min: 40, maxW: colW, maxLines: 2 });
-  const catLH = cat.size * 1.06, catTop = 190;
-  ctx.fillStyle = "#fbf8f3"; ctx.font = DISPLAY(cat.size); drawLines(ctx, cat.lines, cx, catTop + cat.size, catLH);
-  const catBottom = catTop + cat.size + (cat.lines.length - 1) * catLH;
-  // vencedor
-  const wins = r.winners, single = q.tipo === "single" && !r.tie;
-  const name = q.tipo === "pick" ? wins.map(w => w.l).join(", ") : wins.map(w => w.l).join(" & ");
-  const sentence = name.length > 26;
-  const nm = sentence ? fitText(ctx, name, { font: s => BODY(s, 800), max: 54, min: 26, maxW: colW - 60, maxLines: 3 })
-    : fitText(ctx, name.toUpperCase(), { font: DISPLAY, max: 130, min: 54, maxW: colW - 40, maxLines: 2 });
-  const nmLH = nm.size * (sentence ? 1.2 : 1.03);
-  const votesY = H - 150, nameLast = votesY - 58, nameFirst = nameLast - (nm.lines.length - 1) * nmLH;
-  const labelY = nameFirst - nm.size * (sentence ? 1.1 : .95) - 14;
-  const top = catBottom + 36, area = labelY - 40 - top;
-  try {
-    if (area >= 140 && single && wins[0].o.img) {
-      const im = await loadImage(imgSrc(wins[0].o.img));
-      const sc = Math.min((colW - 160) / im.width, area / im.height); const w = im.width * sc, h = im.height * sc; const x = cx - w / 2, yy = top + (area - h) / 2;
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 40; roundRect(ctx, x - 6, yy - 6, w + 12, h + 12, 22); ctx.fillStyle = "#e8b94c"; ctx.fill(); ctx.restore();
-      ctx.save(); roundRect(ctx, x, yy, w, h, 18); ctx.clip(); ctx.fillStyle = "#0f0e10"; ctx.fillRect(x, yy, w, h); ctx.drawImage(im, x, yy, w, h); ctx.restore();
-    } else if (area >= 140) {
-      const faces = (single ? (optRefs(wins[0].o).length > 1 ? optRefs(wins[0].o).map(memberPhoto) : [optPhoto(wins[0].o)]) : wins.map(w => optPhoto(w.o))).filter(Boolean).slice(0, 8);
-      if (faces.length) {
-        const imgs = await Promise.all(faces.map(loadImage));
-        const d = Math.min(single && imgs.length === 1 ? 360 : 240, (colW - 100 - (imgs.length - 1) * 28) / imgs.length, area);
-        imgs.forEach((im, i) => drawFace(ctx, im, cx - ((imgs.length - 1) * (d + 28)) / 2 + i * (d + 28), top + area / 2, d));
-      } else {
-        const rr = Math.min(150, area / 2.3);
-        ctx.save(); ctx.translate(cx, top + area / 2); ctx.fillStyle = "rgba(232,185,76,.9)"; ctx.shadowColor = "rgba(232,185,76,.45)"; ctx.shadowBlur = 40;
-        ctx.beginPath(); for (let i = 0; i < 10; i++) { const k = i % 2 ? rr * .41 : rr, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * k, Math.sin(a) * k); } ctx.closePath(); ctx.fill(); ctx.restore();
-      }
-    }
-  } catch {}
-  ctx.font = BODY(24, 800); ctx.fillStyle = "#ff9cc6"; sp(10);
-  ctx.fillText(q.tipo === "pick" ? "O TIME ESCOLHIDO" : r.tie ? "EMPATE" : "VENCEDOR", cx, labelY);
-  sp(sentence ? 0 : 1); ctx.fillStyle = "#e8b94c"; ctx.font = sentence ? BODY(nm.size, 800) : DISPLAY(nm.size);
-  ctx.save(); ctx.shadowColor = "rgba(232,185,76,.4)"; ctx.shadowBlur = 26; drawLines(ctx, nm.lines, cx, nameFirst, nmLH); ctx.restore();
-  sp(0); ctx.font = BODY(30, 700); ctx.fillStyle = "#d9d3dc";
-  if (q.tipo !== "pick") ctx.fillText(r.tie ? `${pl(wins[0].n, "voto", "votos")} cada` : `${wins[0].n} de ${pl(r.total, "voto", "votos")} · ${pct(wins[0].n, r.total)}%`, cx, votesY);
-  if (r.tieBreak) { ctx.font = BODY(20, 600); ctx.fillStyle = "#a59fa9"; const t = fitText(ctx, `Empate com ${r.tieBreak.empatados.filter(l => l !== wins[0].l).join(", ")}: desempate por ${r.tieBreak.via}.`, { font: s => BODY(s, 600), max: 20, min: 15, maxW: colW - 80, maxLines: 2 }); drawLines(ctx, t.lines, cx, votesY + 38, t.size * 1.25); }
-  // 2º e 3º lugar no canto direito
-  if (side) {
-    const bx = 1350, bw = 516, rowH = 140, rows = groups.length, bh = 70 + rows * rowH, by = H - 96 - bh;
-    roundRect(ctx, bx, by, bw, bh, 22); ctx.fillStyle = "rgba(24,20,27,.92)"; ctx.fill(); ctx.strokeStyle = "rgba(232,185,76,.35)"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.textAlign = "left"; ctx.font = BODY(17, 800); ctx.fillStyle = "#a59fa9"; sp(5); ctx.fillText("PÓDIO", bx + 28, by + 44); sp(0);
-    for (let i = 0; i < rows; i++) {
-      const gpo = groups[i], y0 = by + 64 + i * rowH, medal = i ? "#c4864f" : "#c9ced8";
-      ctx.font = DISPLAY(46); ctx.fillStyle = medal; ctx.fillText(`${i + 2}º`, bx + 26, y0 + 72);
-      const ph = gpo.items.map(x => optPhoto(x.o)).filter(Boolean).slice(0, 2);
-      let tx = bx + 106;
-      for (const [j, src] of ph.entries()) { try { const im = await loadImage(src); drawFace(ctx, im, tx + 34 + j * 40, y0 + 56, 64); } catch {} }
-      if (ph.length) tx += 84 + (ph.length - 1) * 40;
-      const label = gpo.items.map(x => x.l).join(", ");
-      const t = fitText(ctx, label, { font: s => BODY(s, 800), max: 30, min: 19, maxW: bx + bw - 24 - tx, maxLines: 2 });
-      const lines = t.lines.length > 2 ? [...t.lines.slice(0, 1), t.lines[1].replace(/.{0,2}$/, "…")] : t.lines;
-      ctx.font = BODY(t.size, 800); ctx.fillStyle = "#fbf8f3"; drawLines(ctx, lines, tx, y0 + 50 - (lines.length - 1) * t.size * .55, t.size * 1.15);
-      ctx.font = BODY(19, 600); ctx.fillStyle = "#a59fa9"; ctx.fillText(gpo.items.length > 1 ? `${pl(gpo.n, "voto", "votos")} cada` : pl(gpo.n, "voto", "votos"), tx, y0 + 50 + (lines.length - 1) * t.size * .6 + 34);
-    }
-  }
-  // rodapé
-  ctx.textAlign = "left"; ctx.font = BODY(22, 600); ctx.fillStyle = "#a59fa9";
-  const pz = prizeLine(q, r); ctx.fillText(`${pz && !API.hidePrizes ? pz + "  ·  " : ""}@${CFG.instagram}`, 70, H - 62);
-  return cv;
+/* =====================================================================
+   PDF COM TODOS OS VENCEDORES (A4, feito no próprio aparelho a partir dos resultados publicados)
+   ===================================================================== */
+// PDF mínimo: cada página é uma imagem JPEG em A4
+function pdfFromJpegs(pages) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0; const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push("\nendobj\n"); };
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const W = 595.28, H = 841.89, n = pages.length;
+  obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] >>`));
+  pages.forEach((pg, i) => {
+    const po = 3 + i * 3, co = po + 1, io = po + 2;
+    obj(po, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${io} 0 R >> >> /Contents ${co} 0 R >>`));
+    const cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+    obj(co, () => { push(`<< /Length ${cs.length} >>\nstream\n`); push(cs); push("\nendstream"); });
+    obj(io, () => { push(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`); push(pg.data); push("\nendstream"); });
+  });
+  const xref = len, total = 3 + n * 3;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n` + Array.from({ length: total - 1 }, (_, i) => String(offs[i + 1]).padStart(10, "0") + " 00000 n \n").join(""));
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
 }
-async function downloadStageCard(q, r) {
-  if (!r || !r.winners.length) return toast("Essa categoria não tem vencedor.");
-  const cv = await buildStageCard(q, r);
-  const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = `labum-${CFG.ano}-${norm(q.t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-podio.png`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
-  toast("Imagem do pódio baixada");
+const jpegBytes = cv => { const b = atob(cv.toDataURL("image/jpeg", .88).split(",")[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return { data: u, w: cv.width, h: cv.height }; };
+async function buildResultsPdf(P) {
+  try { await Promise.all([document.fonts.load("100px Anton"), document.fonts.load("700 40px 'Instrument Sans'")]); } catch {}
+  const W = 1240, H = 1754, M = 90;
+  const DISPLAY = s => `${s}px Anton, Impact, "Arial Narrow", sans-serif`;
+  const BODY = (s, w = 600) => `${w} ${s}px "Instrument Sans", system-ui, sans-serif`;
+  const GOLD = "#e8b94c", INK = "#fbf8f3", MUTED = "#a59fa9", PINK = "#ff5fa2";
+  const imgCache = new Map(); const img = src => { if (!src) return Promise.reject(); if (!imgCache.has(src)) imgCache.set(src, loadImage(src)); return imgCache.get(src); };
+  const photoOf = x => x && x.img ? imgSrc(x.img) : x && x.ref ? memberPhoto(x.ref) : "";
+  const pages = []; let pageNo = 0;
+  const sp = (ctx, v) => { try { ctx.letterSpacing = v + "px"; } catch {} };
+  const newPage = () => {
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#0b0a0c"; ctx.fillRect(0, 0, W, H);
+    let g = ctx.createRadialGradient(W / 2, -200, 40, W / 2, -200, 1100); g.addColorStop(0, "rgba(232,185,76,.22)"); g.addColorStop(1, "rgba(232,185,76,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    g = ctx.createRadialGradient(W, H + 100, 20, W, H + 100, 800); g.addColorStop(0, "rgba(255,61,141,.16)"); g.addColorStop(1, "rgba(255,61,141,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(232,185,76,.35)"; ctx.lineWidth = 2; roundRect(ctx, 36, 36, W - 72, H - 72, 24); ctx.stroke();
+    pageNo++; return { cv, ctx };
+  };
+  const footer = ctx => { ctx.textAlign = "center"; ctx.font = BODY(20, 600); ctx.fillStyle = MUTED; sp(ctx, 0); ctx.fillText(`LABUM Awards ${P.ano}, ${P.edicao}  |  página ${pageNo}`, W / 2, H - 62); };
+  const done = p => { footer(p.ctx); pages.push(jpegBytes(p.cv)); };
+  // ---- capa ----
+  let pg = newPage(); let c = pg.ctx; c.textAlign = "center"; c.textBaseline = "alphabetic";
+  try { const lg = await img(IMGS.logo); c.drawImage(lg, W / 2 - 90, 150, 180, 180); } catch {}
+  c.fillStyle = GOLD; c.font = BODY(26, 700); sp(c, 4); c.fillText("RESULTADOS OFICIAIS", W / 2, 400); sp(c, 2);
+  c.fillStyle = INK; c.font = DISPLAY(170); c.fillText("LABUM", W / 2, 590); c.fillText("AWARDS", W / 2, 770);
+  c.fillStyle = GOLD; c.font = DISPLAY(120); sp(c, 18); c.fillText(String(P.ano), W / 2 + 9, 920); sp(c, 0);
+  c.strokeStyle = "rgba(232,185,76,.6)"; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2 - 330, 880); c.lineTo(W / 2 - 200, 880); c.moveTo(W / 2 + 200, 880); c.lineTo(W / 2 + 330, 880); c.stroke();
+  c.fillStyle = MUTED; c.font = BODY(28, 600); c.fillText(`${P.edicao}  |  ${pl(P.votos, "voto", "votos")}  |  ${P.cats.length} categorias`, W / 2, 985);
+  const pod = (P.ranking || []).slice(0, 3);
+  const slots = [[1, W / 2 - 340, 230, "#c9ced8"], [0, W / 2, 290, GOLD], [2, W / 2 + 340, 230, "#c4864f"]];
+  for (const [i, x, d, col] of slots) {
+    const p = pod[i]; if (!p) continue;
+    const cy = 1290 - (i === 0 ? 40 : 0);
+    try { const im = await img(memberPhoto(p.nome)); drawFace(c, im, x, cy, d); } catch { c.beginPath(); c.arc(x, cy, d / 2, 0, 7); c.fillStyle = "#221d24"; c.fill(); }
+    c.fillStyle = col; c.font = DISPLAY(i === 0 ? 64 : 52); c.fillText(`${i + 1}º`, x, cy + d / 2 + 78);
+    c.fillStyle = INK; c.font = BODY(i === 0 ? 40 : 34, 800); c.fillText(p.nome, x, cy + d / 2 + 128);
+    c.fillStyle = MUTED; c.font = BODY(24, 600); c.fillText(pl(p.premios, "prêmio", "prêmios"), x, cy + d / 2 + 164);
+  }
+  if (P.ata) { c.font = BODY(19, 500); c.fillStyle = MUTED; c.fillText(`Publicado ${fmtWhen(P.ata.publicadaEm)}  |  ${P.ata.cedulas} cédulas  |  lacre ${P.ata.lacre}`, W / 2, H - 110); }
+  done(pg);
+  // ---- categorias, por bloco ----
+  const runners = cat => { const win = new Set(cat.winners); const rest = cat.rows.filter(x => x.n > 0 && !win.has(x.l)).sort((a, b) => b.n - a.n); const out = []; for (const x of rest) { if (out.length && out[out.length - 1].n === x.n) out[out.length - 1].items.push(x.l); else if (out.length < 2) out.push({ n: x.n, items: [x.l] }); else break; } return out; };
+  const joinE = xs => xs.length > 1 ? xs.slice(0, -1).join(", ") + " e " + xs[xs.length - 1] : xs[0];
+  let y = 0;
+  const sectionHead = (p, nome, cont) => { const k = p.ctx; k.textAlign = "left"; k.fillStyle = INK; k.font = DISPLAY(70); sp(k, 1); k.fillText(String(nome).toUpperCase() + (cont ? "  (cont.)" : ""), M, 170); sp(k, 0);
+    k.strokeStyle = PINK; k.lineWidth = 5; k.beginPath(); k.moveTo(M, 196); k.lineTo(M + 120, 196); k.stroke(); y = 250; };
+  for (const sec of (P.secoes || [])) {
+    const cats = P.cats.filter(x => x.sec === sec.id && x.winners && x.winners.length); if (!cats.length) continue;
+    pg = newPage(); sectionHead(pg, sec.nome, false);
+    for (const cat of cats) {
+      c = pg.ctx;
+      // mede o bloco
+      const pick = cat.tipo === "pick", win = cat.winners, w0 = cat.rows.find(x => x.l === win[0]) || {};
+      const name = pick ? win.join(", ") : joinE(win);
+      const tx = M + 190, tw = W - M - tx;
+      const nm = fitText(c, name, { font: s => BODY(s, 800), max: 40, min: 24, maxW: tw, maxLines: 3 });
+      const ru = pick ? [] : runners(cat);
+      c.font = BODY(22, 500); const ruLines = ru.flatMap((g, i) => wrapLines(c, `${i ? "3º" : "2º"} ${joinE(g.items)} (${pl(g.n, "voto", "votos")})`, tw));
+      const vt = (pick ? `Time escolhido  |  ${pl(cat.total, "voto", "votos")}` : cat.tie ? `Empate, ${pl(w0.n || 0, "voto", "votos")} cada` : `${w0.n || 0} de ${pl(cat.total, "voto", "votos")} (${pct(w0.n || 0, cat.total)}%)`) + (cat.premio ? `  |  ${cat.premio}` : "");
+      c.font = BODY(21, 600); const vtLines = wrapLines(c, vt, tw);
+      const nameFirst = 44 + 14 + nm.size, nameLast = nameFirst + (nm.lines.length - 1) * nm.size * 1.18;
+      const vtFirst = nameLast + 36, vtLast = vtFirst + (vtLines.length - 1) * 28;
+      const ruFirst = vtLast + 34, bottom = (ruLines.length ? ruFirst + (ruLines.length - 1) * 30 : vtLast) + 26;
+      const hBlock = Math.max(176, bottom) + 18;
+      if (y + hBlock > H - 110) { done(pg); pg = newPage(); sectionHead(pg, sec.nome, true); c = pg.ctx; }
+      // cartão
+      roundRect(c, M, y, W - 2 * M, hBlock - 18, 20); c.fillStyle = "rgba(255,255,255,.035)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 1.5; c.stroke();
+      // foto
+      const ph = !cat.tie || pick ? photoOf(w0) : "";
+      try {
+        if (ph && w0.img) { const im = await img(ph); const d = 140, sc = Math.max(d / im.width, d / im.height); c.save(); roundRect(c, M + 22, y + 18, d, d, 16); c.clip(); c.drawImage(im, M + 22 + (d - im.width * sc) / 2, y + 18 + (d - im.height * sc) / 2, im.width * sc, im.height * sc); c.restore(); }
+        else if (ph) { const im = await img(ph); drawFace(c, im, M + 92, y + 88, 132); }
+        else { c.save(); c.translate(M + 92, y + 88); c.fillStyle = "rgba(232,185,76,.85)"; c.beginPath(); for (let i = 0; i < 10; i++) { const k = i % 2 ? 22 : 52, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(a) * k, Math.sin(a) * k); } c.closePath(); c.fill(); c.restore(); }
+      } catch {}
+      c.textAlign = "left";
+      const tt = fitText(c, cat.t, { font: s => BODY(s, 700), max: 22, min: 16, maxW: tw, maxLines: 1 }); c.fillStyle = GOLD; c.font = BODY(tt.size, 700); c.fillText(tt.lines[0], tx, y + 44);
+      c.fillStyle = INK; c.font = BODY(nm.size, 800); drawLines(c, nm.lines, tx, y + nameFirst, nm.size * 1.18);
+      c.font = BODY(21, 600); c.fillStyle = MUTED; drawLines(c, vtLines, tx, y + vtFirst, 28);
+      if (ruLines.length) { c.fillStyle = "#d9d3dc"; c.font = BODY(22, 500); drawLines(c, ruLines, tx, y + ruFirst, 30); }
+      y += hBlock;
+    }
+    done(pg);
+  }
+  // ---- ranking geral ----
+  const rk = P.ranking || [];
+  if (rk.length) {
+    pg = newPage(); c = pg.ctx; sectionHead(pg, "Ranking geral", false);
+    c.font = BODY(22, 500); c.fillStyle = MUTED; c.textAlign = "left"; c.fillText("Prêmios nas categorias individuais. Desempate: valor ganho, votos recebidos, categoria mais valiosa.", M, y); y += 40;
+    for (const [i, p] of rk.entries()) {
+      if (y > H - 170) break;
+      const rowH = 92; roundRect(c, M, y, W - 2 * M, rowH - 12, 16); c.fillStyle = i < 3 ? "rgba(232,185,76,.08)" : "rgba(255,255,255,.03)"; c.fill();
+      c.textAlign = "left"; c.fillStyle = i === 0 ? GOLD : i === 1 ? "#c9ced8" : i === 2 ? "#c4864f" : MUTED; c.font = DISPLAY(40); c.fillText(`${i + 1}º`, M + 24, y + 56);
+      try { const im = await img(memberPhoto(p.nome)); drawFace(c, im, M + 150, y + 40, 60); } catch {}
+      c.fillStyle = INK; c.font = BODY(30, 800); c.fillText(p.nome, M + 200, y + 51);
+      c.textAlign = "right"; c.fillStyle = INK; c.font = BODY(28, 800); c.fillText(pl(p.premios, "prêmio", "prêmios"), W - M - 200, y + 51);
+      c.fillStyle = MUTED; c.font = BODY(22, 600); c.fillText(pl(p.votos || 0, "voto", "votos"), W - M - 28, y + 51);
+      y += rowH;
+    }
+    done(pg);
+  }
+  return pdfFromJpegs(pages);
+}
+async function downloadResultsPdf(P, btn) {
+  const old = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = "Gerando PDF…"; }
+  try {
+    const blob = await buildResultsPdf(P);
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = `LABUM Awards ${P.ano} - vencedores.pdf`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+    toast("PDF baixado");
+  } catch (e) { console.error(e); toast("Não consegui gerar o PDF."); }
+  if (btn) { btn.disabled = false; btn.innerHTML = old; }
 }
 async function downloadCard(q, r) {
   if (!r || !r.winners.length) return toast("Essa categoria não tem vencedor.");
