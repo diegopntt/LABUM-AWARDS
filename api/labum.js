@@ -272,7 +272,7 @@ async function pendingVoters(S) {
   for (let i = 0; i < all.length; i += 2) if (+all[i + 1] < end && !(await redis("HEXISTS", K("votes"), all[i]))) out.push(all[i]);
   return out.length ? [{ keys: out, until: new Date(end + GRACE_MS).toISOString() }] : [];
 }
-const pubSettings = st => { const S = stateOf(st); return { closed: S.closed, started: S.started, closedAt: S.closedAt, opensAt: st.opensAt || null, closesAt: st.closesAt || null, autoOpen: !!st.autoOpen, hidePrizes: !!st.hidePrizes, now: Date.now() }; };
+const pubSettings = st => { const S = stateOf(st); return { closed: S.closed, started: S.started, closedAt: S.closedAt, startedAt: st.started ? st.startedAt || null : null, round: st.round || null, opensAt: st.opensAt || null, closesAt: st.closesAt || null, autoOpen: !!st.autoOpen, hidePrizes: !!st.hidePrizes, now: Date.now() }; };
 const cleanDate = v => { if (v == null || v === "") return null; const d = new Date(String(v)); return isNaN(d) ? undefined : d.toISOString(); };
 
 // espaço ocupado pelo repositório (todos os anos), pelo tamanho declarado de cada arquivo
@@ -614,7 +614,8 @@ module.exports = async (req, res) => {
       const cfg = parse(await redis("GET", K("config")));
       const ano = String((cfg && cfg.ano) || "").replace(/[^0-9a-z-]/gi, "").slice(0, 12);
       if (ano) { await redis("HDEL", ARCH, ano); await redis("HDEL", ARCH_HIDDEN, ano); }
-      const st = await settings(); st.started = false; st.closed = false; st.closedAt = null;
+      const st = await settings(); st.started = false; st.closed = false; st.closedAt = null; st.startedAt = null;
+      st.round = crypto.randomBytes(6).toString("hex");                  // rascunhos guardados nos aparelhos antes de zerar não voltam
       await redis("SET", K("settings"), JSON.stringify(st));
       return send(200, { ok: true, ...pubSettings(st) });
     }
@@ -623,7 +624,7 @@ module.exports = async (req, res) => {
       for (const f of ["opensAt", "closesAt"]) if (body[f] !== undefined) { const d = cleanDate(body[f]); if (d === undefined) return send(400, { error: "data_invalida" }); st[f] = d; }
       if (body.autoOpen != null) st.autoOpen = !!body.autoOpen;
       if (body.hidePrizes != null) st.hidePrizes = !!body.hidePrizes;
-      if (body.started === true) { st.started = true; st.closed = false; st.closedAt = null; }
+      if (body.started === true) { if (!st.started) st.startedAt = new Date().toISOString(); st.started = true; st.closed = false; st.closedAt = null; }
       if (body.started === false) { st.started = false; st.autoOpen = false; }          // "voltar a aguardar" desliga a abertura automática
       if (body.closed === true) { st.closed = true; st.closedAt = new Date().toISOString(); }
       if (body.closed === false) { st.closed = false; st.closedAt = null; }
