@@ -3135,7 +3135,7 @@ async function renderAdmin() {
     ["config", "Ferramentas", [["config", "Ferramentas"], ...(API.on ? [["admins", "Administradores"]] : []), ["importar", "Lançar códigos"]]],
     ...(API.on ? [["repo", "Repositório", [["repo", ""]]]] : [])
   ] : [
-    ["geral", "Visão geral", [["geral", "Votação"], ["ranking", "Ranking"], ["categorias", "Categorias"], ["respostas", "Respostas abertas"]]],
+    ["geral", "Visão geral", [["geral", "Votação"], ["ranking", "Ranking e Pix"], ["categorias", "Parciais por categoria"], ["respostas", "Respostas abertas"]]],
     ...(API.on ? [["repo", "Repositório", [["repo", ""]]]] : [])
   ];
   const tabs = groups.flatMap(g => g[2]);
@@ -3379,7 +3379,8 @@ function refreshAdmin() {
     const canRemove = v => !v._demo && (API.on ? !!v.key : v._src === "código");
     const faltam = MEMBROS.filter(mb => !votes.some(v => !v._demo && norm(v.n) === norm(mb)));
     body.innerHTML = votePanel(owner, votes) + (owner && API.on && voteState() === "encerrada" ? pubPanel(votes.filter(v => !v._demo)) : "") + `
-      ${voteState() === "encerrada" && votes.length ? `<div class="tiles">
+      ${!owner && voteState() !== "encerrada" && votes.length ? `<p class="warn-line" style="margin:0 0 12px">Parciais: a votação ainda está aberta, então tudo pode mudar até o fim. Veja em <b>Ranking e Pix</b> e <b>Parciais por categoria</b>.</p>` : ""}
+      ${(voteState() === "encerrada" || !owner) && votes.length ? `<div class="tiles">
         <div class="tile"><div class="v num">${votes.length}</div><div class="k">Votos</div></div>
         <div class="tile"><div class="v num">${nota && nota.avg != null ? nota.avg.toFixed(1).replace(".", ",") : "–"}</div><div class="k">Nota média da LABUM</div></div>
         <div class="tile"><div class="v num">${ind && ind.total ? pct(sim, ind.total) + "%" : "–"}</div><div class="k">Indicariam a LABUM</div></div>

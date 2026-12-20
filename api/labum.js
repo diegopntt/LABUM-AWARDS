@@ -419,8 +419,7 @@ module.exports = async (req, res) => {
         for (let i = 0; i < (adm || []).length; i += 2) { const x = parse(adm[i + 1]); if (x) admins.push({ user: adm[i], name: x.name, t: x.t }); }
         return send(200, { role: s.role, name: s.name, ...pubSettings(st), admins, pending, votes: votes.map(({ dev, ...v }) => v) });
       }
-      // admin convidado: a apuração só é liberada depois que a votação encerra (a surpresa fica para a cerimônia)
-      if (!stateOf(st).closed) return send(200, { role: s.role, name: s.name, ...pubSettings(st), locked: true, count: votes.length, votes: [] });
+      // admin convidado vê as parciais desde o começo (sem nomes: votos embaralhados)
       const anon = votes.map(v => [sha(EDITION + v.key), v.a, v.mm]).sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => ({ a: x[1], ...(x[2] ? { mm: x[2] } : {}) }));
       return send(200, { role: s.role, name: s.name, ...pubSettings(st), pending, votes: anon });
     }
