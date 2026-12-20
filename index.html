@@ -2172,6 +2172,9 @@ function renderSection(sec) {
 }
 // ordem das opções sorteada para cada votante (fixa para a mesma pessoa, para não pular de lugar a cada tela)
 function optOrder(q) {
+  // categorias de membros ficam em ordem alfabética; o sorteio vale para as outras
+  // (e perguntas curtas tipo sim/não também não se embaralham)
+  if (q.o.length <= 3 || q.o.every(o => MEMBROS.includes(o.l) || (o.ref && new RegExp(`^${norm(o.ref).replace(/[^a-z0-9]/g, ".")}( \\(|$)`).test(norm(o.l))))) return q.o.map((_, i) => i).sort((a, b) => q.o.length <= 3 && !q.o.every(o => MEMBROS.includes(o.l) || o.ref) ? a - b : q.o[a].l.localeCompare(q.o[b].l, "pt-BR", { sensitivity: "base" }));
   const key = (inviteName() || deviceToken()) + "|" + EDITION_ID + "|" + q.id;
   let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
   const rnd = () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
