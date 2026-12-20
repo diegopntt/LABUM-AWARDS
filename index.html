@@ -3165,7 +3165,7 @@ async function renderAdmin() {
   $("#adm-year").addEventListener("change", e => { A.year = e.target.value || null; refreshAdmin(); });
   $("#reload")?.addEventListener("click", async e => { e.target.disabled = true; await refreshStatus(); await loadData(); RP.loaded = false; refreshAdmin(); e.target.disabled = false; toast("Atualizado"); });
   if (!A.loaded) { await loadData(); if (view !== "admin") return; }
-  if (owner) { await migrate511(); await migrate512(); await migrate513(); await migrate510(); await migrate516(); await migrate523(); }
+  if (owner) { await migrate511(); await migrate512(); await migrate513(); await migrate510(); await migrate516(); await migrate523(); await migrate529(); }
   refreshAdmin(); startPoll();
 }
 // ajustes automáticos do formulário: ficam marcados no próprio formulário salvo (vale para qualquer aparelho),
@@ -3279,6 +3279,27 @@ async function migrate513() {
   LS.set(flag, 1); ED.work = null; API.cfgBaseAt = r.data.baseAt || API.cfgBaseAt;
   await refreshStatus();
   toast("Premiação atualizada (total ≈ R$ 40). Confira no editor.");
+}
+// v5.29, uma vez só (pode rodar com a votação aberta): premiação total de R$ 40 para R$ 50,25, mesma proporção, de 5 em 5 centavos
+const PREMIOS_50 = { "cat-yc3uc7kt": 2, "melhor-msg": 2.25, "pior-msg": 1.75, "momento": 2.5,
+  "squad-ff": .05, "melhor-ff": .25, "pior-ff": .05, "lineup-lol": .15, "melhor-lol": .3, "pior-lol": .15, "melhor-cr": .3, "cat-4fxtd5ph": .15,
+  "apostador": .25, "nordestino": .25, "sudestino": .3, "clubista": .3, "cat-9f2wve5o": .4, "tesao": .3, "vagabundo": .25, "insuportavel": .65, "bicha": .65,
+  "trabalhador": .4, "toxico": .4, "mais-doente": .65, "engracado": .75, "burro": .9, "mais-bosta": 1.5, "membro-ano": 4.75 };
+const GERAL_50 = ["R$ 15,00", "R$ 7,50", "R$ 3,75"];
+async function migrate529() {
+  const flag = EDITION_ID + ":mig529";
+  if (!API.on || !API.apiNova || migDone(flag) || !CFG.savedAt) return;
+  if (voteState() === "encerrada" || API.published) { LS.set(flag, 1); return; }
+  const c = clone(CFG); delete c.savedAt; markMig(c, flag);
+  const all = c.secoes.flatMap(x => x.perguntas || []); const feitos = [];
+  Object.entries(PREMIOS_50).forEach(([id, v]) => { const q = all.find(x => x.id === id); if (q && +q.premio !== v) { feitos.push(`${q.t}: ${brl(+q.premio || 0)} → ${brl(v)}`); q.premio = v; } });
+  const des = all.find(x => x.id === "desaura"); if (des && /R\$ ?0,50/.test(des.premioTxt || "")) { des.premioTxt = des.premioTxt.replace(/R\$ ?0,50/, "R$ 0,65"); feitos.push("desaura: R$ 0,50 → R$ 0,65"); }
+  (c.premiacaoGeral || []).slice(0, 3).forEach((g, i) => { if (g.dinheiro !== GERAL_50[i]) { feitos.push(`Geral ${i + 1}º: ${g.dinheiro} → ${GERAL_50[i]}`); g.dinheiro = GERAL_50[i]; } });
+  const r = await api("saveconfig", { method: "POST", auth: true, body: { config: c, ...(voteState() === "aguardando" ? { setBase: true } : {}) } });
+  if (!r.ok) return;
+  LS.set(flag, 1); ED.work = null; if (r.data.baseAt) API.cfgBaseAt = r.data.baseAt;
+  await refreshStatus();
+  if (feitos.length) toast(`Premiação atualizada para R$ 50,25 (${feitos.length} valores).`);
 }
 // membros citados num texto, na ordem em que aparecem (usa os apelidos: "baiano" → Ueslei, "mica" → Micael…)
 function membersInText(text) {
